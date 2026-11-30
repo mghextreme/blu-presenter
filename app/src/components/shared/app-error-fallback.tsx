@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
  * itself). Routes have their own `errorElement`; this renders above the
  * router, so it cannot use router links.
  */
-export function AppErrorFallback({ error }: FallbackProps) {
+export function AppErrorFallback({ error }: Readonly<FallbackProps>) {
   const { t } = useTranslation('errors');
 
   return (

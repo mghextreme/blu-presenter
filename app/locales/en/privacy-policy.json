@@ -8,17 +8,17 @@
   "intro": {
     "title": "1. Introduction",
     "p1": "Welcome to BluPresenter. This Privacy Policy explains how we collect, use, and protect your personal information when you use our service.",
-    "p2": "BluPresenter is an open-source project available on <1>GitHub</1>. We are committed to transparency and protecting your privacy. This service is provided as-is, without a formal company structure."
+    "p2": "BluPresenter is an open-source project available on <githubLink>GitHub</githubLink>. We are committed to transparency and protecting your privacy. This service is provided as-is, without a formal company structure."
   },
   "informationWeCollect": {
     "title": "2. Information We Collect",
     "p1": "When you create an account and use BluPresenter, we collect the following personal information:",
     "list": [
-      "<0>Account Information:</0> Email address, name, and nickname",
-      "<0>Authentication Data:</0> Login credentials and session information managed by our authentication provider, including the name and email address shared by Google or Spotify if you sign in with them",
-      "<0>Connected Accounts (optional):</0> If you connect Spotify or YouTube to create playlists, the ID and name of that account (your Spotify display name or YouTube channel name), and the access tokens that let us manage playlists on your behalf"
+      "<strong>Account Information:</strong> Email address, name, and nickname",
+      "<strong>Authentication Data:</strong> Login credentials and session information managed by our authentication provider, including the name and email address shared by Google or Spotify if you sign in with them",
+      "<strong>Connected Accounts (optional):</strong> If you connect Spotify or YouTube to create playlists, the ID and name of that account (your Spotify display name or YouTube channel name), and the access tokens that let us manage playlists on your behalf"
     ],
-    "p2": "We do <1>not</1> use analytics tools or tracking services. We only collect the minimum data necessary to provide the service.",
+    "p2": "We do <strong>not</strong> use analytics tools or tracking services. We only collect the minimum data necessary to provide the service.",
     "p3": "Access tokens for connected accounts are only used by our servers. They are never shown to you, to other users, or to members of your organizations."
   },
   "howWeUseYourInformation": {
@@ -31,52 +31,52 @@
       "Communicate with you about your account or the service",
       "Create and update playlists on your connected Spotify or YouTube account, only when you ask us to"
     ],
-    "p2": "We do <1>not</1> sell, rent, or share your personal information with third parties - not for marketing, or any other purpose. The only data we send to other services is what you ask us to: when you create or sync a playlist, its name and the songs in it are sent to Spotify or YouTube."
+    "p2": "We do <strong>not</strong> sell, rent, or share your personal information with third parties - not for marketing, or any other purpose. The only data we send to other services is what you ask us to: when you create or sync a playlist, its name and the songs in it are sent to Spotify or YouTube."
   },
   "thirdPartyServices": {
     "title": "4. Third-Party Services",
     "p1": "BluPresenter relies on the following third-party services:",
     "supabase": {
       "title": "Supabase",
-      "p1": "We use <1>Supabase</1> for authentication and database services. Your account data and application data are stored on Supabase servers located in the <3>US East (Ohio) region (us-east-2)</3>.",
-      "p2": "Supabase's privacy practices are governed by their <1>Privacy Policy</1>."
+      "p1": "We use <supabaseLink>Supabase</supabaseLink> for authentication and database services. Your account data and application data are stored on Supabase servers located in the <strong>US East (Ohio) region (us-east-2)</strong>.",
+      "p2": "Supabase's privacy practices are governed by their <privacyLink>Privacy Policy</privacyLink>."
     },
     "googleAuthentication": {
       "title": "Google Authentication",
-      "p1": "If you choose to sign in with Google, we use Google's OAuth service for authentication. Google may collect information according to their <1>Privacy Policy</1>."
+      "p1": "If you choose to sign in with Google, we use Google's OAuth service for authentication. Google may collect information according to their <privacyLink>Privacy Policy</privacyLink>."
     },
     "spotify": {
       "title": "Spotify",
-      "p1": "If you sign in with Spotify or connect your Spotify account, we use Spotify's OAuth service and the <1>Spotify Web API</1>. When you connect Spotify for playlists, Spotify shares your basic profile with us (user ID, display name, email address and country), of which we only store your user ID and display name. We then create and update playlists on your Spotify account when you ask us to. We do not access your listening history, saved music, or other playlists.",
-      "p2": "You can disconnect Spotify at any time from your profile page. You can also remove BluPresenter's access in your <1>Spotify account settings</1>. Spotify's practices are governed by their <3>Privacy Policy</3>."
+      "p1": "If you sign in with Spotify or connect your Spotify account, we use Spotify's OAuth service and the <apiLink>Spotify Web API</apiLink>. When you connect Spotify for playlists, Spotify shares your basic profile with us (user ID, display name, email address and country), of which we only store your user ID and display name. We then create and update playlists on your Spotify account when you ask us to. We do not access your listening history, saved music, or other playlists.",
+      "p2": "You can disconnect Spotify at any time from your profile page. You can also remove BluPresenter's access in your <settingsLink>Spotify account settings</settingsLink>. Spotify's practices are governed by their <privacyLink>Privacy Policy</privacyLink>."
     },
     "youtube": {
       "title": "YouTube (YouTube API Services)",
-      "p1": "If you connect your YouTube account, BluPresenter uses <1>YouTube API Services</1> to read your channel ID and name, and to create and update playlists on your channel when you ask us to. New playlists are unlisted unless you choose to make them public. We do not access your watch history, subscriptions, or videos and playlists not created by BluPresenter.",
-      "p2": "By connecting YouTube, you agree to be bound by the <1>YouTube Terms of Service</1>. Google's handling of your data is governed by the <3>Google Privacy Policy</3>.",
-      "p3": "You can disconnect YouTube at any time from your profile page, which deletes the stored tokens and revokes BluPresenter's access. You can also revoke access through the <1>Google security settings page</1>.",
-      "p4": "BluPresenter's use and transfer of information received from Google APIs will adhere to the <1>Google API Services User Data Policy</1>, including the Limited Use requirements."
+      "p1": "If you connect your YouTube account, BluPresenter uses <apiLink>YouTube API Services</apiLink> to read your channel ID and name, and to create and update playlists on your channel when you ask us to. New playlists are unlisted unless you choose to make them public. We do not access your watch history, subscriptions, or videos and playlists not created by BluPresenter.",
+      "p2": "By connecting YouTube, you agree to be bound by the <termsLink>YouTube Terms of Service</termsLink>. Google's handling of your data is governed by the <privacyLink>Google Privacy Policy</privacyLink>.",
+      "p3": "You can disconnect YouTube at any time from your profile page, which deletes the stored tokens and revokes BluPresenter's access. You can also revoke access through the <permissionsLink>Google security settings page</permissionsLink>.",
+      "p4": "BluPresenter's use and transfer of information received from Google APIs will adhere to the <policyLink>Google API Services User Data Policy</policyLink>, including the Limited Use requirements."
     }
   },
   "cookiesAndLocalStorage": {
     "title": "5. Cookies and Local Storage",
     "p1": "BluPresenter uses minimal cookies and browser storage:",
     "list": [
-      "<0>Authentication Cookies:</0> Used to maintain your login session",
-      "<0>Local and Session Storage:</0> Used to store your preferences and session tokens",
-      "<0>Embedded Players:</0> Songs with YouTube or Spotify references can show those services' players, which may store cookies or similar data on your device under their own policies. YouTube videos are embedded in privacy-enhanced mode (youtube-nocookie.com)."
+      "<strong>Authentication Cookies:</strong> Used to maintain your login session",
+      "<strong>Local and Session Storage:</strong> Used to store your preferences and session tokens",
+      "<strong>Embedded Players:</strong> Songs with YouTube or Spotify references can show those services' players, which may store cookies or similar data on your device under their own policies. YouTube videos are embedded in privacy-enhanced mode (youtube-nocookie.com)."
     ],
     "p2": "Authentication cookies and browser storage are essential for the service to function properly. BluPresenter itself does not use tracking or advertising cookies."
   },
   "dataSecurity": {
     "title": "6. Data Security",
     "p1": "We take reasonable measures to protect your information from unauthorized access, alteration, or destruction. However, no method of transmission over the Internet is 100% secure, and we cannot guarantee absolute security.",
-    "p2": "Your data is stored securely by <1>Supabase</1>, which implements industry-standard security practices."
+    "p2": "Your data is stored securely by <supabaseLink>Supabase</supabaseLink>, which implements industry-standard security practices."
   },
   "dataRetentionAndDeletion": {
     "title": "7. Data Retention and Deletion",
     "p1": "Currently, we do not have an automated data retention or deletion policy. Your data remains in our system as long as your account is active.",
-    "p2": "If you wish to delete your account or have your data removed, please submit a request through our <1>GitHub Issues page</1>. We will process your request as soon as reasonably possible.",
+    "p2": "If you wish to delete your account or have your data removed, please submit a request through our <issuesLink>GitHub Issues page</issuesLink>. We will process your request as soon as reasonably possible.",
     "p3": "When you disconnect Spotify or YouTube, the stored tokens and account details are deleted right away (for YouTube, we also ask Google to revoke our access). Playlists already created stay on your Spotify or YouTube account, and you can delete them there. If you revoke access directly in your Spotify or Google account instead, we delete the stored tokens the next time we try to use them."
   },
   "yourRights": {
@@ -88,7 +88,7 @@
       "The right to request deletion of your data",
       "The right to export your data"
     ],
-    "p2": "To exercise these rights, please submit a request through our <1>GitHub Issues page</1>."
+    "p2": "To exercise these rights, please submit a request through our <issuesLink>GitHub Issues page</issuesLink>."
   },
   "internationalUsers": {
     "title": "9. International Users",
@@ -101,7 +101,7 @@
   },
   "openSourceNature": {
     "title": "11. Open Source Nature",
-    "p1": "BluPresenter is an open-source project. The source code is publicly available on <1>GitHub</1>, and you can review exactly how your data is handled in the code.",
+    "p1": "BluPresenter is an open-source project. The source code is publicly available on <githubLink>GitHub</githubLink>, and you can review exactly how your data is handled in the code.",
     "p2": "If you choose to self-host BluPresenter, you are responsible for your own data handling and privacy practices."
   },
   "changesToThisPrivacyPolicy": {
@@ -112,8 +112,8 @@
   "contactUs": {
     "title": "13. Contact Us",
     "p1": "If you have any questions, concerns, or requests regarding this Privacy Policy or your personal data, please contact us through:",
-    "githubIssues": "<0>GitHub Issues:</0> <2>https://github.com/mghextreme/blu-presenter/issues</2>",
-    "githubRepository": "<0>GitHub Repository:</0> <2>https://github.com/mghextreme/blu-presenter</2>"
+    "githubIssues": "<strong>GitHub Issues:</strong> <issuesLink>https://github.com/mghextreme/blu-presenter/issues</issuesLink>",
+    "githubRepository": "<strong>GitHub Repository:</strong> <githubLink>https://github.com/mghextreme/blu-presenter</githubLink>"
   },
-  "warrantyNote": "<0>Note:</0> BluPresenter is provided as an open-source project without warranties. While we strive to protect your privacy and data, this service is offered \"as-is\" without formal legal guarantees. By using BluPresenter, you acknowledge and accept these terms."
+  "warrantyNote": "<strong>Note:</strong> BluPresenter is provided as an open-source project without warranties. While we strive to protect your privacy and data, this service is offered \"as-is\" without formal legal guarantees. By using BluPresenter, you acknowledge and accept these terms."
 }

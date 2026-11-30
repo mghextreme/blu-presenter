@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import { Trans, useTranslation } from 'react-i18next';
+import { TextLink } from '@/components/shared/text-link';
 import { Link } from 'react-router';
 
 export function Home() {
@@ -47,22 +48,14 @@ export function Home() {
               {t('features.openSource.title')}
             </CardHeader>
             <CardContent>
-              <Trans t={t} i18nKey="features.openSource.description">
-                We are building it from scratch as an Open Source platform available in
-                <Link
-                  to="https://github.com/mghextreme/blu-presenter"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-500 hover:underline"
-                >
-                  GitHub
-                </Link>
-                .
-                <Link to="/open-source" className="text-blue-500 hover:underline">
-                  Learn more
-                </Link>
-                .
-              </Trans>
+              <Trans
+                t={t}
+                i18nKey="features.openSource.description"
+                components={{
+                  githubLink: <TextLink to="https://github.com/mghextreme/blu-presenter" newTab />,
+                  openSourceLink: <TextLink to="/open-source" />,
+                }}
+              />
             </CardContent>
           </Card>
           <Card className="bg-transparent border-none gap-0 shadow-none">

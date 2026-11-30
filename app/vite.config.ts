@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import i18nextLoader from 'vite-plugin-i18next-loader';
 import { VitePWA } from 'vite-plugin-pwa';
 
@@ -60,6 +61,7 @@ const vendorChunks: Record<string, string[]> = {
 export default defineConfig({
   plugins: lazyPlugins(() => [
     react({}),
+    tailwindcss(),
     i18nextLoader({
       paths: ['./locales'],
       namespaceResolution: 'basename',

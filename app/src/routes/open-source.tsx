@@ -1,5 +1,5 @@
-import { Link } from 'react-router';
 import { Trans, useTranslation } from 'react-i18next';
+import { TextLink } from '@/components/shared/text-link';
 import { OpenSourceInitiative } from '@/components/icons/open-source';
 import ServerStackIcon from '@heroicons/react/24/outline/ServerStackIcon';
 import { BluPresenterLogo } from '@/components/shared/logo';
@@ -30,28 +30,16 @@ export function OpenSource() {
           <div className="flex flex-col gap-2 order-last md:order-first">
             <h3 className="text-xl font-medium">{t('license.title')}</h3>
             <p className="text-gray-500 dark:text-gray-400">
-              <Trans t={t} i18nKey="license.description">
-                BluPresenter is released under the{' '}
-                <Link
-                  to="https://spdx.org/licenses/GPL-3.0-or-later.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-500 hover:underline"
-                >
-                  GNU GPL v3.0 license
-                </Link>
-                . This means that the source code is freely available and can be modified and
-                distributed by anyone. You can find the source code on{' '}
-                <Link
-                  to="https://github.com/mghextreme/blu-presenter"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-500 hover:underline"
-                >
-                  GitHub
-                </Link>
-                .
-              </Trans>
+              <Trans
+                t={t}
+                i18nKey="license.description"
+                components={{
+                  licenseLink: (
+                    <TextLink to="https://spdx.org/licenses/GPL-3.0-or-later.html" newTab />
+                  ),
+                  githubLink: <TextLink to="https://github.com/mghextreme/blu-presenter" newTab />,
+                }}
+              />
             </p>
           </div>
           <div className="flex justify-center items-center">
@@ -65,20 +53,13 @@ export function OpenSource() {
           <div className="flex flex-col gap-2">
             <h3 className="text-xl font-medium">{t('selfHosting.title')}</h3>
             <p className="text-gray-500 dark:text-gray-400">
-              <Trans t={t} i18nKey="selfHosting.description">
-                While we encourage you to use the hosted version of BluPresenter, it supports
-                self-hosting. The project can be cloned from{' '}
-                <Link
-                  to="https://github.com/mghextreme/blu-presenter"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-500 hover:underline"
-                >
-                  GitHub
-                </Link>
-                , built, and run either locally or through containers, dependending only on a
-                Supabase instance - which can also be self-hosted.
-              </Trans>
+              <Trans
+                t={t}
+                i18nKey="selfHosting.description"
+                components={{
+                  githubLink: <TextLink to="https://github.com/mghextreme/blu-presenter" newTab />,
+                }}
+              />
             </p>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { Trans, useTranslation } from 'react-i18next';
+import { TextLink } from '@/components/shared/text-link';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -107,22 +108,14 @@ export function SharedFooter() {
       <Divider />
       <div className="pt-8 pb-16">
         <div className="mx-auto max-w-xl px-4 md:px-8 text-center text-xs leading-[1.75em] text-muted-foreground">
-          <Trans t={t} i18nKey="footer.supportMessage">
-            This project is released under the{' '}
-            <Link to="/open-source" className="text-blue-500 hover:underline">
-              GNU GPL v3.0
-            </Link>{' '}
-            license and is mantained by donations.
-            <br />
-            Consider supporting us by{' '}
-            <Link
-              to="https://www.buymeacoffee.com/mghextreme"
-              target="_blank"
-              className="text-blue-500 hover:underline"
-            >
-              Buying Us a Coffee
-            </Link>
-          </Trans>
+          <Trans
+            t={t}
+            i18nKey="footer.supportMessage"
+            components={{
+              licenseLink: <TextLink to="/open-source" />,
+              donationLink: <TextLink to="https://www.buymeacoffee.com/mghextreme" newTab />,
+            }}
+          />
         </div>
       </div>
     </>

@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { TextLink } from '@/components/shared/text-link';
 
 export function TermsAndConditions() {
   const { t } = useTranslation('terms-and-conditions');
@@ -28,14 +28,11 @@ export function TermsAndConditions() {
             <h2 className="text-xl font-semibold mt-8 mb-4">{t('acceptanceTerms.title')}</h2>
             <p>{t('acceptanceTerms.p1')}</p>
             <p className="mt-4">
-              <Trans t={t} i18nKey="acceptanceTerms.p2">
-                BluPresenter is an open-source project provided free of charge. These terms govern
-                your use of the hosted service available at{' '}
-                <Link to="/" className="text-blue-500 hover:underline">
-                  blupresenter.com
-                </Link>
-                .
-              </Trans>
+              <Trans
+                t={t}
+                i18nKey="acceptanceTerms.p2"
+                components={{ homeLink: <TextLink to="/" /> }}
+              />
             </p>
           </section>
 
@@ -68,11 +65,7 @@ export function TermsAndConditions() {
               {t('userContentAndOwnership.title')}
             </h2>
             <p>
-              <Trans t={t} i18nKey="userContentAndOwnership.p1">
-                You retain <strong>full ownership</strong> of all content you create, upload, or
-                share through BluPresenter, including presentations, lyrics, chords, and other
-                materials ("User Content").
-              </Trans>
+              <Trans t={t} i18nKey="userContentAndOwnership.p1" />
             </p>
             <p className="mt-4">{t('userContentAndOwnership.p2')}</p>
             <p className="mt-4">{t('userContentAndOwnership.p3')}</p>
@@ -102,19 +95,15 @@ export function TermsAndConditions() {
             </ul>
             <p className="mt-4">{t('accountSuspensionAndTermination.p2')}</p>
             <p className="mt-4">
-              <Trans t={t} i18nKey="accountSuspensionAndTermination.p3">
-                You may also terminate your account at any time by submitting a request through our
-                <Link
-                  to="https://github.com/mghextreme/blu-presenter/issues"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-500 hover:underline"
-                >
-                  {' '}
-                  GitHub Issues page
-                </Link>
-                .
-              </Trans>
+              <Trans
+                t={t}
+                i18nKey="accountSuspensionAndTermination.p3"
+                components={{
+                  issuesLink: (
+                    <TextLink to="https://github.com/mghextreme/blu-presenter/issues" newTab />
+                  ),
+                }}
+              />
             </p>
           </section>
 
@@ -123,11 +112,7 @@ export function TermsAndConditions() {
               {t('serviceAvailabilityAndModifications.title')}
             </h2>
             <p>
-              <Trans t={t} i18nKey="serviceAvailabilityAndModifications.p1">
-                BluPresenter is provided free of charge with{' '}
-                <strong>no guarantees of uptime, availability, or performance</strong>. The service
-                may experience downtime, interruptions, or errors at any time.
-              </Trans>
+              <Trans t={t} i18nKey="serviceAvailabilityAndModifications.p1" />
             </p>
             <p className="mt-4">{t('serviceAvailabilityAndModifications.p2')}</p>
             <ul className="list-disc pl-6 space-y-2 pt-2">
@@ -143,20 +128,13 @@ export function TermsAndConditions() {
           <section>
             <h2 className="text-xl font-semibold mt-8 mb-4">{t('openSourceSoftware.title')}</h2>
             <p>
-              <Trans t={t} i18nKey="openSourceSoftware.p1">
-                BluPresenter is an open-source project licensed under the{' '}
-                <strong>GNU General Public License v3.0 (GPL-3.0)</strong>. The source code is
-                available on{' '}
-                <Link
-                  to="https://github.com/mghextreme/blu-presenter"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-500 hover:underline"
-                >
-                  GitHub
-                </Link>
-                .
-              </Trans>
+              <Trans
+                t={t}
+                i18nKey="openSourceSoftware.p1"
+                components={{
+                  githubLink: <TextLink to="https://github.com/mghextreme/blu-presenter" newTab />,
+                }}
+              />
             </p>
             <p className="mt-4">{t('openSourceSoftware.p2')}</p>
             <ul className="list-disc pl-6 space-y-2 pt-2">
@@ -167,26 +145,18 @@ export function TermsAndConditions() {
               )}
             </ul>
             <p className="mt-4">
-              <Trans t={t} i18nKey="openSourceSoftware.p3">
-                If you choose to self-host BluPresenter, you are responsible for your own instance,
-                including data handling, privacy practices, and compliance with applicable laws.
-                These Terms and Conditions apply only to the hosted service at{' '}
-                <Link to="https://blupresenter.com" className="text-blue-500 hover:underline">
-                  blupresenter.com
-                </Link>
-                .
-              </Trans>
+              <Trans
+                t={t}
+                i18nKey="openSourceSoftware.p3"
+                components={{ siteLink: <TextLink to="https://blupresenter.com" /> }}
+              />
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-semibold mt-8 mb-4">{t('disclaimerOfWarranties.title')}</h2>
             <p>
-              <Trans t={t} i18nKey="disclaimerOfWarranties.p1">
-                BluPresenter is provided <strong>"AS IS"</strong> and{' '}
-                <strong>"AS AVAILABLE"</strong> without warranties of any kind, either express or
-                implied, including but not limited to:
-              </Trans>
+              <Trans t={t} i18nKey="disclaimerOfWarranties.p1" />
             </p>
             <ul className="list-disc pl-6 space-y-2 pt-2">
               {(t('disclaimerOfWarranties.list', { returnObjects: true }) as string[]).map(
@@ -228,27 +198,18 @@ export function TermsAndConditions() {
               {(t('thirdPartyServices.list', { returnObjects: true }) as string[]).map(
                 (_, index) => (
                   <li key={index}>
-                    <Trans t={t} i18nKey={`thirdPartyServices.list.${index}`}>
-                      <strong>Supabase</strong> for authentication and database services
-                    </Trans>
+                    <Trans t={t} i18nKey={`thirdPartyServices.list.${index}`} />
                   </li>
                 ),
               )}
             </ul>
             <p className="mt-4">{t('thirdPartyServices.p2')}</p>
             <p className="mt-4">
-              <Trans t={t} i18nKey="thirdPartyServices.p3">
-                By using the YouTube features of BluPresenter, you agree to be bound by the{' '}
-                <Link
-                  to="https://www.youtube.com/t/terms"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-500 hover:underline"
-                >
-                  YouTube Terms of Service
-                </Link>
-                .
-              </Trans>
+              <Trans
+                t={t}
+                i18nKey="thirdPartyServices.p3"
+                components={{ termsLink: <TextLink to="https://www.youtube.com/t/terms" newTab /> }}
+              />
             </p>
             <p className="mt-4">{t('thirdPartyServices.p4')}</p>
           </section>
@@ -256,14 +217,11 @@ export function TermsAndConditions() {
           <section>
             <h2 className="text-xl font-semibold mt-8 mb-4">{t('privacy.title')}</h2>
             <p>
-              <Trans t={t} i18nKey="privacy.p1">
-                Your use of BluPresenter is also governed by our{' '}
-                <Link to="/privacy-policy" className="text-blue-500 hover:underline">
-                  Privacy Policy
-                </Link>
-                , which explains how we collect, use, and protect your personal information. By
-                using the service, you consent to the practices described in the Privacy Policy.
-              </Trans>
+              <Trans
+                t={t}
+                i18nKey="privacy.p1"
+                components={{ privacyLink: <TextLink to="/privacy-policy" /> }}
+              />
             </p>
           </section>
 
@@ -286,18 +244,13 @@ export function TermsAndConditions() {
             <p>{t('changesToTerms.p1')}</p>
             <p className="mt-4">{t('changesToTerms.p2')}</p>
             <p className="mt-4">
-              <Trans t={t} i18nKey="changesToTerms.p3">
-                Significant changes will be announced through the service or on our
-                <Link
-                  to="https://github.com/mghextreme/blu-presenter"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-500 hover:underline"
-                >
-                  GitHub repository
-                </Link>
-                .
-              </Trans>
+              <Trans
+                t={t}
+                i18nKey="changesToTerms.p3"
+                components={{
+                  githubLink: <TextLink to="https://github.com/mghextreme/blu-presenter" newTab />,
+                }}
+              />
             </p>
           </section>
 
@@ -316,43 +269,33 @@ export function TermsAndConditions() {
             <p>{t('contactInformation.p1')}</p>
             <ul className="list-disc pl-6 space-y-2 mt-4">
               <li>
-                <Trans t={t} i18nKey="contactInformation.githubIssues">
-                  <strong>GitHub Issues:</strong>{' '}
-                  <Link
-                    to="https://github.com/mghextreme/blu-presenter/issues"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-500 hover:underline"
-                  >
-                    https://github.com/mghextreme/blu-presenter/issues
-                  </Link>
-                </Trans>
+                <Trans
+                  t={t}
+                  i18nKey="contactInformation.githubIssues"
+                  components={{
+                    issuesLink: (
+                      <TextLink to="https://github.com/mghextreme/blu-presenter/issues" newTab />
+                    ),
+                  }}
+                />
               </li>
               <li>
-                <Trans t={t} i18nKey="contactInformation.githubRepository">
-                  <strong>GitHub Repository:</strong>{' '}
-                  <Link
-                    to="https://github.com/mghextreme/blu-presenter"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-500 hover:underline"
-                  >
-                    https://github.com/mghextreme/blu-presenter
-                  </Link>
-                </Trans>
+                <Trans
+                  t={t}
+                  i18nKey="contactInformation.githubRepository"
+                  components={{
+                    githubLink: (
+                      <TextLink to="https://github.com/mghextreme/blu-presenter" newTab />
+                    ),
+                  }}
+                />
               </li>
             </ul>
           </section>
 
           <section className="mt-12 p-4 bg-gray-100 dark:bg-gray-800 rounded-lg">
             <p className="text-sm">
-              <Trans t={t} i18nKey="warrantyNote">
-                <strong>Important Notice:</strong> BluPresenter is an open-source project provided
-                free of charge without formal legal guarantees. By using this service, you
-                acknowledge that it is offered "as-is" and that you use it at your own risk. The
-                service creator reserves the right to make all final decisions regarding account
-                management, service availability, and interpretation of these terms.
-              </Trans>
+              <Trans t={t} i18nKey="warrantyNote" />
             </p>
           </section>
         </div>

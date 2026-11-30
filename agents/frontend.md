@@ -41,6 +41,7 @@ pnpm test run <file-pattern>  # specific tests, once
 
 - TypeScript strict mode, with `noImplicitAny: false`.
 - Tailwind utility classes; merge classes with `cn()` from `@/lib/utils`.
+- **Read-only props:** type every component's props as `Readonly<…>` (`function Foo({ a }: Readonly<FooProps>)`), as SonarQube requires.
 - **shadcn/ui first:** check whether shadcn provides a component before building one. Add components with `pnpm dlx shadcn@latest add <component>`. The CLI can overwrite customized files (e.g. `button.tsx`), so check the diff and restore customizations. For composite patterns (e.g. date pickers) follow shadcn's documented composition (Popover + Calendar) instead of writing wrappers. Config: `components.json`.
 - **Translations:** use `useTranslation('<namespace>')`; namespaces are the files in `locales/<lang>/`. Add every key to both `en` and `pt`.
 - **User-supplied URLs:** open or link them only through `safeExternalUrl()` from `@/lib/utils`, which allows `http(s)` only.
