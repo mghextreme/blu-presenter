@@ -206,10 +206,17 @@ export class ThemesService {
     });
   }
 
-  async findAllInOrgBySecret(orgId: number, secret: string): Promise<Theme[]> {
+  async findAllInOrgBySecret(
+    orgId: number,
+    secret: string | undefined,
+  ): Promise<Theme[]> {
     await this.organizationsService.assertFeatureEnabled(orgId, 'themes', {
       notFound: true,
     });
+
+    if (!secret) {
+      return [];
+    }
 
     return await this.themesRepository.find({
       select: {
@@ -233,7 +240,7 @@ export class ThemesService {
   async findAllForSession(
     orgId: number,
     sessionId: number,
-    secret: string,
+    secret: string | undefined,
     theme?: number,
   ): Promise<Theme[]> {
     const session = await this.sessionsService.findOneBySecret(
@@ -290,11 +297,15 @@ export class ThemesService {
   async findOneInOrgBySecret(
     orgId: number,
     id: number,
-    secret: string,
+    secret: string | undefined,
   ): Promise<Theme> {
     await this.organizationsService.assertFeatureEnabled(orgId, 'themes', {
       notFound: true,
     });
+
+    if (!secret) {
+      throw new NotFoundException();
+    }
 
     const theme = await this.themesRepository.findOne({
       select: {

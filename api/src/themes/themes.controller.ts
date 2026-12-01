@@ -98,7 +98,7 @@ export class ThemesController {
   @Get('organization/:orgId')
   async findAllInOrg(
     @Param('orgId') orgId: number,
-    @Query('secret') secret: string,
+    @Query('secret') secret: string | undefined,
   ): Promise<Theme[]> {
     return await this.themesService.findAllInOrgBySecret(orgId, secret);
   }
@@ -108,7 +108,7 @@ export class ThemesController {
   async findAllForSession(
     @Param('orgId') orgId: number,
     @Param('sessionId') sessionId: number,
-    @Query('secret') secret: string,
+    @Query('secret') secret: string | undefined,
     @Query('theme') theme?: number,
   ): Promise<Theme[]> {
     return await this.themesService.findAllForSession(
@@ -124,7 +124,7 @@ export class ThemesController {
   async findOneInOrg(
     @Param('orgId') orgId: number,
     @Param('themeId') themeId: number,
-    @Query('secret') secret: string,
+    @Query('secret') secret: string | undefined,
   ): Promise<Theme> {
     return await this.themesService.findOneInOrgBySecret(
       orgId,

@@ -349,6 +349,24 @@ describe('ThemesService', () => {
     });
   });
 
+  describe('public routes without a secret', () => {
+    it('findAllInOrgBySecret returns no themes', async () => {
+      mockThemesRepository.find.mockResolvedValue([mockTheme]);
+
+      await expect(service.findAllInOrgBySecret(1, undefined)).resolves.toEqual(
+        [],
+      );
+    });
+
+    it('findOneInOrgBySecret throws NotFoundException', async () => {
+      mockThemesRepository.findOne.mockResolvedValue(mockTheme);
+
+      await expect(
+        service.findOneInOrgBySecret(1, 1, undefined),
+      ).rejects.toThrow(NotFoundException);
+    });
+  });
+
   describe('feature gating (themes disabled per organization)', () => {
     it('should exclude orgs with the themes feature disabled from search', async () => {
       mockUsersService.findUserOrganizations.mockResolvedValue([
