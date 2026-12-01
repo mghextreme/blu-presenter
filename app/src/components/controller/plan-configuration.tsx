@@ -29,7 +29,7 @@ import {
 import CheckIcon from '@heroicons/react/24/solid/CheckIcon';
 import ChevronDownIcon from '@heroicons/react/24/solid/ChevronDownIcon';
 import { useServices } from '@/hooks/useServices';
-import { BASE_THEME_TYPES, BaseTheme, ISession, ITheme } from '@/types';
+import { BASE_THEME_TYPES, ISession, ITheme, IThemeOption } from '@/types';
 import { useBroadcast } from '@/hooks/useBroadcast';
 import { useController } from '@/hooks/useController';
 import QRCode from 'react-qr-code';
@@ -95,7 +95,7 @@ export function PlanConfiguration() {
   const sessionSelectorListId = 'plan-configuration-session-selector-list';
   const sessionUrlThemeSelectorListId = 'plan-configuration-session-url-theme-selector-list';
 
-  const defaultThemeOptions = useMemo<{ label: string; value: BaseTheme | number }[]>(
+  const defaultThemeOptions = useMemo<IThemeOption[]>(
     () => [
       {
         value: 'lyrics',
@@ -120,7 +120,7 @@ export function PlanConfiguration() {
     }),
     enabled: !!session,
   });
-  const consolidatedOptions = useMemo<{ label: string; value: BaseTheme | number }[]>(
+  const consolidatedOptions = useMemo<IThemeOption[]>(
     () => [
       ...(session && customThemes ? customThemes : []).map((theme: ITheme) => ({
         value: theme.id,
@@ -322,7 +322,7 @@ export function PlanConfiguration() {
                                   <CheckIcon
                                     className={cn(
                                       'ml-auto',
-                                      !session?.id ? 'opacity-100' : 'opacity-0',
+                                      !selectedUrlTheme ? 'opacity-100' : 'opacity-0',
                                     )}
                                   />
                                 </CommandItem>

@@ -53,13 +53,10 @@ export function CopyThemeToOrganization({
   // copies into organizations with the feature disabled).
   const possibleOrgs = filterOrganizationsByFeature(organizations, 'themes')
     .filter((org) => isRoleHigherOrEqualThan(org?.role, 'member'))
-    .map((org) => {
-      if (!org.name) {
-        org.name = t('message.copyToOrganization.defaultName');
-      }
-
-      return org;
-    });
+    .map((org) => ({
+      ...org,
+      name: org.name || t('message.copyToOrganization.defaultName'),
+    }));
 
   const startingOrg = possibleOrgs.length === 1 ? possibleOrgs[0].id : undefined;
 

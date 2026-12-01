@@ -47,6 +47,19 @@ describe('CopySongToOrganization', () => {
     expect(songsService.copyToOrganization).toHaveBeenCalledWith(9, 4, 1);
   });
 
+  it('labels an unnamed organization without renaming it in the auth store', async () => {
+    authState.organizations = [{ id: 5, role: 'member' }];
+
+    render(<CopySongToOrganization songId={9} title="My song" sourceOrgId={1} />);
+    await user.click(screen.getByTitle('actions.copyToOrganization'));
+    await user.click(screen.getByRole('combobox'));
+
+    expect(
+      screen.getByRole('option', { name: 'message.copyToOrganization.defaultName' }),
+    ).toBeInTheDocument();
+    expect(authState.organizations[0].name).toBeUndefined();
+  });
+
   it('shows the error message when the copy fails', async () => {
     songsService.copyToOrganization.mockRejectedValue(new Error('Copy failed'));
 

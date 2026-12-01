@@ -1,12 +1,12 @@
 import { createContext } from 'react';
-import type { BaseTheme, IBroadcastSession } from '@/types';
+import type { IBroadcastSession, IThemeOption } from '@/types';
 
 export type BroadcastProviderState = {
   session?: IBroadcastSession;
   setSession: (session?: IBroadcastSession) => void;
 
-  urlTheme?: { label: string; value: BaseTheme | number };
-  setUrlTheme: (theme?: { label: string; value: BaseTheme | number }) => void;
+  urlTheme?: IThemeOption;
+  setUrlTheme: (theme?: IThemeOption) => void;
 };
 
 const initialState: BroadcastProviderState = {

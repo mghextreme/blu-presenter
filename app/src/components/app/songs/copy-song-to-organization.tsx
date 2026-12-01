@@ -52,13 +52,10 @@ export function CopySongToOrganization({
 
   const possibleOrgs = organizations
     .filter((org) => isRoleHigherOrEqualThan(org?.role, 'member'))
-    .map((org) => {
-      if (!org.name) {
-        org.name = t('message.copyToOrganization.defaultName');
-      }
-
-      return org;
-    });
+    .map((org) => ({
+      ...org,
+      name: org.name || t('message.copyToOrganization.defaultName'),
+    }));
 
   const startingOrg = possibleOrgs.length === 1 ? possibleOrgs[0].id : undefined;
 

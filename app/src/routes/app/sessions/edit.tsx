@@ -11,6 +11,7 @@ import {
   BaseTheme,
   ILanguage,
   ISession,
+  IThemeOption,
   filterOrganizationsByFeature,
   isRoleHigherOrEqualThan,
   ITheme,
@@ -164,7 +165,7 @@ function SessionForm({ edit, data }: Readonly<SessionFormProps>) {
   const languageSelectorListId = 'session-language-selector-list';
   const themeSelectorListId = 'session-theme-selector-list';
 
-  const defaultThemeOptions = useMemo<{ label: string; value: BaseTheme | number }[]>(
+  const defaultThemeOptions = useMemo<IThemeOption[]>(
     () => [
       {
         value: 'lyrics',
@@ -189,7 +190,7 @@ function SessionForm({ edit, data }: Readonly<SessionFormProps>) {
     }),
     enabled: !!organizationId,
   });
-  const consolidatedOptions = useMemo<{ label: string; value: BaseTheme | number }[]>(
+  const consolidatedOptions = useMemo<IThemeOption[]>(
     () => [
       ...(customThemes ?? []).map((theme: ITheme) => ({
         value: theme.id,
@@ -201,7 +202,7 @@ function SessionForm({ edit, data }: Readonly<SessionFormProps>) {
   );
 
   const nameFromTheme = (
-    item?: { label: string; value: BaseTheme | number } | BaseTheme | number | null,
+    item?: IThemeOption | BaseTheme | number | null,
   ) => {
     if (!item) return t('theme.letUserPick');
 

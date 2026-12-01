@@ -43,6 +43,17 @@ describe('CopyThemeToOrganization', () => {
     expect(options).toEqual(['Source', 'Target']);
   });
 
+  it('labels an unnamed organization without renaming it in the auth store', async () => {
+    authState.organizations = [{ id: 5, role: 'member' }];
+
+    await openOrgList();
+
+    expect(
+      screen.getByRole('option', { name: 'message.copyToOrganization.defaultName' }),
+    ).toBeInTheDocument();
+    expect(authState.organizations[0].name).toBeUndefined();
+  });
+
   it("shows the API's error message when the copy fails", async () => {
     themesService.copyToOrganization.mockRejectedValue(
       new ApiError(
