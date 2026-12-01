@@ -8,7 +8,7 @@
   "acceptanceTerms": {
     "title": "1. Acceptance of Terms",
     "p1": "Welcome to BluPresenter. By accessing or using our service, you agree to be bound by these Terms and Conditions. If you do not agree with any part of these terms, you may not use our service.",
-    "p2": "BluPresenter is an open-source project provided free of charge. These terms govern your use of the hosted service available at <1>blupresenter.com</1>."
+    "p2": "BluPresenter is an open-source project provided free of charge. These terms govern your use of the hosted service available at <homeLink>blupresenter.com</homeLink>."
   },
   "descriptionOfService": {
     "title": "2. Description of Service",
@@ -36,7 +36,7 @@
   },
   "userContentAndOwnership": {
     "title": "4. User Content and Ownership",
-    "p1": "You retain <1>full ownership</1> of all content you create, upload, or share through BluPresenter, including presentations, lyrics, chords, and other materials (\"User Content\").",
+    "p1": "You retain <strong>full ownership</strong> of all content you create, upload, or share through BluPresenter, including presentations, lyrics, chords, and other materials (\"User Content\").",
     "p2": "By using our service, you grant BluPresenter a limited, non-exclusive license to store, display, and transmit your User Content solely for the purpose of providing the service to you.",
     "p3": "You are solely responsible for your User Content and the consequences of posting or publishing it. You represent and warrant that you own or have the necessary rights to use and authorize the use of your User Content."
   },
@@ -67,11 +67,11 @@
       "At the sole discretion of the service author"
     ],
     "p2": "The determination of what constitutes a violation or malicious activity is at the sole discretion of the service author.",
-    "p3": "You may also terminate your account at any time by submitting a request through our <1>GitHub Issues page</1>."
+    "p3": "You may also terminate your account at any time by submitting a request through our <issuesLink>GitHub Issues page</issuesLink>."
   },
   "serviceAvailabilityAndModifications": {
     "title": "7. Service Availability and Modifications",
-    "p1": "BluPresenter is provided free of charge with <1>no guarantees of uptime, availability, or performance</1>. The service may experience downtime, interruptions, or errors at any time.",
+    "p1": "BluPresenter is provided free of charge with <strong>no guarantees of uptime, availability, or performance</strong>. The service may experience downtime, interruptions, or errors at any time.",
     "p2": "We reserve the right to:",
     "list": [
       "Modify, suspend, or discontinue the service (or any part thereof) at any time without notice",
@@ -82,18 +82,18 @@
   },
   "openSourceSoftware": {
     "title": "8. Open Source Software",
-    "p1": "BluPresenter is an open-source project licensed under the <1>GNU General Public License v3.0 (GPL-3.0)</1>. The source code is available on <3>GitHub</3>.",
+    "p1": "BluPresenter is an open-source project licensed under the <strong>GNU General Public License v3.0 (GPL-3.0)</strong>. The source code is available on <githubLink>GitHub</githubLink>.",
     "p2": "You are free to:",
     "list": [
       "View, study, and modify the source code",
       "Self-host your own instance of BluPresenter",
       "Contribute to the project"
     ],
-    "p3": "If you choose to self-host BluPresenter, you are responsible for your own instance, including data handling, privacy practices, and compliance with applicable laws. These Terms and Conditions apply only to the hosted service at <1>blupresenter.com</1>."
+    "p3": "If you choose to self-host BluPresenter, you are responsible for your own instance, including data handling, privacy practices, and compliance with applicable laws. These Terms and Conditions apply only to the hosted service at <siteLink>blupresenter.com</siteLink>."
   },
   "disclaimerOfWarranties": {
     "title": "9. Disclaimer of Warranties",
-    "p1": "BluPresenter is provided <1>\"AS IS\"</1> and <3>\"AS AVAILABLE\"</3> without warranties of any kind, either express or implied, including but not limited to:",
+    "p1": "BluPresenter is provided <strong>\"AS IS\"</strong> and <strong>\"AS AVAILABLE\"</strong> without warranties of any kind, either express or implied, including but not limited to:",
     "list": [
       "Warranties of merchantability",
       "Fitness for a particular purpose",
@@ -129,18 +129,18 @@
     "title": "12. Third-Party Services",
     "p1": "BluPresenter relies on third-party services, including:",
     "list": [
-      "<0>Supabase</0> for authentication and database services",
-      "<0>Google</0> for optional OAuth authentication",
-      "<0>Spotify</0> for optional sign-in and playlist export",
-      "<0>YouTube</0> (YouTube API Services) for optional playlist export and embedded video playback"
+      "<strong>Supabase</strong> for authentication and database services",
+      "<strong>Google</strong> for optional OAuth authentication",
+      "<strong>Spotify</strong> for optional sign-in and playlist export",
+      "<strong>YouTube</strong> (YouTube API Services) for optional playlist export and embedded video playback"
     ],
     "p2": "Your use of these third-party services is subject to their respective terms of service and privacy policies. We are not responsible for the practices or policies of these third-party services.",
-    "p3": "By using the YouTube features of BluPresenter, you agree to be bound by the <1>YouTube Terms of Service</1>.",
+    "p3": "By using the YouTube features of BluPresenter, you agree to be bound by the <termsLink>YouTube Terms of Service</termsLink>.",
     "p4": "Features that depend on Spotify or YouTube may change, be limited, or stop working if those services change their terms or APIs. Playlists created on your accounts belong to you and are subject to the rules of the platform where they were created."
   },
   "privacy": {
     "title": "13. Privacy",
-    "p1": "Your use of BluPresenter is also governed by our <1>Privacy Policy</1>, which explains how we collect, use, and protect your personal information. By using the service, you consent to the practices described in the Privacy Policy."
+    "p1": "Your use of BluPresenter is also governed by our <privacyLink>Privacy Policy</privacyLink>, which explains how we collect, use, and protect your personal information. By using the service, you consent to the practices described in the Privacy Policy."
   },
   "intellectualProperty": {
     "title": "14. Intellectual Property",
@@ -156,7 +156,7 @@
     "title": "16. Changes to Terms",
     "p1": "We reserve the right to modify these Terms and Conditions at any time. When we make changes, we will update the \"Last Updated\" date at the top of this page.",
     "p2": "Your continued use of BluPresenter after any changes constitutes your acceptance of the new terms. We encourage you to review these terms periodically.",
-    "p3": "Significant changes will be announced through the service or on our <1>GitHub repository</1>."
+    "p3": "Significant changes will be announced through the service or on our <githubLink>GitHub repository</githubLink>."
   },
   "severability": {
     "title": "17. Severability",
@@ -169,8 +169,8 @@
   "contactInformation": {
     "title": "19. Contact Information",
     "p1": "If you have any questions, concerns, or feedback regarding these Terms and Conditions, please contact us through:",
-    "githubIssues": "<0>GitHub Issues:</0> <2>https://github.com/mghextreme/blu-presenter/issues</2>",
-    "githubRepository": "<0>GitHub Repository:</0> <2>https://github.com/mghextreme/blu-presenter</2>"
+    "githubIssues": "<strong>GitHub Issues:</strong> <issuesLink>https://github.com/mghextreme/blu-presenter/issues</issuesLink>",
+    "githubRepository": "<strong>GitHub Repository:</strong> <githubLink>https://github.com/mghextreme/blu-presenter</githubLink>"
   },
-  "warrantyNote": "<0>Important Notice:</0> BluPresenter is an open-source project provided free of charge without formal legal guarantees. By using this service, you acknowledge that it is offered \"as-is\" and that you use it at your own risk. The service creator reserves the right to make all final decisions regarding account management, service availability, and interpretation of these terms."
+  "warrantyNote": "<strong>Important Notice:</strong> BluPresenter is an open-source project provided free of charge without formal legal guarantees. By using this service, you acknowledge that it is offered \"as-is\" and that you use it at your own risk. The service creator reserves the right to make all final decisions regarding account management, service availability, and interpretation of these terms."
 }

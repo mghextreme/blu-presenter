@@ -10,10 +10,10 @@
   },
   "license": {
     "title": "GNU GPL v3.0",
-    "description": "BluPresenter está disponível sob a licença <1>GNU GPL v3.0</1>. Isto significa que o código-fonte está livremente disponível e pode ser modificado e distribuído por qualquer um. Você pode encontrar o código-fonte no <3>GitHub</3>."
+    "description": "BluPresenter está disponível sob a licença <licenseLink>GNU GPL v3.0</licenseLink>. Isto significa que o código-fonte está livremente disponível e pode ser modificado e distribuído por qualquer um. Você pode encontrar o código-fonte no <githubLink>GitHub</githubLink>."
   },
   "selfHosting": {
     "title": "Auto-hospedagem",
-    "description": "Apesar de recomendarmos o uso da versão hospedada do BluPresenter, o projeto tem suporte a auto-hospedagem. O projeto pode ser clonado do <1>GitHub</1>, construído e executado localmente ou por meio de contêineres, dependendo apenas de uma instância do Supabase - que também pode ser auto-hospedada."
+    "description": "Apesar de recomendarmos o uso da versão hospedada do BluPresenter, o projeto tem suporte a auto-hospedagem. O projeto pode ser clonado do <githubLink>GitHub</githubLink>, construído e executado localmente ou por meio de contêineres, dependendo apenas de uma instância do Supabase - que também pode ser auto-hospedada."
   }
 }

@@ -8,17 +8,17 @@
   "intro": {
     "title": "1. Introdução",
     "p1": "Bem-vindo ao BluPresenter. Esta Política de Privacidade explica como coletamos, usamos e protegemos suas informações pessoais quando você usa nosso serviço.",
-    "p2": "O BluPresenter é um projeto de código aberto disponível no <1>GitHub</1>. Estamos comprometidos com a transparência e a proteção da sua privacidade. Este serviço é fornecido como está, sem uma estrutura empresarial formal."
+    "p2": "O BluPresenter é um projeto de código aberto disponível no <githubLink>GitHub</githubLink>. Estamos comprometidos com a transparência e a proteção da sua privacidade. Este serviço é fornecido como está, sem uma estrutura empresarial formal."
   },
   "informationWeCollect": {
     "title": "2. Informações que Coletamos",
     "p1": "Quando você cria uma conta e usa o BluPresenter, coletamos as seguintes informações pessoais:",
     "list": [
-      "<0>Informações da Conta:</0> Endereço de e-mail, nome e apelido",
-      "<0>Dados de Autenticação:</0> Credenciais de login e informações de sessão gerenciadas pelo nosso provedor de autenticação, incluindo o nome e o endereço de e-mail compartilhados pelo Google ou Spotify se você fizer login com eles",
-      "<0>Contas Conectadas (opcional):</0> Se você conectar o Spotify ou o YouTube para criar playlists, o ID e o nome dessa conta (seu nome de exibição no Spotify ou o nome do seu canal no YouTube), e os tokens de acesso que nos permitem gerenciar playlists em seu nome"
+      "<strong>Informações da Conta:</strong> Endereço de e-mail, nome e apelido",
+      "<strong>Dados de Autenticação:</strong> Credenciais de login e informações de sessão gerenciadas pelo nosso provedor de autenticação, incluindo o nome e o endereço de e-mail compartilhados pelo Google ou Spotify se você fizer login com eles",
+      "<strong>Contas Conectadas (opcional):</strong> Se você conectar o Spotify ou o YouTube para criar playlists, o ID e o nome dessa conta (seu nome de exibição no Spotify ou o nome do seu canal no YouTube), e os tokens de acesso que nos permitem gerenciar playlists em seu nome"
     ],
-    "p2": "Nós <1>não</1> usamos ferramentas de análise ou serviços de rastreamento. Coletamos apenas os dados mínimos necessários para fornecer o serviço.",
+    "p2": "Nós <strong>não</strong> usamos ferramentas de análise ou serviços de rastreamento. Coletamos apenas os dados mínimos necessários para fornecer o serviço.",
     "p3": "Os tokens de acesso das contas conectadas são usados apenas pelos nossos servidores. Eles nunca são exibidos para você, para outros usuários ou para membros das suas organizações."
   },
   "howWeUseYourInformation": {
@@ -31,52 +31,52 @@
       "Comunicar com você sobre sua conta ou o serviço",
       "Criar e atualizar playlists na sua conta conectada do Spotify ou do YouTube, somente quando você solicitar"
     ],
-    "p2": "Nós <1>não</1> vendemos, alugamos ou compartilhamos suas informações pessoais com terceiros - nem para marketing, nem para qualquer outro propósito. Os únicos dados que enviamos a outros serviços são os que você solicita: ao criar ou sincronizar uma playlist, o nome dela e as músicas que ela contém são enviados ao Spotify ou ao YouTube."
+    "p2": "Nós <strong>não</strong> vendemos, alugamos ou compartilhamos suas informações pessoais com terceiros - nem para marketing, nem para qualquer outro propósito. Os únicos dados que enviamos a outros serviços são os que você solicita: ao criar ou sincronizar uma playlist, o nome dela e as músicas que ela contém são enviados ao Spotify ou ao YouTube."
   },
   "thirdPartyServices": {
     "title": "4. Serviços de Terceiros",
     "p1": "O BluPresenter depende dos seguintes serviços de terceiros:",
     "supabase": {
       "title": "Supabase",
-      "p1": "Usamos o <1>Supabase</1> para serviços de autenticação e banco de dados. Os dados da sua conta e os dados da aplicação são armazenados em servidores Supabase localizados na <3>região US East (Ohio) (us-east-2)</3>.",
-      "p2": "As práticas de privacidade do Supabase são regidas pela <1>Política de Privacidade</1> deles."
+      "p1": "Usamos o <supabaseLink>Supabase</supabaseLink> para serviços de autenticação e banco de dados. Os dados da sua conta e os dados da aplicação são armazenados em servidores Supabase localizados na <strong>região US East (Ohio) (us-east-2)</strong>.",
+      "p2": "As práticas de privacidade do Supabase são regidas pela <privacyLink>Política de Privacidade</privacyLink> deles."
     },
     "googleAuthentication": {
       "title": "Autenticação Google",
-      "p1": "Se você optar por fazer login com o Google, usamos o serviço OAuth do Google para autenticação. O Google pode coletar informações de acordo com sua <1>Política de Privacidade</1>."
+      "p1": "Se você optar por fazer login com o Google, usamos o serviço OAuth do Google para autenticação. O Google pode coletar informações de acordo com sua <privacyLink>Política de Privacidade</privacyLink>."
     },
     "spotify": {
       "title": "Spotify",
-      "p1": "Se você fizer login com o Spotify ou conectar sua conta do Spotify, usamos o serviço OAuth do Spotify e a <1>Spotify Web API</1>. Ao conectar o Spotify para playlists, o Spotify compartilha seu perfil básico conosco (ID de usuário, nome de exibição, endereço de e-mail e país), dos quais armazenamos apenas seu ID de usuário e nome de exibição. Depois disso, criamos e atualizamos playlists na sua conta do Spotify quando você solicitar. Não acessamos seu histórico de reprodução, suas músicas salvas ou outras playlists.",
-      "p2": "Você pode desconectar o Spotify a qualquer momento na sua página de perfil. Você também pode remover o acesso do BluPresenter nas <1>configurações da sua conta do Spotify</1>. As práticas do Spotify são regidas pela <3>Política de Privacidade</3> deles."
+      "p1": "Se você fizer login com o Spotify ou conectar sua conta do Spotify, usamos o serviço OAuth do Spotify e a <apiLink>Spotify Web API</apiLink>. Ao conectar o Spotify para playlists, o Spotify compartilha seu perfil básico conosco (ID de usuário, nome de exibição, endereço de e-mail e país), dos quais armazenamos apenas seu ID de usuário e nome de exibição. Depois disso, criamos e atualizamos playlists na sua conta do Spotify quando você solicitar. Não acessamos seu histórico de reprodução, suas músicas salvas ou outras playlists.",
+      "p2": "Você pode desconectar o Spotify a qualquer momento na sua página de perfil. Você também pode remover o acesso do BluPresenter nas <settingsLink>configurações da sua conta do Spotify</settingsLink>. As práticas do Spotify são regidas pela <privacyLink>Política de Privacidade</privacyLink> deles."
     },
     "youtube": {
       "title": "YouTube (Serviços de API do YouTube)",
-      "p1": "Se você conectar sua conta do YouTube, o BluPresenter usa os <1>Serviços de API do YouTube</1> para ler o ID e o nome do seu canal, e para criar e atualizar playlists no seu canal quando você solicitar. Novas playlists são não listadas, a menos que você escolha torná-las públicas. Não acessamos seu histórico de exibição, suas inscrições ou vídeos e playlists que não foram criados pelo BluPresenter.",
-      "p2": "Ao conectar o YouTube, você concorda em estar vinculado aos <1>Termos de Serviço do YouTube</1>. O tratamento dos seus dados pelo Google é regido pela <3>Política de Privacidade do Google</3>.",
-      "p3": "Você pode desconectar o YouTube a qualquer momento na sua página de perfil, o que exclui os tokens armazenados e revoga o acesso do BluPresenter. Você também pode revogar o acesso pela <1>página de configurações de segurança do Google</1>.",
-      "p4": "O uso e a transferência, pelo BluPresenter, de informações recebidas das APIs do Google seguirão a <1>Política de Dados do Usuário dos Serviços de API do Google</1>, incluindo os requisitos de Uso Limitado."
+      "p1": "Se você conectar sua conta do YouTube, o BluPresenter usa os <apiLink>Serviços de API do YouTube</apiLink> para ler o ID e o nome do seu canal, e para criar e atualizar playlists no seu canal quando você solicitar. Novas playlists são não listadas, a menos que você escolha torná-las públicas. Não acessamos seu histórico de exibição, suas inscrições ou vídeos e playlists que não foram criados pelo BluPresenter.",
+      "p2": "Ao conectar o YouTube, você concorda em estar vinculado aos <termsLink>Termos de Serviço do YouTube</termsLink>. O tratamento dos seus dados pelo Google é regido pela <privacyLink>Política de Privacidade do Google</privacyLink>.",
+      "p3": "Você pode desconectar o YouTube a qualquer momento na sua página de perfil, o que exclui os tokens armazenados e revoga o acesso do BluPresenter. Você também pode revogar o acesso pela <permissionsLink>página de configurações de segurança do Google</permissionsLink>.",
+      "p4": "O uso e a transferência, pelo BluPresenter, de informações recebidas das APIs do Google seguirão a <policyLink>Política de Dados do Usuário dos Serviços de API do Google</policyLink>, incluindo os requisitos de Uso Limitado."
     }
   },
   "cookiesAndLocalStorage": {
     "title": "5. Cookies e Armazenamento Local",
     "p1": "O BluPresenter usa cookies e armazenamento do navegador de forma mínima:",
     "list": [
-      "<0>Cookies de Autenticação:</0> Usados para manter sua sessão de login",
-      "<0>Armazenamento Local e de Sessão:</0> Usados para armazenar suas preferências e tokens de sessão",
-      "<0>Players Incorporados:</0> Músicas com referências do YouTube ou do Spotify podem exibir os players desses serviços, que podem armazenar cookies ou dados semelhantes no seu dispositivo de acordo com as políticas deles. Os vídeos do YouTube são incorporados no modo de privacidade aprimorada (youtube-nocookie.com)."
+      "<strong>Cookies de Autenticação:</strong> Usados para manter sua sessão de login",
+      "<strong>Armazenamento Local e de Sessão:</strong> Usados para armazenar suas preferências e tokens de sessão",
+      "<strong>Players Incorporados:</strong> Músicas com referências do YouTube ou do Spotify podem exibir os players desses serviços, que podem armazenar cookies ou dados semelhantes no seu dispositivo de acordo com as políticas deles. Os vídeos do YouTube são incorporados no modo de privacidade aprimorada (youtube-nocookie.com)."
     ],
     "p2": "Os cookies de autenticação e o armazenamento do navegador são essenciais para o funcionamento adequado do serviço. O BluPresenter em si não usa cookies de rastreamento ou publicidade."
   },
   "dataSecurity": {
     "title": "6. Segurança de Dados",
     "p1": "Tomamos medidas razoáveis para proteger suas informações contra acesso não autorizado, alteração ou destruição. No entanto, nenhum método de transmissão pela Internet é 100% seguro, e não podemos garantir segurança absoluta.",
-    "p2": "Seus dados são armazenados com segurança pelo <1>Supabase</1>, que implementa práticas de segurança padrão na indústria."
+    "p2": "Seus dados são armazenados com segurança pelo <supabaseLink>Supabase</supabaseLink>, que implementa práticas de segurança padrão na indústria."
   },
   "dataRetentionAndDeletion": {
     "title": "7. Retenção e Exclusão de Dados",
     "p1": "Atualmente, não temos uma política automatizada de retenção ou exclusão de dados. Seus dados permanecem em nosso sistema enquanto sua conta estiver ativa.",
-    "p2": "Se você deseja excluir sua conta ou ter seus dados removidos, envie uma solicitação através da nossa <1>página de Issues do GitHub</1>. Processaremos sua solicitação o mais rápido possível.",
+    "p2": "Se você deseja excluir sua conta ou ter seus dados removidos, envie uma solicitação através da nossa <issuesLink>página de Issues do GitHub</issuesLink>. Processaremos sua solicitação o mais rápido possível.",
     "p3": "Ao desconectar o Spotify ou o YouTube, os tokens e os dados da conta armazenados são excluídos imediatamente (no caso do YouTube, também solicitamos ao Google que revogue nosso acesso). As playlists já criadas permanecem na sua conta do Spotify ou do YouTube, e você pode excluí-las por lá. Se, em vez disso, você revogar o acesso diretamente na sua conta do Spotify ou do Google, excluímos os tokens armazenados na próxima vez que tentarmos usá-los."
   },
   "yourRights": {
@@ -88,7 +88,7 @@
       "O direito de solicitar a exclusão de seus dados",
       "O direito de exportar seus dados"
     ],
-    "p2": "Para exercer esses direitos, envie uma solicitação através da nossa <1>página de Issues do GitHub</1>."
+    "p2": "Para exercer esses direitos, envie uma solicitação através da nossa <issuesLink>página de Issues do GitHub</issuesLink>."
   },
   "internationalUsers": {
     "title": "9. Usuários Internacionais",
@@ -101,7 +101,7 @@
   },
   "openSourceNature": {
     "title": "11. Natureza de Código Aberto",
-    "p1": "O BluPresenter é um projeto de código aberto. O código-fonte está disponível publicamente no <1>GitHub</1>, e você pode revisar exatamente como seus dados são tratados no código.",
+    "p1": "O BluPresenter é um projeto de código aberto. O código-fonte está disponível publicamente no <githubLink>GitHub</githubLink>, e você pode revisar exatamente como seus dados são tratados no código.",
     "p2": "Se você optar por auto-hospedar o BluPresenter, você é responsável por suas próprias práticas de tratamento de dados e privacidade."
   },
   "changesToThisPrivacyPolicy": {
@@ -112,8 +112,8 @@
   "contactUs": {
     "title": "13. Entre em Contato",
     "p1": "Se você tiver alguma dúvida, preocupação ou solicitação em relação a esta Política de Privacidade ou seus dados pessoais, entre em contato conosco através de:",
-    "githubIssues": "<0>GitHub Issues:</0> <2>https://github.com/mghextreme/blu-presenter/issues</2>",
-    "githubRepository": "<0>Repositório GitHub:</0> <2>https://github.com/mghextreme/blu-presenter</2>"
+    "githubIssues": "<strong>GitHub Issues:</strong> <issuesLink>https://github.com/mghextreme/blu-presenter/issues</issuesLink>",
+    "githubRepository": "<strong>Repositório GitHub:</strong> <githubLink>https://github.com/mghextreme/blu-presenter</githubLink>"
   },
-  "warrantyNote": "<0>Nota:</0> O BluPresenter é fornecido como um projeto de código aberto sem garantias. Embora nos esforcemos para proteger sua privacidade e dados, este serviço é oferecido \"como está\" sem garantias legais formais. Ao usar o BluPresenter, você reconhece e aceita estes termos."
+  "warrantyNote": "<strong>Nota:</strong> O BluPresenter é fornecido como um projeto de código aberto sem garantias. Embora nos esforcemos para proteger sua privacidade e dados, este serviço é oferecido \"como está\" sem garantias legais formais. Ao usar o BluPresenter, você reconhece e aceita estes termos."
 }

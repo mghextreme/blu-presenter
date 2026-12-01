@@ -22,7 +22,7 @@
     },
     "openSource": {
       "title": "Open source",
-      "description": "Estamos construindo o projeto de forma Open Source desde o início, disponível no <1>GitHub</1>. <3>Saiba mais</3>"
+      "description": "Estamos construindo o projeto de forma Open Source desde o início, disponível no <githubLink>GitHub</githubLink>. <openSourceLink>Saiba mais</openSourceLink>"
     },
     "noInstallation": {
       "title": "Não precisa instalar",
@@ -34,6 +34,6 @@
     }
   },
   "footer": {
-    "supportMessage": "Este projeto está disponível sob a licença <1>GNU GPL v3.0</1> e é mantido por doações.<3></3>Considere apoiar <5>Comprando um Café</5>"
+    "supportMessage": "Este projeto está disponível sob a licença <licenseLink>GNU GPL v3.0</licenseLink> e é mantido por doações.<br/>Considere apoiar <donationLink>Comprando um Café</donationLink>"
   }
 }
