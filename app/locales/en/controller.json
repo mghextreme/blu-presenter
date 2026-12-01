@@ -179,5 +179,11 @@
       "title": "Link copied",
       "description": "A shareable link to the session has been copied to the clipboard."
     }
+  },
+  "leave": {
+    "title": "Leave the controller?",
+    "description": "Leaving this page will close all open windows.",
+    "stay": "Stay",
+    "leave": "Leave"
   }
 }

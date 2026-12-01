@@ -179,5 +179,11 @@
       "title": "Link copiado",
       "description": "O link público da sessão foi copiado para a área de transferência."
     }
+  },
+  "leave": {
+    "title": "Sair do Painel de Controle?",
+    "description": "Sair desta página fechará todas as janelas abertas.",
+    "stay": "Ficar",
+    "leave": "Sair"
   }
 }

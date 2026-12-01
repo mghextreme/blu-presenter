@@ -2,6 +2,7 @@ import { Outlet } from 'react-router';
 
 import { ProtectedRoute } from '@/components/protected-route';
 import { ControllerNavbar } from '@/components/controller/navbar';
+import { LeaveControllerGuard } from '@/components/controller/leave-controller-guard';
 import { ControllerProvider } from '@/hooks/controller.provider';
 import { BroadcastProvider } from '@/hooks/broadcast.provider';
 import { Toaster } from '@/components/ui/sonner';
@@ -14,6 +15,7 @@ export function ControllerLayout() {
           <BroadcastProvider>
             <ControllerNavbar />
             <Outlet />
+            <LeaveControllerGuard />
             <Toaster />
           </BroadcastProvider>
         </ControllerProvider>
