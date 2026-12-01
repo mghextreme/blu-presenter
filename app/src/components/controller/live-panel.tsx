@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useController } from '@/hooks/useController';
+import { useSongLayout } from '@/hooks/use-song-layout';
+import { layoutBlockForSlide } from '@/lib/song-layout';
 import { SlideSelector } from './slide-selector';
 import { PreviewWindow } from './preview-window';
 import { Controls } from './controls';
@@ -15,6 +17,8 @@ export function LivePanel() {
     selection: s.selection,
     windows: s.windows,
   }));
+
+  const layout = useSongLayout(scheduleItem);
 
   const contentWrapper = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<HTMLDivElement[]>([]);
@@ -70,7 +74,12 @@ export function LivePanel() {
         {scheduleItem?.slides.map((s, ix) => (
           //@ts-expect-error // TODO look into ref usage here
           <div key={`${mode}-${ix}`} ref={(el: HTMLDivElement) => (slideRefs.current[ix] = el)}>
-            <SlideSelector slide={s} index={ix} selected={selection.slide == ix}></SlideSelector>
+            <SlideSelector
+              slide={s}
+              layoutBlock={layoutBlockForSlide(layout, ix)}
+              index={ix}
+              selected={selection.slide == ix}
+            ></SlideSelector>
           </div>
         ))}
       </div>

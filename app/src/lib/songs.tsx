@@ -1,11 +1,5 @@
 import { ReactNode } from 'react';
-import {
-  INumberedSongPart,
-  ISlideComment,
-  ISongPart,
-  ISongPartLine,
-  SongPartLineType,
-} from '@/types';
+import { INumberedSongPart, ISongPart, ISongPartLine, SongPartLineType } from '@/types';
 import { cn } from './utils';
 import { api } from './config';
 
@@ -603,46 +597,6 @@ export function computeNumberedBlocks(blocks: ISongPart[]): NumberedBlocksResult
  */
 export function findSpotifyUrl(references?: { url: string }[]): string | undefined {
   return references?.find((ref) => ref.url.includes('spotify.com'))?.url;
-}
-
-/**
- * Pairs consecutive lyrics lines into groups of two joined by `\n`.
- * Used when rendering lyrics as slides (two lines per slide).
- * Example: ["A", "B", "C", "D"] → ["A\nB", "C\nD"]
- */
-export function pairLyricsLines(lines: string[]): string[] {
-  const result: string[] = [];
-  for (let i = 0; i < lines.length; i += 2) {
-    let part = lines[i];
-    if (i + 1 < lines.length) part += '\n' + lines[i + 1];
-    result.push(part);
-  }
-  return result;
-}
-
-/**
- * Places a block's comment lines among its lyrics parts (as built by
- * `pairLyricsLines`, starting at content index `firstPartIndex`): each comment
- * goes before the part that follows it. A comment between the two lines of a
- * part goes after that part.
- */
-export function placeSlideComments(
-  lines: ISongPartLine[],
-  firstPartIndex: number,
-): ISlideComment[] {
-  const comments: ISlideComment[] = [];
-  let lyricsLinesBefore = 0;
-  for (const line of lines) {
-    if (line.type === 'lyrics') {
-      lyricsLinesBefore++;
-    } else if (line.type === 'comments' && line.content.trim() !== '') {
-      comments.push({
-        text: line.content.trim(),
-        beforeContent: firstPartIndex + Math.ceil(lyricsLinesBefore / 2),
-      });
-    }
-  }
-  return comments;
 }
 
 // ─── Song text parser ─────────────────────────────────────────────────────────

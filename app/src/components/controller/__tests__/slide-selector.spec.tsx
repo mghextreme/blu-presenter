@@ -4,23 +4,30 @@ import userEvent from '@testing-library/user-event';
 
 import { ControllerProvider } from '@/hooks/controller.provider';
 import { useController } from '@/hooks/useController';
-import { ISlide, ISlideTextContent } from '@/types';
+import { ISong } from '@/types';
+import { songLayout, songSlides } from '@/lib/song-layout';
 import { SlideSelector } from '../slide-selector';
 
 vi.mock('react-hotkeys-hook', () => ({
   useHotkeys: vi.fn(),
 }));
 
-const slide: ISlide = {
-  content: [
-    { type: 'lyrics', text: 'First part' } as ISlideTextContent,
-    { type: 'lyrics', text: 'Second part' } as ISlideTextContent,
+const song = {
+  title: 'Song',
+  blocks: [
+    {
+      lines: [
+        { type: 'comments', content: 'Soft start' },
+        { type: 'lyrics', content: 'First line' },
+        { type: 'lyrics', content: 'Second line' },
+        { type: 'lyrics', content: 'Third line' },
+        { type: 'comments', content: 'Repeat x2' },
+      ],
+    },
   ],
-  comments: [
-    { text: 'Soft start', beforeContent: 0 },
-    { text: 'Repeat x2', beforeContent: 2 },
-  ],
-};
+} as ISong;
+const layout = songLayout(song);
+const slide = songSlides(layout)[1];
 
 function ShowCommentsButton() {
   const { config, setConfig } = useController((s) => ({
@@ -36,7 +43,7 @@ function renderSlide() {
   render(
     <ControllerProvider>
       <ShowCommentsButton />
-      <SlideSelector slide={slide} index={1} />
+      <SlideSelector slide={slide} layoutBlock={layout[0]} index={1} />
     </ControllerProvider>,
   );
 }
@@ -45,7 +52,7 @@ describe('SlideSelector', () => {
   it('hides song comments by default', () => {
     renderSlide();
 
-    expect(screen.getByText('First part')).toBeInTheDocument();
+    expect(screen.getByText(/First line/)).toBeInTheDocument();
     expect(screen.queryByText('Soft start')).not.toBeInTheDocument();
     expect(screen.queryByText('Repeat x2')).not.toBeInTheDocument();
   });
@@ -55,7 +62,7 @@ describe('SlideSelector', () => {
 
     await userEvent.click(screen.getByText('Show comments'));
 
-    const texts = ['Soft start', 'First part', 'Second part', 'Repeat x2'].map((text) =>
+    const texts = ['Song', 'Soft start', /First line/, 'Third line', 'Repeat x2'].map((text) =>
       screen.getByText(text),
     );
     for (let i = 1; i < texts.length; i++) {

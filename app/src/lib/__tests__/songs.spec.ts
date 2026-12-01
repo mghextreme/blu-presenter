@@ -14,7 +14,6 @@ import {
   getAppleMusicEmbedUrl,
   getTidalTrackId,
   getReferenceType,
-  placeSlideComments,
 } from '../songs';
 
 describe('capitalizeText', () => {
@@ -906,43 +905,5 @@ describe('getReferenceType', () => {
   it('returns other for unrecognized URLs', () => {
     expect(getReferenceType('https://www.example.com/song')).toBe('other');
     expect(getReferenceType('https://bandcamp.com/track/something')).toBe('other');
-  });
-});
-
-describe('placeSlideComments', () => {
-  const lyrics = (content: string) => ({ type: 'lyrics' as const, content });
-  const comment = (content: string) => ({ type: 'comments' as const, content });
-
-  it('places a comment before the part that follows it', () => {
-    const lines = [comment('Soft'), lyrics('A'), lyrics('B'), comment('Build'), lyrics('C')];
-
-    expect(placeSlideComments(lines, 0)).toEqual([
-      { text: 'Soft', beforeContent: 0 },
-      { text: 'Build', beforeContent: 1 },
-    ]);
-  });
-
-  it('places a comment inside a part after that part', () => {
-    const lines = [lyrics('A'), comment('Hold'), lyrics('B'), lyrics('C')];
-
-    expect(placeSlideComments(lines, 0)).toEqual([{ text: 'Hold', beforeContent: 1 }]);
-  });
-
-  it('places a comment after the last lyrics at the end', () => {
-    const lines = [lyrics('A'), lyrics('B'), comment('Repeat x2')];
-
-    expect(placeSlideComments(lines, 0)).toEqual([{ text: 'Repeat x2', beforeContent: 1 }]);
-  });
-
-  it('shifts positions by the content placed before the lyrics', () => {
-    const lines = [comment('Intro'), lyrics('A')];
-
-    expect(placeSlideComments(lines, 1)).toEqual([{ text: 'Intro', beforeContent: 1 }]);
-  });
-
-  it('ignores chords and blank comments', () => {
-    const lines = [{ type: 'chords' as const, content: 'G D' }, comment('  '), lyrics('A')];
-
-    expect(placeSlideComments(lines, 0)).toEqual([]);
   });
 });

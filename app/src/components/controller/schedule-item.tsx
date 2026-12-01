@@ -11,6 +11,8 @@ import {
 } from '@/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useController } from '@/hooks/useController';
+import { useSongLayout } from '@/hooks/use-song-layout';
+import { layoutBlockForSlide } from '@/lib/song-layout';
 import { IScheduleItem, IScheduleSong, IScheduleText } from '@/types';
 import PlayIcon from '@heroicons/react/24/solid/PlayIcon';
 import ChevronUpDownIcon from '@heroicons/react/24/solid/ChevronUpDownIcon';
@@ -43,6 +45,7 @@ export function ScheduleItem({
     setScheduleItem: s.setScheduleItem,
     removeFromSchedule: s.removeFromSchedule,
   }));
+  const layout = useSongLayout(item);
 
   const loadItem = () => {
     setScheduleItem(index);
@@ -125,6 +128,7 @@ export function ScheduleItem({
                 <SlideSelector
                   key={ix}
                   slide={s}
+                  layoutBlock={layoutBlockForSlide(layout, ix)}
                   index={ix}
                   scheduleItemIndex={index}
                 ></SlideSelector>

@@ -1,18 +1,23 @@
-import { Fragment } from 'react';
 import { useController } from '@/hooks/useController';
+import { SongLayoutBlock } from '@/lib/song-layout';
 import { ContentSelector } from './content-selector';
-import { ISlide, ISlideComment } from '@/types';
+import { ISlide } from '@/types';
 
 type SlideSelectorParams = {
   slide: ISlide;
+  /** The song block shown on this slide; its comments are listed when enabled. */
+  layoutBlock?: SongLayoutBlock;
   selected?: boolean;
   disabled?: boolean;
   scheduleItemIndex?: number;
   index: number;
 };
 
+type SlideRow = { kind: 'content'; contentIndex: number } | { kind: 'comment'; text: string };
+
 export function SlideSelector({
   slide,
+  layoutBlock,
   selected = false,
   disabled = false,
   scheduleItemIndex,
@@ -24,9 +29,6 @@ export function SlideSelector({
     setSelection: s.setSelection,
     showComments: s.config.showComments,
   }));
-
-  const commentsBefore = (contentIndex: number) =>
-    showComments ? (slide?.comments ?? []).filter((c) => c.beforeContent === contentIndex) : [];
 
   const isEmpty = (slide?.content?.length ?? 0) == 0;
   const isSelected = (mode == 'slide' || isEmpty) && selected;
@@ -51,29 +53,42 @@ export function SlideSelector({
     >
       <div className={'flex-0 p-1 me-3 rounded min-h-8' + (isSelected ? '' : ' bg-card')}></div>
       <div className="flex-1">
-        {slide?.content?.map((c, ix) => (
-          <Fragment key={`${mode}-${ix}`}>
-            <SlideComments comments={commentsBefore(ix)} />
-            <ContentSelector
-              content={c}
-              scheduleItemIndex={scheduleItemIndex}
-              slideIndex={index}
-              contentIndex={ix}
-              selected={selected && selection.part == ix}
-              disabled={disabled}
-            ></ContentSelector>
-          </Fragment>
-        ))}
-        <SlideComments comments={commentsBefore(slide?.content?.length ?? 0)} />
+        {slideRows(slide, showComments ? layoutBlock : undefined).map((row, ix) => {
+          const key = `${mode}-${ix}`;
+          if (row.kind === 'comment') {
+            return (
+              <p key={key} className="py-1 whitespace-pre-wrap italic text-green-600">
+                {row.text}
+              </p>
+            );
+          }
+          const content = slide.content?.[row.contentIndex];
+          return (
+            content && (
+              <ContentSelector
+                key={key}
+                content={content}
+                scheduleItemIndex={scheduleItemIndex}
+                slideIndex={index}
+                contentIndex={row.contentIndex}
+                selected={selected && selection.part == row.contentIndex}
+                disabled={disabled}
+              ></ContentSelector>
+            )
+          );
+        })}
       </div>
     </div>
   );
 }
 
-function SlideComments({ comments }: Readonly<{ comments: ISlideComment[] }>) {
-  return comments.map((comment, ix) => (
-    <p key={ix} className="py-1 whitespace-pre-wrap italic text-green-600">
-      {comment.text}
-    </p>
-  ));
+function slideRows(slide: ISlide, layoutBlock?: SongLayoutBlock): SlideRow[] {
+  if (!layoutBlock) {
+    return (slide?.content ?? []).map((_, contentIndex) => ({ kind: 'content', contentIndex }));
+  }
+  return layoutBlock.items.map((item) =>
+    item.kind === 'comment'
+      ? { kind: 'comment', text: item.text }
+      : { kind: 'content', contentIndex: item.partIndex },
+  );
 }

@@ -5,14 +5,11 @@ import {
   IScheduleItem,
   IScheduleSong,
   IScheduleText,
-  ISlide,
-  ISlideContent,
-  ISlideTextContent,
   ISlideTitleContent,
   ISong,
   ISongWithRole,
 } from '@/types';
-import { pairLyricsLines, placeSlideComments } from '@/lib/songs';
+import { songLayout, songSlides } from '@/lib/song-layout';
 import { PAGE_SIZE } from '@/lib/pagination';
 import { getOfflineSongById, searchOfflineSongs } from '@/lib/offline/reads';
 
@@ -165,40 +162,10 @@ export class SongsService extends ApiService {
   }
 
   public toScheduleSong(song: ISong): IScheduleSong {
-    const slides =
-      song.blocks?.map((b, ix) => {
-        const content: ISlideContent[] = [];
-
-        if (ix === 0) {
-          content.push({
-            type: 'title',
-            title: song.title,
-            subtitle: song.artist,
-          } as ISlideTitleContent);
-        }
-
-        const lyricsLines =
-          b.lines?.filter((line) => line.type === 'lyrics').map((line) => line.content.trim()) ??
-          [];
-        const comments = placeSlideComments(b.lines ?? [], content.length);
-
-        for (const part of pairLyricsLines(lyricsLines)) {
-          content.push({
-            type: 'lyrics',
-            text: part,
-          } as ISlideTextContent);
-        }
-
-        return {
-          content,
-          comments,
-        } as ISlide;
-      }) ?? [];
-
     return {
       type: 'song',
       ...song,
-      slides: [{}, ...slides, {}],
+      slides: songSlides(songLayout(song)),
     } as IScheduleSong;
   }
 
