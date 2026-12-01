@@ -15,6 +15,7 @@ export * from './schedule-item.type';
 export * from './schedule-song.interface';
 export * from './schedule-text.interface';
 export * from './session.interface';
+export * from './slide-comment.interface';
 export * from './slide-content.interface';
 export * from './slide-content-type.type';
 export * from './slide-image-content.interface';

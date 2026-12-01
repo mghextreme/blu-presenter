@@ -1,5 +1,11 @@
 import { ReactNode } from 'react';
-import { INumberedSongPart, ISongPart, ISongPartLine, SongPartLineType } from '@/types';
+import {
+  INumberedSongPart,
+  ISlideComment,
+  ISongPart,
+  ISongPartLine,
+  SongPartLineType,
+} from '@/types';
 import { cn } from './utils';
 import { api } from './config';
 
@@ -612,6 +618,31 @@ export function pairLyricsLines(lines: string[]): string[] {
     result.push(part);
   }
   return result;
+}
+
+/**
+ * Places a block's comment lines among its lyrics parts (as built by
+ * `pairLyricsLines`, starting at content index `firstPartIndex`): each comment
+ * goes before the part that follows it. A comment between the two lines of a
+ * part goes after that part.
+ */
+export function placeSlideComments(
+  lines: ISongPartLine[],
+  firstPartIndex: number,
+): ISlideComment[] {
+  const comments: ISlideComment[] = [];
+  let lyricsLinesBefore = 0;
+  for (const line of lines) {
+    if (line.type === 'lyrics') {
+      lyricsLinesBefore++;
+    } else if (line.type === 'comments' && line.content.trim() !== '') {
+      comments.push({
+        text: line.content.trim(),
+        beforeContent: firstPartIndex + Math.ceil(lyricsLinesBefore / 2),
+      });
+    }
+  }
+  return comments;
 }
 
 // ─── Song text parser ─────────────────────────────────────────────────────────

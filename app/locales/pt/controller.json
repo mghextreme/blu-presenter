@@ -33,6 +33,7 @@
     },
     "configuration": {
       "autoAdvanceScheduleItem": "Avançar programação ao avançar slide no final de uma música",
+      "showComments": "Mostrar comentários das músicas",
       "broadcastSession": {
         "label": "Transmitir sessão",
         "description": "Use esta opção para que outros dispositivos possam visualizar ao vivo",

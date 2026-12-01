@@ -41,6 +41,7 @@ const NO_SESSIONS: ISession[] = [];
 
 const controllerConfigurationSchema = z.object({
   autoAdvanceScheduleItem: z.boolean(),
+  showComments: z.boolean(),
   broadcastSession: z.number().optional(),
   broadcastSessionUrlTheme: z
     .object({
@@ -66,6 +67,7 @@ export function PlanConfiguration() {
     resolver: zodResolver(controllerConfigurationSchema),
     defaultValues: {
       autoAdvanceScheduleItem: config.autoAdvanceScheduleItem ?? false,
+      showComments: config.showComments ?? false,
       broadcastSession: session?.id ?? undefined,
       broadcastSessionUrlTheme: urlTheme,
     },
@@ -80,9 +82,10 @@ export function PlanConfiguration() {
     control: form.control,
     name: 'autoAdvanceScheduleItem',
   });
+  const showComments = useWatch({ control: form.control, name: 'showComments' });
   useEffect(() => {
     setConfig(form.getValues() as IControllerConfig);
-  }, [autoAdvanceScheduleItem, form, setConfig]);
+  }, [autoAdvanceScheduleItem, showComments, form, setConfig]);
 
   const nameFromSession = (item?: ISession) => {
     if (!item) return t('session.dontBroadcast');
@@ -184,9 +187,23 @@ export function PlanConfiguration() {
 
         <FormField
           control={form.control}
+          name="showComments"
+          render={({ field }) => (
+            <FormItem className="flex-1 flex-row justify-between py-2">
+              <FormLabel>{t('plan.configuration.showComments')}</FormLabel>
+              <FormControl>
+                <Switch checked={field.value} onCheckedChange={field.onChange} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        ></FormField>
+
+        <FormField
+          control={form.control}
           name="broadcastSession"
           render={({ field }) => (
-            <FormItem>
+            <FormItem className="mt-2">
               <FormLabel>{t('plan.configuration.broadcastSession.label')}</FormLabel>
               <FormDescription>
                 {t('plan.configuration.broadcastSession.description')}

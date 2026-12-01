@@ -3,10 +3,12 @@ import { STORAGE_KEYS } from '@/lib/storage-keys';
 
 export interface IControllerConfig {
   autoAdvanceScheduleItem: boolean;
+  showComments: boolean;
 }
 
 export const DEFAULT_CONTROLLER_CONFIG: IControllerConfig = {
   autoAdvanceScheduleItem: false,
+  showComments: false,
 };
 
 export function loadStoredSchedule(): IScheduleItem[] {
@@ -22,8 +24,12 @@ export function saveSchedule(schedule: IScheduleItem[]): void {
   localStorage.setItem(STORAGE_KEYS.controllerSchedule, serialized);
 }
 
+/** Configs saved before an option existed lack it, so defaults fill the gaps. */
 export function loadStoredConfig(): IControllerConfig {
-  return parseOr(localStorage.getItem(STORAGE_KEYS.controllerConfig), DEFAULT_CONTROLLER_CONFIG);
+  return {
+    ...DEFAULT_CONTROLLER_CONFIG,
+    ...parseOr(localStorage.getItem(STORAGE_KEYS.controllerConfig), {}),
+  };
 }
 
 export function saveConfig(config: IControllerConfig): void {

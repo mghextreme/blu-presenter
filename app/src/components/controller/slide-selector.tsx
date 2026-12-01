@@ -1,6 +1,7 @@
+import { Fragment } from 'react';
 import { useController } from '@/hooks/useController';
 import { ContentSelector } from './content-selector';
-import { ISlide } from '@/types';
+import { ISlide, ISlideComment } from '@/types';
 
 type SlideSelectorParams = {
   slide: ISlide;
@@ -17,11 +18,15 @@ export function SlideSelector({
   scheduleItemIndex,
   index,
 }: Readonly<SlideSelectorParams>) {
-  const { mode, selection, setSelection } = useController((s) => ({
+  const { mode, selection, setSelection, showComments } = useController((s) => ({
     mode: s.mode,
     selection: s.selection,
     setSelection: s.setSelection,
+    showComments: s.config.showComments,
   }));
+
+  const commentsBefore = (contentIndex: number) =>
+    showComments ? (slide?.comments ?? []).filter((c) => c.beforeContent === contentIndex) : [];
 
   const isEmpty = (slide?.content?.length ?? 0) == 0;
   const isSelected = (mode == 'slide' || isEmpty) && selected;
@@ -46,10 +51,10 @@ export function SlideSelector({
     >
       <div className={'flex-0 p-1 me-3 rounded min-h-8' + (isSelected ? '' : ' bg-card')}></div>
       <div className="flex-1">
-        {slide?.content &&
-          slide.content.map((c, ix) => (
+        {slide?.content?.map((c, ix) => (
+          <Fragment key={`${mode}-${ix}`}>
+            <SlideComments comments={commentsBefore(ix)} />
             <ContentSelector
-              key={`${mode}-${ix}`}
               content={c}
               scheduleItemIndex={scheduleItemIndex}
               slideIndex={index}
@@ -57,8 +62,18 @@ export function SlideSelector({
               selected={selected && selection.part == ix}
               disabled={disabled}
             ></ContentSelector>
-          ))}
+          </Fragment>
+        ))}
+        <SlideComments comments={commentsBefore(slide?.content?.length ?? 0)} />
       </div>
     </div>
   );
+}
+
+function SlideComments({ comments }: Readonly<{ comments: ISlideComment[] }>) {
+  return comments.map((comment, ix) => (
+    <p key={ix} className="py-1 whitespace-pre-wrap italic text-green-600">
+      {comment.text}
+    </p>
+  ));
 }

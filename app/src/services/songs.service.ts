@@ -12,7 +12,7 @@ import {
   ISong,
   ISongWithRole,
 } from '@/types';
-import { pairLyricsLines } from '@/lib/songs';
+import { pairLyricsLines, placeSlideComments } from '@/lib/songs';
 import { PAGE_SIZE } from '@/lib/pagination';
 import { getOfflineSongById, searchOfflineSongs } from '@/lib/offline/reads';
 
@@ -180,6 +180,7 @@ export class SongsService extends ApiService {
         const lyricsLines =
           b.lines?.filter((line) => line.type === 'lyrics').map((line) => line.content.trim()) ??
           [];
+        const comments = placeSlideComments(b.lines ?? [], content.length);
 
         for (const part of pairLyricsLines(lyricsLines)) {
           content.push({
@@ -190,6 +191,7 @@ export class SongsService extends ApiService {
 
         return {
           content,
+          comments,
         } as ISlide;
       }) ?? [];
 
