@@ -41,5 +41,5 @@ Spotify and YouTube playlist sync live in `api/src/spotify`, `api/src/youtube` a
 ## Deployment
 
 - **API:** a push to `master` touching `api/` runs `.github/workflows/api-build-and-deploy.yml`, which builds `api/Dockerfile`, pushes it to ECR and redeploys the Lightsail container service `blu-presenter-api`.
-- **App:** manual, `pnpm run deploy` in `app/` (build + `wrangler deploy` to Cloudflare). Note `pnpm deploy` without `run` is a different, built-in pnpm command.
+- **App:** manual, `pnpm run deploy` in `app/` (build + `wrangler deploy` to Cloudflare). Note `pnpm deploy` without `run` is a different, built-in pnpm command. Response headers (framing, nosniff, referrer and permissions policies) are set in `app/public/_headers`; `/shared/*` stays embeddable.
 - **Database:** hosted Supabase. Migrations are applied by hand; apply them before deploying code that depends on them.
