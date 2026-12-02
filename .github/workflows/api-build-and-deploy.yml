@@ -45,10 +45,19 @@ jobs:
 
     - name: Redeploy Lightsail with latest image
       run: |
-        aws lightsail get-container-service-deployments --service-name 'blu-presenter-api' --query 'deployments[0]' --output json > /tmp/deployment.json
+        # The newest deployment may be a failed one, or one created without a public endpoint: copy the active one.
+        aws lightsail get-container-services --service-name 'blu-presenter-api' --query 'containerServices[0].currentDeployment' --output json > /tmp/deployment.json
         jq '.containers' /tmp/deployment.json > /tmp/containers.json
         # Lightsail ignores the image's HEALTHCHECK; it probes the public endpoint instead.
-        jq '.publicEndpoint | .healthCheck.path = "/"' /tmp/deployment.json > /tmp/public-endpoint.json
+        jq '
+          (.containers | to_entries[0]) as $container
+          | (.publicEndpoint // {}) as $endpoint
+          | {
+              containerName: ($endpoint.containerName // $container.key),
+              containerPort: ($endpoint.containerPort // ($container.value.ports | keys[0] | tonumber)),
+              healthCheck: (($endpoint.healthCheck // {}) + {path: "/"})
+            }
+        ' /tmp/deployment.json > /tmp/public-endpoint.json
         aws lightsail create-container-service-deployment --service-name "blu-presenter-api" \
           --containers file:///tmp/containers.json \
           --public-endpoint file:///tmp/public-endpoint.json > /dev/null
