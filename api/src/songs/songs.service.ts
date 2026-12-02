@@ -21,7 +21,7 @@ import {
   OrganizationMembership,
   UpdateSongDto,
 } from 'src/types';
-import { Song, User } from 'src/entities';
+import { Song, SongVcsFile, User } from 'src/entities';
 import { OrganizationsService } from 'src/organizations/organizations.service';
 import { UsersService } from 'src/users/users.service';
 import { SongWithRoleViewModel } from 'src/models/song-with-role.view-model';
@@ -305,16 +305,7 @@ export class SongsService {
       throw new NotFoundException('Song not found');
     }
 
-    const userRole = await this.organizationsService.userRole(
-      organizationId,
-      userId,
-    );
-
-    if (!userRole || !['owner', 'admin', 'member'].includes(userRole)) {
-      throw new NotFoundException(
-        'User does not have permission to copy songs to this organization',
-      );
-    }
+    await this.organizationsService.assertCanWriteTo(organizationId, userId);
 
     await this.create(organizationId, {
       title: song.title,
@@ -322,6 +313,30 @@ export class SongsService {
       language: song.language ?? undefined,
       blocks: song.blocks,
       references: song.references,
+    });
+  }
+
+  /** Unlinks the song from its repository sync, so the source organization's next sync can't overwrite or delete it. */
+  async moveToOrganization(
+    orgId: number,
+    songId: number,
+    organizationId: number,
+    userId: number,
+  ): Promise<void> {
+    const song = await this.songsRepository.findOneBy({ id: songId, orgId });
+    if (!song) {
+      throw new NotFoundException('Song not found');
+    }
+
+    await this.organizationsService.assertCanMoveTo(
+      orgId,
+      organizationId,
+      userId,
+    );
+
+    await this.songsRepository.manager.transaction(async (manager) => {
+      await manager.delete(SongVcsFile, { songId });
+      await manager.update(Song, songId, { orgId: organizationId });
     });
   }
 }

@@ -76,6 +76,16 @@ export function mergeScheduleReferences(
   return result;
 }
 
+/** Auto references belong to the user who synced them, so they don't follow a schedule to another organization. */
+export function withoutAutoReferences(
+  references: unknown[] | null | undefined,
+): SongReference[] {
+  return (references ?? []).filter(
+    (reference): reference is SongReference =>
+      isWellFormed(reference) && !isAutoReference(reference),
+  );
+}
+
 /**
  * Prepares stored references for an API response: drops malformed entries,
  * replaces the internal owner id of auto references with `syncedByMe`, and

@@ -10,4 +10,5 @@ export interface ISchedule {
   references?: ISongReference[];
   secret?: string;
   organization?: IOrganization;
+  createdBy?: number;
 }

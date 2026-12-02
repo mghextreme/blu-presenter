@@ -14,7 +14,7 @@ import {
   CreateThemeDto,
   SearchThemeDto,
   UpdateThemeDto,
-  CopyThemeToOrganizationDto,
+  TransferThemeToOrganizationDto,
 } from 'src/types';
 import { ThemeWithRoleViewModel } from 'src/models/theme-with-role.view-model';
 import { ThemesService } from './themes.service';
@@ -68,12 +68,27 @@ export class ThemesController {
   async copyToOrganization(
     @OrgId() orgId: number,
     @CurrentUser() user: User,
-    @Body() copyThemeDto: CopyThemeToOrganizationDto,
+    @Body() transferDto: TransferThemeToOrganizationDto,
   ): Promise<void> {
     await this.themesService.copyToOrganization(
       orgId,
-      copyThemeDto.themeId,
-      copyThemeDto.organizationId,
+      transferDto.themeId,
+      transferDto.organizationId,
+      user.id,
+    );
+  }
+
+  @Post('moveToOrganization')
+  @OrganizationRole('owner', 'admin')
+  async moveToOrganization(
+    @OrgId() orgId: number,
+    @CurrentUser() user: User,
+    @Body() transferDto: TransferThemeToOrganizationDto,
+  ): Promise<void> {
+    await this.themesService.moveToOrganization(
+      orgId,
+      transferDto.themeId,
+      transferDto.organizationId,
       user.id,
     );
   }

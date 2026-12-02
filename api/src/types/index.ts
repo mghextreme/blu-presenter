@@ -1,13 +1,13 @@
 export * from './create-song.dto';
 export * from './song-part.dto';
 export * from './update-song.dto';
-export * from './copy-song-to-organization.dto';
+export * from './transfer-song-to-organization.dto';
 export * from './import-song-text.dto';
 export * from './search-song.dto';
 
 export * from './create-theme.dto';
 export * from './update-theme.dto';
-export * from './copy-theme-to-organization.dto';
+export * from './transfer-theme-to-organization.dto';
 export * from './search-theme.dto';
 
 export * from './selection.interface';
@@ -18,6 +18,7 @@ export * from './update-session.dto';
 export * from './search-session.dto';
 export * from './broadcast.dto';
 export * from './create-schedule.dto';
+export * from './transfer-schedule-to-organization.dto';
 export * from './update-schedule.dto';
 export * from './search-schedule.dto';
 export * from './schedule-reference.dto';

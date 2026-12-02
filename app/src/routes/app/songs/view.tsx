@@ -11,7 +11,7 @@ import ShareIcon from '@heroicons/react/24/solid/ShareIcon';
 import { ControllerProvider } from '@/hooks/controller.provider';
 import { SongPreview } from '@/components/app/songs/song-preview';
 import { PreviewIcon } from '@/components/icons/preview';
-import { CopySongToOrganization } from '@/components/app/songs/copy-song-to-organization';
+import { SendSongToOrganization } from '@/components/app/songs/send-song-to-organization';
 import { ExportSongDialog } from '@/components/app/songs/export-song-dialog';
 import { SongViewer } from '@/components/app/songs/song-viewer';
 import { OrganizationBar } from '@/components/app/organization-bar';
@@ -59,12 +59,11 @@ export function ViewSong() {
       </title>
       <OrganizationBar organizations={[data.organization ?? null]}>
         {isLoggedIn && (
-          <CopySongToOrganization
+          <SendSongToOrganization
             songId={data.id}
             title={data.title}
             artist={data.artist}
             sourceOrgId={data.organization?.id}
-            variant="default"
           />
         )}
         <Button

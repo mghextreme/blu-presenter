@@ -7,8 +7,7 @@
   "actions": {
     "create": "Add theme",
     "edit": "Edit theme",
-    "delete": "Delete theme",
-    "copyToOrganization": "Copy to different organization"
+    "delete": "Delete theme"
   },
   "button": {
     "add": "Add",
@@ -132,20 +131,10 @@
     "deleteTheme": {
       "title": "Delete theme",
       "description": "Are you sure you want to delete the theme \"{{name}}\"? This action cannot be undone."
-    },
-    "copyToOrganization": {
-      "title": "Copy theme to a different organization",
-      "description": "Select the organization to copy the theme to:",
-      "selectOrg": "Select organization",
-      "searchOrgs": "Search organizations",
-      "noOrgFound": "No organization found",
-      "defaultName": "Personal space",
-      "success": "Theme copied to organization"
     }
   },
   "error": {
     "deleteTheme": "Error deleting theme",
-    "copyToOrganization": "Error copying theme",
     "noPermission": "You don't have permission to access this theme",
     "save": "Error saving theme",
     "search": "Error searching themes",

@@ -64,5 +64,22 @@
   },
   "list": {
     "empty": "Nothing to show here"
+  },
+  "sendToOrganization": {
+    "action": "Send to organization",
+    "title": "Send to organization",
+    "description": "Select the organization to send it to:",
+    "selectOrg": "Select organization",
+    "searchOrgs": "Search organizations",
+    "noOrgFound": "No organization found",
+    "defaultName": "Personal space",
+    "moveLabel": "Remove from current organization",
+    "moveHint": "Moves it instead of creating a copy. Links to it keep working.",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "copySuccess": "Copied to the organization",
+    "moveSuccess": "Moved to the organization",
+    "copyError": "Error copying to the organization",
+    "moveError": "Error moving to the organization"
   }
 }

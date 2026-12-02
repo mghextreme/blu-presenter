@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ISongWithRole, isRoleHigherOrEqualThan } from '@/types';
 import { useServices } from '@/hooks/useServices';
 import { SearchResultsList } from '@/components/app/search/search-results-list';
-import { CopySongToOrganization } from '@/components/app/songs/copy-song-to-organization';
+import { SendSongToOrganization } from '@/components/app/songs/send-song-to-organization';
 import { SongOfflineButton } from '@/components/app/offline/song-offline-button';
 import { Button } from '@/components/ui/button';
 import {
@@ -69,12 +69,11 @@ export function SongSearchResultsList() {
             <PencilIcon className="size-3" />
           )}
         </Button>
-        <CopySongToOrganization
+        <SendSongToOrganization
           songId={item.id}
           title={item.title}
           artist={item.artist}
           sourceOrgId={item.organization?.id}
-          variant="default"
         />
         <AlertDialog>
           <AlertDialogTrigger asChild>

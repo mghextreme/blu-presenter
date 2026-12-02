@@ -33,6 +33,7 @@ describe('SchedulesService', () => {
     findOneBy: jest.fn(),
     insert: jest.fn(),
     save: jest.fn(),
+    update: jest.fn(),
     delete: jest.fn(),
     createQueryBuilder: jest.fn(),
   };
@@ -46,8 +47,11 @@ describe('SchedulesService', () => {
   };
 
   const mockOrganizationsService = {
+    userRole: jest.fn(),
     isFeatureEnabledInOrg: jest.fn().mockResolvedValue(true),
     assertFeatureEnabled: jest.fn().mockResolvedValue(undefined),
+    assertCanWriteTo: OrganizationsService.prototype.assertCanWriteTo,
+    assertCanMoveTo: OrganizationsService.prototype.assertCanMoveTo,
   };
 
   type QueryBuilderMock = ReturnType<typeof mockQueryBuilder>;
@@ -431,6 +435,116 @@ describe('SchedulesService', () => {
           references: [{ url: 'https://a.example' }],
         }),
       );
+    });
+  });
+
+  describe('transfer to another organization', () => {
+    const manualReference = { url: 'https://a.example', name: 'A' };
+    const autoReference = {
+      url: 'https://open.spotify.com/playlist/pl1',
+      source: 'spotify-auto',
+      syncedBy: 7,
+    };
+    const items = [{ type: 'song', id: 5, title: 'Song' }];
+
+    beforeEach(() => {
+      mockOrganizationsService.userRole.mockResolvedValue('member');
+      mockSchedulesRepository.findOneBy.mockResolvedValue(
+        mockSchedule({
+          createdBy: 7,
+          items,
+          references: [manualReference, autoReference] as any,
+        }),
+      );
+    });
+
+    it('copies the schedule into the target as the current user, keeping only manual references', async () => {
+      await service.copyToOrganization(1, 1, 2, user);
+
+      expect(mockSchedulesRepository.insert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          orgId: 2,
+          title: 'Test Schedule',
+          date: '2026-01-01',
+          items,
+          references: [manualReference],
+          createdBy: user.id,
+          updatedBy: user.id,
+        }),
+      );
+      const copy = mockSchedulesRepository.insert.mock.calls[0][0];
+      expect(copy.secret).toEqual(expect.any(String));
+      expect(copy.secret).not.toBe('abcdefghij');
+    });
+
+    it('moves the schedule to the target, keeping only manual references', async () => {
+      await service.moveToOrganization(1, 1, 2, user, 'admin');
+
+      expect(mockSchedulesRepository.update).toHaveBeenCalledWith(1, {
+        orgId: 2,
+        references: [manualReference],
+        updatedBy: user.id,
+      });
+    });
+
+    it('lets a member move a schedule they created', async () => {
+      mockSchedulesRepository.findOneBy.mockResolvedValue(
+        mockSchedule({ createdBy: user.id }),
+      );
+
+      await service.moveToOrganization(1, 1, 2, user, 'member');
+
+      expect(mockSchedulesRepository.update).toHaveBeenCalled();
+    });
+
+    it("forbids a member from moving someone else's schedule", async () => {
+      await expect(
+        service.moveToOrganization(1, 1, 2, user, 'member'),
+      ).rejects.toThrow(ForbiddenException);
+      expect(mockSchedulesRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('rejects moving into the same organization', async () => {
+      await expect(
+        service.moveToOrganization(1, 1, 1, user, 'admin'),
+      ).rejects.toThrow(BadRequestException);
+      expect(mockSchedulesRepository.update).not.toHaveBeenCalled();
+    });
+
+    it.each(['copyToOrganization', 'moveToOrganization'] as const)(
+      '%s hides a target organization where the user is only a guest',
+      async (method) => {
+        mockOrganizationsService.userRole.mockResolvedValue('guest');
+
+        await expect(service[method](1, 1, 2, user, 'admin')).rejects.toThrow(
+          NotFoundException,
+        );
+        expect(mockSchedulesRepository.insert).not.toHaveBeenCalled();
+        expect(mockSchedulesRepository.update).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each(['copyToOrganization', 'moveToOrganization'] as const)(
+      '%s is forbidden when schedules are disabled in the target',
+      async (method) => {
+        mockOrganizationsService.assertFeatureEnabled
+          .mockResolvedValueOnce(undefined)
+          .mockRejectedValueOnce(new ForbiddenException());
+
+        await expect(service[method](1, 1, 2, user, 'admin')).rejects.toThrow(
+          ForbiddenException,
+        );
+        expect(mockSchedulesRepository.insert).not.toHaveBeenCalled();
+        expect(mockSchedulesRepository.update).not.toHaveBeenCalled();
+      },
+    );
+
+    it('does not find a schedule from another organization', async () => {
+      mockSchedulesRepository.findOneBy.mockResolvedValue(null);
+
+      await expect(
+        service.moveToOrganization(1, 1, 2, user, 'admin'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 });
