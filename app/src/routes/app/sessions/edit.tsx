@@ -201,9 +201,7 @@ function SessionForm({ edit, data }: Readonly<SessionFormProps>) {
     [customThemes, defaultThemeOptions],
   );
 
-  const nameFromTheme = (
-    item?: IThemeOption | BaseTheme | number | null,
-  ) => {
+  const nameFromTheme = (item?: IThemeOption | BaseTheme | number | null) => {
     if (!item) return t('theme.letUserPick');
 
     if (typeof item === 'number' || typeof item === 'string') {
