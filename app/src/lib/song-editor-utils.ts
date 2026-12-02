@@ -93,22 +93,33 @@ export function blocksToEditorParts(blocks: ISongPart[]): IEditorPart[] {
   }));
 }
 
+/**
+ * Empty blocks are kept (e.g. an instrumental interlude), except unnamed ones
+ * at the end, which are leftovers from pressing Enter twice after the last line.
+ */
 export function editorPartsToBlocks(parts: IEditorPart[]): ISongPart[] {
-  const blocks: ISongPart[] = [];
-  for (let ix = 0; ix < parts.length; ix++) {
-    const part = parts[ix];
-    const lines = compactSongLines(part.lines);
-    if (lines.length > 0) {
-      blocks.push({
-        id: ix,
-        name: part.name,
-        acronym: part.acronym,
-        lines,
-      });
-    }
+  const blocks: ISongPart[] = parts.map((part, ix) => ({
+    id: ix,
+    name: part.name,
+    acronym: part.acronym,
+    lines: compactSongLines(part.lines),
+  }));
+
+  while (blocks.length > 0 && isUnnamedEmptyBlock(blocks[blocks.length - 1])) {
+    blocks.pop();
   }
 
   return blocks;
+}
+
+function isUnnamedEmptyBlock(block: ISongPart): boolean {
+  return block.lines.length === 0 && !block.name;
+}
+
+/** Empty parts never share content, so naming one empty part doesn't rename the others. */
+export function partsShareContent(a: IEditorPart, b: IEditorPart): boolean {
+  const aLines = compactSongLines(a.lines);
+  return aLines.length > 0 && isBlockEqual({ lines: aLines }, { lines: compactSongLines(b.lines) });
 }
 
 function compactSongLines(lines: IEditorLine[]) {
@@ -177,13 +188,7 @@ export function splitAtDoubleEmpty(input: IEditorPart[]): IEditorPart[] {
   for (let i = 0; i < result.length; i++) {
     if (result[i].name) continue;
     const match = result.find(
-      (other, j) =>
-        j !== i &&
-        !!other.name &&
-        isBlockEqual(
-          { lines: compactSongLines(result[i].lines) },
-          { lines: compactSongLines(other.lines) },
-        ),
+      (other, j) => j !== i && !!other.name && partsShareContent(result[i], other),
     );
     if (match) {
       result[i] = { ...result[i], name: match.name, acronym: match.acronym };

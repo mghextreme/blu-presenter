@@ -96,6 +96,42 @@ export class SchedulesService extends ApiService {
     void this.invalidateCache();
   }
 
+  public async copyToOrganization(
+    id: number,
+    toOrganizationId: number,
+    sourceOrgId: number,
+  ): Promise<void> {
+    await this.transferToOrganization('copyToOrganization', id, toOrganizationId, sourceOrgId);
+  }
+
+  public async moveToOrganization(
+    id: number,
+    toOrganizationId: number,
+    sourceOrgId: number,
+  ): Promise<void> {
+    await this.transferToOrganization('moveToOrganization', id, toOrganizationId, sourceOrgId);
+  }
+
+  private async transferToOrganization(
+    action: 'copyToOrganization' | 'moveToOrganization',
+    id: number,
+    toOrganizationId: number,
+    sourceOrgId: number,
+  ): Promise<void> {
+    await this.postRequest(
+      `/schedules/${action}`,
+      JSON.stringify({
+        scheduleId: id,
+        organizationId: toOrganizationId,
+      }),
+      {
+        'content-type': 'application/json',
+        Organization: sourceOrgId.toString(),
+      },
+    );
+    void this.invalidateCache();
+  }
+
   /** Creates (or re-syncs) the schedule's auto-generated playlist on a
    * streaming service. */
   public async syncPlaylist(

@@ -206,10 +206,17 @@ export class ThemesService {
     });
   }
 
-  async findAllInOrgBySecret(orgId: number, secret: string): Promise<Theme[]> {
+  async findAllInOrgBySecret(
+    orgId: number,
+    secret: string | undefined,
+  ): Promise<Theme[]> {
     await this.organizationsService.assertFeatureEnabled(orgId, 'themes', {
       notFound: true,
     });
+
+    if (!secret) {
+      return [];
+    }
 
     return await this.themesRepository.find({
       select: {
@@ -233,7 +240,7 @@ export class ThemesService {
   async findAllForSession(
     orgId: number,
     sessionId: number,
-    secret: string,
+    secret: string | undefined,
     theme?: number,
   ): Promise<Theme[]> {
     const session = await this.sessionsService.findOneBySecret(
@@ -290,11 +297,15 @@ export class ThemesService {
   async findOneInOrgBySecret(
     orgId: number,
     id: number,
-    secret: string,
+    secret: string | undefined,
   ): Promise<Theme> {
     await this.organizationsService.assertFeatureEnabled(orgId, 'themes', {
       notFound: true,
     });
+
+    if (!secret) {
+      throw new NotFoundException();
+    }
 
     const theme = await this.themesRepository.findOne({
       select: {
@@ -385,21 +396,43 @@ export class ThemesService {
       throw new NotFoundException('Theme not found');
     }
 
-    const userRole = await this.organizationsService.userRole(
-      organizationId,
-      userId,
-    );
-
-    if (!userRole || !['owner', 'admin', 'member'].includes(userRole)) {
-      throw new NotFoundException(
-        'User does not have permission to copy theme to this organization',
-      );
-    }
+    await this.organizationsService.assertCanWriteTo(organizationId, userId);
 
     await this.create(organizationId, {
       name: theme.name,
       extends: theme.extends,
       config: theme.config,
     });
+  }
+
+  async moveToOrganization(
+    orgId: number,
+    themeId: number,
+    organizationId: number,
+    userId: number,
+  ): Promise<void> {
+    await this.organizationsService.assertFeatureEnabled(orgId, 'themes', {
+      notFound: true,
+    });
+
+    const theme = await this.themesRepository.findOneBy({
+      id: themeId,
+      orgId,
+    });
+    if (!theme) {
+      throw new NotFoundException('Theme not found');
+    }
+
+    await this.organizationsService.assertCanMoveTo(
+      orgId,
+      organizationId,
+      userId,
+    );
+    await this.organizationsService.assertFeatureEnabled(
+      organizationId,
+      'themes',
+    );
+
+    await this.themesRepository.update(themeId, { orgId: organizationId });
   }
 }

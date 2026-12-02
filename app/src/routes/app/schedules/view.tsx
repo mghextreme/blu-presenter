@@ -25,6 +25,7 @@ import { toast } from 'sonner';
 import { OrganizationBar } from '@/components/app/organization-bar';
 import { PageContent } from '@/components/shared/page-content';
 import { ScheduleReferences } from '@/components/app/schedules/schedule-references';
+import { SendScheduleToOrganization } from '@/components/app/schedules/send-schedule-to-organization';
 import {
   absoluteUrl,
   sharedRehearsalPath,
@@ -106,6 +107,7 @@ export function ViewSchedule() {
             </Link>
           </Button>
         )}
+        {isLoggedIn && <SendScheduleToOrganization schedule={data} />}
         {isLoggedIn && (
           <Button type="button" size="sm" title={t('actions.edit')} asChild>
             <Link to={`/app/schedules/${data.id}/edit`}>

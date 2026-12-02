@@ -62,7 +62,6 @@
     "import": "Importar música",
     "edit": "Editar música",
     "delete": "Remover música",
-    "copyToOrganization": "Copiar para outra organização",
     "view": "Visualizar música",
     "preview": "Pré-visualizar música",
     "print": "Imprimir",
@@ -111,16 +110,6 @@
       "title": "Remover música",
       "description": "Tem certeza de que deseja remover a música \"{{title}}\" do artista \"{{artist}}\"? Esta ação não pode ser desfeita."
     },
-    "copyToOrganization": {
-      "title": "Copiar música para outra organização",
-      "songDescription": "\"{{title}}\" do artista \"{{artist}}\"",
-      "description": "Selecione a organização para copiar a música:",
-      "selectOrg": "Selecione uma organização",
-      "searchOrgs": "Pesquisar organizações...",
-      "noOrgFound": "Nenhuma organização encontrada",
-      "defaultName": "Espaço individual",
-      "success": "Música copiada para a organização"
-    },
     "share": {
       "title": "Link copiado",
       "description": "Um link compartilhável para a música foi copiado para a área de transferência."
@@ -137,11 +126,11 @@
       "successDescription": "A música foi criada a partir do texto exportado.",
       "fallbackTitle": "Formato BluPresenter não reconhecido",
       "fallbackDescription": "Continuando com o fluxo de importação padrão."
-    }
+    },
+    "titleByArtist": "\"{{title}}\" do artista \"{{artist}}\""
   },
   "error": {
     "deleteSong": "Erro ao remover música",
-    "copyToOrganization": "Erro ao copiar música",
     "export": "Erro ao exportar música",
     "noPermission": "Você não tem permissão para acessar esta música",
     "save": "Erro ao salvar música",

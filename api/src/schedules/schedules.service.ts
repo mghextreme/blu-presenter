@@ -20,6 +20,7 @@ import { generateRandomSecret } from 'src/utils/secret';
 import {
   mergeScheduleReferences,
   presentScheduleReferences,
+  withoutAutoReferences,
 } from 'src/utils/schedule-references';
 import { UsersService } from 'src/users/users.service';
 import { OrganizationsService } from 'src/organizations/organizations.service';
@@ -414,14 +415,95 @@ export class SchedulesService {
       throw new NotFoundException();
     }
 
-    // Admins and owners can always delete, members can only delete their own
+    this.assertCanRemove(schedule, user, role);
+
+    await this.schedulesRepository.delete(id);
+  }
+
+  async copyToOrganization(
+    orgId: number,
+    scheduleId: number,
+    organizationId: number,
+    user: User,
+  ): Promise<void> {
+    await this.organizationsService.assertFeatureEnabled(orgId, 'schedules', {
+      notFound: true,
+    });
+
+    const schedule = await this.schedulesRepository.findOneBy({
+      id: scheduleId,
+      orgId,
+    });
+    if (!schedule) {
+      throw new NotFoundException('Schedule not found');
+    }
+
+    await this.organizationsService.assertCanWriteTo(organizationId, user.id);
+    await this.organizationsService.assertFeatureEnabled(
+      organizationId,
+      'schedules',
+    );
+
+    await this.schedulesRepository.insert({
+      title: schedule.title,
+      date: schedule.date,
+      items: schedule.items,
+      references: withoutAutoReferences(schedule.references),
+      secret: generateRandomSecret(10),
+      orgId: organizationId,
+      createdBy: user.id,
+      updatedBy: user.id,
+    });
+  }
+
+  async moveToOrganization(
+    orgId: number,
+    scheduleId: number,
+    organizationId: number,
+    user: User,
+    role: OrganizationRoleOptions,
+  ): Promise<void> {
+    await this.organizationsService.assertFeatureEnabled(orgId, 'schedules', {
+      notFound: true,
+    });
+
+    const schedule = await this.schedulesRepository.findOneBy({
+      id: scheduleId,
+      orgId,
+    });
+    if (!schedule) {
+      throw new NotFoundException('Schedule not found');
+    }
+
+    this.assertCanRemove(schedule, user, role);
+    await this.organizationsService.assertCanMoveTo(
+      orgId,
+      organizationId,
+      user.id,
+    );
+    await this.organizationsService.assertFeatureEnabled(
+      organizationId,
+      'schedules',
+    );
+
+    await this.schedulesRepository.update(scheduleId, {
+      orgId: organizationId,
+      references: withoutAutoReferences(schedule.references),
+      updatedBy: user.id,
+    });
+  }
+
+  /** Admins and owners can remove any schedule from the organization, members only their own. */
+  private assertCanRemove(
+    schedule: Schedule,
+    user: User,
+    role: OrganizationRoleOptions,
+  ): void {
     const isAdminOrOwner = role === 'owner' || role === 'admin';
     const isCreator = schedule.createdBy === user.id;
 
     if (!isAdminOrOwner && !isCreator) {
-      throw new ForbiddenException('You can only delete schedules you created');
+      throw new ForbiddenException('You can only remove schedules you created');
     }
-
-    await this.schedulesRepository.delete(id);
   }
 }

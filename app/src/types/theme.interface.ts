@@ -6,6 +6,11 @@ export type BaseTheme = (typeof BASE_THEME_TYPES)[number];
 export const isBaseTheme = (value: unknown): value is BaseTheme =>
   (BASE_THEME_TYPES as readonly unknown[]).includes(value);
 
+export interface IThemeOption {
+  label: string;
+  value: BaseTheme | number;
+}
+
 export interface IShadowConfig {
   enabled: boolean;
   color?: string;

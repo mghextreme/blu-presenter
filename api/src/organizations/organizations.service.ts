@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -75,6 +76,27 @@ export class OrganizationsService {
     if (!orgUserRecord) return null;
 
     return orgUserRecord.role;
+  }
+
+  /** Not found rather than forbidden, so outsiders can't probe which organizations exist. */
+  async assertCanWriteTo(orgId: number, userId: number): Promise<void> {
+    const role = await this.userRole(orgId, userId);
+    if (!isRoleHigherOrEqualThan(role ?? undefined, 'member')) {
+      throw new NotFoundException('Organization not found');
+    }
+  }
+
+  async assertCanMoveTo(
+    sourceOrgId: number,
+    targetOrgId: number,
+    userId: number,
+  ): Promise<void> {
+    if (sourceOrgId === targetOrgId) {
+      throw new BadRequestException(
+        'Cannot move to the organization it already belongs to',
+      );
+    }
+    await this.assertCanWriteTo(targetOrgId, userId);
   }
 
   async getDisabledFeatures(orgId: number): Promise<OrganizationFeature[]> {

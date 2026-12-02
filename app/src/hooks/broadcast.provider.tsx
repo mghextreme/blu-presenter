@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BaseTheme, IBroadcastSession } from '@/types';
+import { IBroadcastSession, IThemeOption } from '@/types';
 import { useController } from './useController';
 import { useServices } from './useServices';
 import { STORAGE_KEYS } from '@/lib/storage-keys';
@@ -87,16 +87,16 @@ export function BroadcastProvider({ children, ...props }: Readonly<BroadcastProv
     setSession(newBroadcastSession);
   };
 
-  const [urlTheme, setUrlTheme] = useState<BaseTheme | number | undefined>(undefined);
+  const [urlTheme, setUrlTheme] = useState<IThemeOption | undefined>(undefined);
 
-  const value = useMemo(() => {
+  const value = useMemo<BroadcastProviderState>(() => {
     return {
       session,
       setSession: externalSetSession,
 
       urlTheme,
       setUrlTheme,
-    } as BroadcastProviderState;
+    };
   }, [session, urlTheme]);
 
   return (

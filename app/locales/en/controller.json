@@ -33,6 +33,7 @@
     },
     "configuration": {
       "autoAdvanceScheduleItem": "Advance schedule item when advancing slide at the end of a song",
+      "showComments": "Show song comments",
       "broadcastSession": {
         "label": "Broadcast session",
         "description": "Use this so a different device can get a live view",
@@ -179,5 +180,11 @@
       "title": "Link copied",
       "description": "A shareable link to the session has been copied to the clipboard."
     }
+  },
+  "leave": {
+    "title": "Leave the controller?",
+    "description": "Leaving this page will close all open windows.",
+    "stay": "Stay",
+    "leave": "Leave"
   }
 }

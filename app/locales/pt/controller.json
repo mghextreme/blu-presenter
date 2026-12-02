@@ -33,6 +33,7 @@
     },
     "configuration": {
       "autoAdvanceScheduleItem": "Avançar programação ao avançar slide no final de uma música",
+      "showComments": "Mostrar comentários das músicas",
       "broadcastSession": {
         "label": "Transmitir sessão",
         "description": "Use esta opção para que outros dispositivos possam visualizar ao vivo",
@@ -179,5 +180,11 @@
       "title": "Link copiado",
       "description": "O link público da sessão foi copiado para a área de transferência."
     }
+  },
+  "leave": {
+    "title": "Sair do Painel de Controle?",
+    "description": "Sair desta página fechará todas as janelas abertas.",
+    "stay": "Ficar",
+    "leave": "Sair"
   }
 }

@@ -15,6 +15,7 @@ import {
   SearchScheduleDto,
   UpdateScheduleDto,
   CreateSchedulePlaylistDto,
+  TransferScheduleToOrganizationDto,
   SchedulePlaylistSyncResult,
 } from 'src/types';
 import { SchedulesService, ScheduleWithRole } from './schedules.service';
@@ -67,6 +68,38 @@ export class SchedulesController {
     @Body() createScheduleDto: CreateScheduleDto,
   ): Promise<Schedule | null> {
     return await this.schedulesService.create(orgId, createScheduleDto, user);
+  }
+
+  @Post('copyToOrganization')
+  @OrganizationRole('owner', 'admin', 'member', 'guest')
+  async copyToOrganization(
+    @OrgId() orgId: number,
+    @CurrentUser() user: User,
+    @Body() transferDto: TransferScheduleToOrganizationDto,
+  ): Promise<void> {
+    await this.schedulesService.copyToOrganization(
+      orgId,
+      transferDto.scheduleId,
+      transferDto.organizationId,
+      user,
+    );
+  }
+
+  @Post('moveToOrganization')
+  @OrganizationRole('owner', 'admin', 'member')
+  async moveToOrganization(
+    @OrgId() orgId: number,
+    @OrgRole() role: OrganizationRoleOptions,
+    @CurrentUser() user: User,
+    @Body() transferDto: TransferScheduleToOrganizationDto,
+  ): Promise<void> {
+    await this.schedulesService.moveToOrganization(
+      orgId,
+      transferDto.scheduleId,
+      transferDto.organizationId,
+      user,
+      role,
+    );
   }
 
   @Put(':id')

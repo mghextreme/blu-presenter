@@ -201,40 +201,38 @@ export function PreviewWindow({
                       }
 
                       return (
-                        <>
-                          <CommandItem
-                            key={option.value.extends + '-' + option.value.id}
-                            value={
-                              option.value.id === 0
-                                ? t('theme.' + option.label)
-                                : `${option.value.id} ${option.value.name} ${orgName}`
-                            }
-                            onSelect={() => {
-                              updatePreviewTheme(option.value);
-                              setOpenPreviewThemeSelector(false);
-                            }}
-                          >
-                            {option.value.id === 0 ? (
-                              <>
-                                {t('theme.' + option.label)}
-                                <span className="text-xs opacity-70">
-                                  ({t('organizations.blupresenter')})
-                                </span>
-                              </>
-                            ) : (
-                              <>
-                                {option.value.name}
-                                {orgName && <span className="text-xs opacity-70">({orgName})</span>}
-                              </>
+                        <CommandItem
+                          key={option.value.extends + '-' + option.value.id}
+                          value={
+                            option.value.id === 0
+                              ? t('theme.' + option.label)
+                              : `${option.value.id} ${option.value.name} ${orgName}`
+                          }
+                          onSelect={() => {
+                            updatePreviewTheme(option.value);
+                            setOpenPreviewThemeSelector(false);
+                          }}
+                        >
+                          {option.value.id === 0 ? (
+                            <>
+                              {t('theme.' + option.label)}
+                              <span className="text-xs opacity-70">
+                                ({t('organizations.blupresenter')})
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              {option.value.name}
+                              {orgName && <span className="text-xs opacity-70">({orgName})</span>}
+                            </>
+                          )}
+                          <CheckIcon
+                            className={cn(
+                              'ml-auto h-4 w-4',
+                              previewTheme === option.value ? 'opacity-100' : 'opacity-0',
                             )}
-                            <CheckIcon
-                              className={cn(
-                                'ml-auto h-4 w-4',
-                                previewTheme === option.value ? 'opacity-100' : 'opacity-0',
-                              )}
-                            />
-                          </CommandItem>
-                        </>
+                          />
+                        </CommandItem>
                       );
                     })}
                   </CommandGroup>

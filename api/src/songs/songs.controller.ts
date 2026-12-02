@@ -20,7 +20,7 @@ import { Response } from 'express';
 import { Song, User } from 'src/entities';
 import {
   SearchSongDto,
-  CopySongToOrganizationDto,
+  TransferSongToOrganizationDto,
   CreateSongDto,
   ImportSongTextDto,
   UpdateSongDto,
@@ -119,12 +119,27 @@ export class SongsController {
   async copyToOrganization(
     @OrgId() orgId: number,
     @CurrentUser() user: User,
-    @Body() copySongDto: CopySongToOrganizationDto,
+    @Body() transferDto: TransferSongToOrganizationDto,
   ): Promise<void> {
     await this.songsService.copyToOrganization(
       orgId,
-      copySongDto.songId,
-      copySongDto.organizationId,
+      transferDto.songId,
+      transferDto.organizationId,
+      user.id,
+    );
+  }
+
+  @Post('moveToOrganization')
+  @OrganizationRole('owner', 'admin')
+  async moveToOrganization(
+    @OrgId() orgId: number,
+    @CurrentUser() user: User,
+    @Body() transferDto: TransferSongToOrganizationDto,
+  ): Promise<void> {
+    await this.songsService.moveToOrganization(
+      orgId,
+      transferDto.songId,
+      transferDto.organizationId,
       user.id,
     );
   }

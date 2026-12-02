@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { CopyThemeToOrganization } from '@/components/app/themes/copy-theme-to-organization';
+import { SendThemeToOrganization } from '@/components/app/themes/send-theme-to-organization';
 
 export function Themes() {
   const { t } = useTranslation('themes');
@@ -89,7 +89,7 @@ export function Themes() {
             <PencilIcon className="size-3" />
           )}
         </Button>
-        <CopyThemeToOrganization
+        <SendThemeToOrganization
           themeId={theme.id}
           name={theme.name}
           sourceOrgId={theme.organization?.id}

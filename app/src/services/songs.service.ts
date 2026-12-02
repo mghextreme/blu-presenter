@@ -5,14 +5,11 @@ import {
   IScheduleItem,
   IScheduleSong,
   IScheduleText,
-  ISlide,
-  ISlideContent,
-  ISlideTextContent,
   ISlideTitleContent,
   ISong,
   ISongWithRole,
 } from '@/types';
-import { pairLyricsLines } from '@/lib/songs';
+import { songLayout, songSlides } from '@/lib/song-layout';
 import { PAGE_SIZE } from '@/lib/pagination';
 import { getOfflineSongById, searchOfflineSongs } from '@/lib/offline/reads';
 
@@ -133,8 +130,25 @@ export class SongsService extends ApiService {
     toOrganizationId: number,
     sourceOrgId: number,
   ): Promise<void> {
+    await this.transferToOrganization('copyToOrganization', id, toOrganizationId, sourceOrgId);
+  }
+
+  public async moveToOrganization(
+    id: number,
+    toOrganizationId: number,
+    sourceOrgId: number,
+  ): Promise<void> {
+    await this.transferToOrganization('moveToOrganization', id, toOrganizationId, sourceOrgId);
+  }
+
+  private async transferToOrganization(
+    action: 'copyToOrganization' | 'moveToOrganization',
+    id: number,
+    toOrganizationId: number,
+    sourceOrgId: number,
+  ): Promise<void> {
     await this.postRequest(
-      '/songs/copyToOrganization',
+      `/songs/${action}`,
       JSON.stringify({
         songId: id,
         organizationId: toOrganizationId,
@@ -165,38 +179,10 @@ export class SongsService extends ApiService {
   }
 
   public toScheduleSong(song: ISong): IScheduleSong {
-    const slides =
-      song.blocks?.map((b, ix) => {
-        const content: ISlideContent[] = [];
-
-        if (ix === 0) {
-          content.push({
-            type: 'title',
-            title: song.title,
-            subtitle: song.artist,
-          } as ISlideTitleContent);
-        }
-
-        const lyricsLines =
-          b.lines?.filter((line) => line.type === 'lyrics').map((line) => line.content.trim()) ??
-          [];
-
-        for (const part of pairLyricsLines(lyricsLines)) {
-          content.push({
-            type: 'lyrics',
-            text: part,
-          } as ISlideTextContent);
-        }
-
-        return {
-          content,
-        } as ISlide;
-      }) ?? [];
-
     return {
       type: 'song',
       ...song,
-      slides: [{}, ...slides, {}],
+      slides: songSlides(songLayout(song)),
     } as IScheduleSong;
   }
 

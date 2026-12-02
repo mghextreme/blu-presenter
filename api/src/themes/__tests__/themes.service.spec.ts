@@ -1,7 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { In } from 'typeorm';
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { ThemesService } from '../themes.service';
 import { Theme, User } from '../../entities';
 import { CreateThemeDto, SearchThemeDto, UpdateThemeDto } from '../../types';
@@ -35,6 +39,7 @@ describe('ThemesService', () => {
     findOneBy: jest.fn(),
     insert: jest.fn(),
     save: jest.fn(),
+    update: jest.fn(),
     delete: jest.fn(),
   };
 
@@ -46,6 +51,8 @@ describe('ThemesService', () => {
     userRole: jest.fn(),
     isFeatureEnabledInOrg: jest.fn().mockResolvedValue(true),
     assertFeatureEnabled: jest.fn().mockResolvedValue(undefined),
+    assertCanWriteTo: OrganizationsService.prototype.assertCanWriteTo,
+    assertCanMoveTo: OrganizationsService.prototype.assertCanMoveTo,
   };
 
   const mockSessionsService = {
@@ -349,6 +356,24 @@ describe('ThemesService', () => {
     });
   });
 
+  describe('public routes without a secret', () => {
+    it('findAllInOrgBySecret returns no themes', async () => {
+      mockThemesRepository.find.mockResolvedValue([mockTheme]);
+
+      await expect(service.findAllInOrgBySecret(1, undefined)).resolves.toEqual(
+        [],
+      );
+    });
+
+    it('findOneInOrgBySecret throws NotFoundException', async () => {
+      mockThemesRepository.findOne.mockResolvedValue(mockTheme);
+
+      await expect(
+        service.findOneInOrgBySecret(1, 1, undefined),
+      ).rejects.toThrow(NotFoundException);
+    });
+  });
+
   describe('feature gating (themes disabled per organization)', () => {
     it('should exclude orgs with the themes feature disabled from search', async () => {
       mockUsersService.findUserOrganizations.mockResolvedValue([
@@ -509,6 +534,51 @@ describe('ThemesService', () => {
         service.copyToOrganization(1, 1, 2, user.id),
       ).rejects.toThrow(ForbiddenException);
       expect(mockThemesRepository.insert).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('moveToOrganization', () => {
+    beforeEach(() => {
+      mockThemesRepository.findOneBy.mockResolvedValue(mockTheme);
+      mockOrganizationsService.userRole.mockResolvedValue('member');
+      mockOrganizationsService.assertFeatureEnabled.mockResolvedValue(
+        undefined,
+      );
+    });
+
+    it('moves the theme to the target organization', async () => {
+      await service.moveToOrganization(1, 1, 2, user.id);
+
+      expect(mockThemesRepository.update).toHaveBeenCalledWith(1, {
+        orgId: 2,
+      });
+    });
+
+    it('is forbidden when themes are disabled in the target', async () => {
+      mockOrganizationsService.assertFeatureEnabled
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValueOnce(new ForbiddenException('Themes are disabled'));
+
+      await expect(
+        service.moveToOrganization(1, 1, 2, user.id),
+      ).rejects.toThrow(ForbiddenException);
+      expect(mockThemesRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('hides a target where the user is only a guest', async () => {
+      mockOrganizationsService.userRole.mockResolvedValue('guest');
+
+      await expect(
+        service.moveToOrganization(1, 1, 2, user.id),
+      ).rejects.toThrow(NotFoundException);
+      expect(mockThemesRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('rejects moving into the same organization', async () => {
+      await expect(
+        service.moveToOrganization(1, 1, 1, user.id),
+      ).rejects.toThrow(BadRequestException);
+      expect(mockThemesRepository.update).not.toHaveBeenCalled();
     });
   });
 });

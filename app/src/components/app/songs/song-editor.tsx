@@ -11,7 +11,7 @@ import { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { cn } from '@/lib/utils';
-import { transposeLine, deriveAcronym, isBlockEqual, stripInvisibleChars } from '@/lib/songs';
+import { transposeLine, deriveAcronym, stripInvisibleChars } from '@/lib/songs';
 import { SongPartLineType } from '@/types';
 import { SongSchema } from '@/types/schemas/song.schema';
 import { SongEditorSeparator } from '@/components/app/songs/song-editor-separator';
@@ -28,6 +28,7 @@ import {
   editorPartsToBlocks,
   lineClassName,
   splitAtDoubleEmpty,
+  partsShareContent,
   parseEditorDOM as parseEditorDOMUtil,
   renderEditorDOM as renderEditorDOMUtil,
 } from '@/lib/song-editor-utils';
@@ -754,18 +755,9 @@ export const SongEditor = forwardRef<SongEditorHandle, SongEditorProps>(function
   const handlePartNameChange = (partIndex: number, name: string) => {
     const newAcronym = name ? deriveAcronym(name) : undefined;
     const changedPart = partsRef.current[partIndex];
-    const changedLines = changedPart.lines
-      .filter((l) => l.content.trim() !== '')
-      .map((l) => ({ type: l.type, content: l.content }));
 
     const newParts = partsRef.current.map((p, i) => {
-      if (i === partIndex) {
-        return { ...p, name: name || undefined, acronym: newAcronym };
-      }
-      const pLines = p.lines
-        .filter((l) => l.content.trim() !== '')
-        .map((l) => ({ type: l.type, content: l.content }));
-      if (isBlockEqual({ lines: changedLines }, { lines: pLines })) {
+      if (i === partIndex || partsShareContent(changedPart, p)) {
         return { ...p, name: name || undefined, acronym: newAcronym };
       }
       return p;

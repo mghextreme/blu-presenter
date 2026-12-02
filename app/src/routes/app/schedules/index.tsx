@@ -14,6 +14,7 @@ import { OrganizationBar } from '@/components/app/organization-bar';
 import { PageContent } from '@/components/shared/page-content';
 import { ListItemCard } from '@/components/shared/list-item-card';
 import { ScheduleOfflineButton } from '@/components/app/offline/schedule-offline-button';
+import { SendScheduleToOrganization } from '@/components/app/schedules/send-schedule-to-organization';
 import { QuerySearchForm } from '@/components/shared/query-search-form';
 import { LoadMoreButton } from '@/components/shared/load-more';
 import { FiltersActiveNotice } from '@/components/shared/filters-active-notice';
@@ -113,6 +114,7 @@ export function Schedules() {
             <PencilIcon className="size-3" />
           )}
         </Button>
+        <SendScheduleToOrganization schedule={schedule} />
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button

@@ -66,12 +66,24 @@ describe('ControllerProvider', () => {
       const { result } = renderController(true);
 
       act(() => result.current.addToSchedule(mockScheduleItems[0]));
-      act(() => result.current.setConfig({ autoAdvanceScheduleItem: true }));
+      act(() => result.current.setConfig({ autoAdvanceScheduleItem: true, showComments: true }));
 
       expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.controllerSchedule)!)).toHaveLength(1);
       expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.controllerConfig)!)).toEqual({
         autoAdvanceScheduleItem: true,
+        showComments: true,
       });
+    });
+
+    it('fills options missing from a saved config with their defaults', () => {
+      localStorage.setItem(
+        STORAGE_KEYS.controllerConfig,
+        JSON.stringify({ autoAdvanceScheduleItem: true }),
+      );
+
+      const { result } = renderController(true);
+
+      expect(result.current.config).toEqual({ autoAdvanceScheduleItem: true, showComments: false });
     });
   });
 

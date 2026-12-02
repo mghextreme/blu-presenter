@@ -17,8 +17,10 @@ import {
 } from '@/types';
 import { useController } from '@/hooks/useController';
 import { useWindow } from '@/hooks/useWindow';
+import { useSongLayout } from '@/hooks/use-song-layout';
 import { Clock } from './clock';
 import { renderSongPartLines } from '@/lib/songs';
+import { layoutBlockForSlide, lyricsLinesBeforePart } from '@/lib/song-layout';
 import { buildFontStyle } from '@/lib/style';
 import { cn } from '@/lib/utils';
 
@@ -88,6 +90,7 @@ export const ScrollingSongVisualizer = forwardRef(
       });
     }
     const { scheduleSong, nextUpTitle } = displayedSong;
+    const layout = useSongLayout(scheduleSong);
 
     useEffect(() => {
       updateFontSize();
@@ -127,15 +130,13 @@ export const ScrollingSongVisualizer = forwardRef(
       const deltaFromWrapper = blockDiv.offsetTop - wrapper.offsetTop;
       setYPxOffset(deltaFromWrapper);
 
-      let selectedPart = 0;
-      if (mode === 'part') {
-        selectedPart = selection.part ?? 0;
-        if (selection.slide === 1 && selectedPart > 0) {
-          selectedPart -= 1; // Adjust for title part
-        }
-      }
+      const layoutBlock = layoutBlockForSlide(layout, blockNumber);
+      const lyricsLinesBefore =
+        mode === 'part' && layoutBlock
+          ? lyricsLinesBeforePart(layoutBlock, selection.part ?? 0)
+          : 0;
 
-      if (selectedPart === 0) {
+      if (lyricsLinesBefore === 0) {
         setYPartsPxOffset(0);
         return;
       }
@@ -144,7 +145,7 @@ export const ScrollingSongVisualizer = forwardRef(
       for (const child of blockDiv.children.item(1)?.children ?? []) {
         if (child.classList.contains('lyrics')) {
           lyricsCounter += 1;
-          if (lyricsCounter === 2 * selectedPart) {
+          if (lyricsCounter === lyricsLinesBefore) {
             const pChild = child as HTMLParagraphElement;
             setYPartsPxOffset(pChild.offsetTop + pChild.offsetHeight);
             return;

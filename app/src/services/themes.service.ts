@@ -143,8 +143,25 @@ export class ThemesService extends ApiService {
     toOrganizationId: number,
     sourceOrgId: number,
   ): Promise<void> {
+    await this.transferToOrganization('copyToOrganization', id, toOrganizationId, sourceOrgId);
+  }
+
+  public async moveToOrganization(
+    id: number,
+    toOrganizationId: number,
+    sourceOrgId: number,
+  ): Promise<void> {
+    await this.transferToOrganization('moveToOrganization', id, toOrganizationId, sourceOrgId);
+  }
+
+  private async transferToOrganization(
+    action: 'copyToOrganization' | 'moveToOrganization',
+    id: number,
+    toOrganizationId: number,
+    sourceOrgId: number,
+  ): Promise<void> {
     await this.postRequest(
-      '/themes/copyToOrganization',
+      `/themes/${action}`,
       JSON.stringify({
         themeId: id,
         organizationId: toOrganizationId,

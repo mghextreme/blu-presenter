@@ -599,21 +599,6 @@ export function findSpotifyUrl(references?: { url: string }[]): string | undefin
   return references?.find((ref) => ref.url.includes('spotify.com'))?.url;
 }
 
-/**
- * Pairs consecutive lyrics lines into groups of two joined by `\n`.
- * Used when rendering lyrics as slides (two lines per slide).
- * Example: ["A", "B", "C", "D"] → ["A\nB", "C\nD"]
- */
-export function pairLyricsLines(lines: string[]): string[] {
-  const result: string[] = [];
-  for (let i = 0; i < lines.length; i += 2) {
-    let part = lines[i];
-    if (i + 1 < lines.length) part += '\n' + lines[i + 1];
-    result.push(part);
-  }
-  return result;
-}
-
 // ─── Song text parser ─────────────────────────────────────────────────────────
 
 interface ParsedSong {

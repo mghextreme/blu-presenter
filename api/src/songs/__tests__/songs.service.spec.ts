@@ -1,8 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { SongsService } from '../songs.service';
-import { Song, User } from '../../entities';
+import { Song, SongVcsFile, User } from '../../entities';
 import { SongTextFormatService } from '../text-format/song-text-format.service';
 import { OrganizationsService } from '../../organizations/organizations.service';
 import { UsersService } from '../../users/users.service';
@@ -188,17 +188,32 @@ describe('SongsService.advancedSearch', () => {
   });
 });
 
-describe('SongsService.copyToOrganization', () => {
+describe('SongsService transfer to another organization', () => {
   let service: SongsService;
 
+  const transaction = {
+    delete: jest.fn(),
+    update: jest.fn(),
+  };
   const mockSongsRepository = {
     insert: jest.fn(),
     findOne: jest.fn(),
+    findOneBy: jest.fn(),
+    manager: {
+      transaction: jest.fn((work: (manager: unknown) => Promise<void>) =>
+        work(transaction),
+      ),
+    },
   };
-  const mockOrganizationsService = { userRole: jest.fn() };
+  const mockOrganizationsService = {
+    userRole: jest.fn(),
+    assertCanWriteTo: OrganizationsService.prototype.assertCanWriteTo,
+    assertCanMoveTo: OrganizationsService.prototype.assertCanMoveTo,
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    mockOrganizationsService.userRole.mockResolvedValue('member');
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         SongsService,
@@ -221,7 +236,6 @@ describe('SongsService.copyToOrganization', () => {
       blocks: [],
       references: [],
     });
-    mockOrganizationsService.userRole.mockResolvedValue('member');
     mockSongsRepository.insert.mockRejectedValue(new Error('insert failed'));
 
     await expect(service.copyToOrganization(1, 5, 2, 7)).rejects.toThrow(
@@ -229,6 +243,54 @@ describe('SongsService.copyToOrganization', () => {
     );
     expect(mockSongsRepository.insert).toHaveBeenCalledWith(
       expect.objectContaining({ orgId: 2, title: 'Song' }),
+    );
+  });
+
+  it('hides a copy target where the user is only a guest', async () => {
+    mockSongsRepository.findOne.mockResolvedValue({ id: 5, title: 'Song' });
+    mockOrganizationsService.userRole.mockResolvedValue('guest');
+
+    await expect(service.copyToOrganization(1, 5, 2, 7)).rejects.toThrow(
+      NotFoundException,
+    );
+    expect(mockSongsRepository.insert).not.toHaveBeenCalled();
+  });
+
+  it('moves the song to the target and unlinks it from its repository sync', async () => {
+    mockSongsRepository.findOneBy.mockResolvedValue({ id: 5, orgId: 1 });
+
+    await service.moveToOrganization(1, 5, 2, 7);
+
+    expect(transaction.delete).toHaveBeenCalledWith(SongVcsFile, {
+      songId: 5,
+    });
+    expect(transaction.update).toHaveBeenCalledWith(Song, 5, { orgId: 2 });
+  });
+
+  it('rejects moving into the same organization', async () => {
+    mockSongsRepository.findOneBy.mockResolvedValue({ id: 5, orgId: 1 });
+
+    await expect(service.moveToOrganization(1, 5, 1, 7)).rejects.toThrow(
+      BadRequestException,
+    );
+    expect(transaction.update).not.toHaveBeenCalled();
+  });
+
+  it('hides a move target where the user is only a guest', async () => {
+    mockSongsRepository.findOneBy.mockResolvedValue({ id: 5, orgId: 1 });
+    mockOrganizationsService.userRole.mockResolvedValue('guest');
+
+    await expect(service.moveToOrganization(1, 5, 2, 7)).rejects.toThrow(
+      NotFoundException,
+    );
+    expect(transaction.update).not.toHaveBeenCalled();
+  });
+
+  it('does not find a song from another organization', async () => {
+    mockSongsRepository.findOneBy.mockResolvedValue(null);
+
+    await expect(service.moveToOrganization(1, 5, 2, 7)).rejects.toThrow(
+      NotFoundException,
     );
   });
 });
