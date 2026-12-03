@@ -78,6 +78,17 @@ describe('SongsService.importText', () => {
     );
   });
 
+  it('does not mark an imported song as a copy', async () => {
+    mockSongsRepository.insert.mockResolvedValue({ raw: [{ id: 1 }] });
+    mockSongsRepository.findOne.mockResolvedValue({ id: 1 });
+
+    await service.importText(1, VALID_TEXT);
+
+    const [inserted] = mockSongsRepository.insert.mock.calls[0];
+    expect(inserted).not.toHaveProperty('copiedFromId');
+    expect(inserted).not.toHaveProperty('copiedAt');
+  });
+
   it('throws BadRequest with the decode error when the text is not in the format', async () => {
     await expect(
       service.importText(1, 'just lyrics\nand more lyrics'),
@@ -243,6 +254,26 @@ describe('SongsService transfer to another organization', () => {
     );
     expect(mockSongsRepository.insert).toHaveBeenCalledWith(
       expect.objectContaining({ orgId: 2, title: 'Song' }),
+    );
+  });
+
+  it('records the source song and the copy time on the copy', async () => {
+    mockSongsRepository.findOne.mockResolvedValue({
+      id: 5,
+      title: 'Song',
+      blocks: [],
+      references: [],
+    });
+    mockSongsRepository.insert.mockResolvedValue({ raw: [{ id: 6 }] });
+
+    await service.copyToOrganization(1, 5, 2, 7);
+
+    expect(mockSongsRepository.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        orgId: 2,
+        copiedFromId: 5,
+        copiedAt: expect.any(Function),
+      }),
     );
   });
 

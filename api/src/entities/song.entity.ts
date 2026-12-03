@@ -68,6 +68,12 @@ export class Song {
   })
   secret: string | null;
 
+  @Column({ type: 'integer', nullable: true, default: null })
+  copiedFromId: number | null;
+
+  @Column({ type: 'timestamp', nullable: true, default: null })
+  copiedAt: Date | null;
+
   @Column({ type: 'tsvector', select: false, insert: false, update: false })
   searchVector: string;
 
