@@ -225,6 +225,7 @@ export class SongsService {
   async create(
     orgId: number,
     createSongDto: CreateSongDto,
+    copiedFromId?: number,
   ): Promise<Song | null> {
     const result = await this.songsRepository.insert({
       title: createSongDto.title,
@@ -234,6 +235,11 @@ export class SongsService {
       references: createSongDto.references ?? [],
       secret: generateRandomSecret(10),
       orgId,
+      ...(copiedFromId !== undefined && {
+        copiedFromId,
+        // The database clock sets updatedAt too, so app/DB clock skew can't break comparing them.
+        copiedAt: () => 'CURRENT_TIMESTAMP(6)',
+      }),
     });
     const songId = result.raw[0].id;
 
@@ -307,13 +313,17 @@ export class SongsService {
 
     await this.organizationsService.assertCanWriteTo(organizationId, userId);
 
-    await this.create(organizationId, {
-      title: song.title,
-      artist: song.artist ?? undefined,
-      language: song.language ?? undefined,
-      blocks: song.blocks,
-      references: song.references,
-    });
+    await this.create(
+      organizationId,
+      {
+        title: song.title,
+        artist: song.artist ?? undefined,
+        language: song.language ?? undefined,
+        blocks: song.blocks,
+        references: song.references,
+      },
+      song.id,
+    );
   }
 
   /** Unlinks the song from its repository sync, so the source organization's next sync can't overwrite or delete it. */
