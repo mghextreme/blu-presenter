@@ -5,6 +5,7 @@ import {
   Get,
   NotFoundException,
   Param,
+  ParseArrayPipe,
   Post,
   Put,
   Query,
@@ -50,6 +51,18 @@ export class SongsController {
     private readonly songsService: SongsService,
     private readonly songTextFormat: SongTextFormatService,
   ) {}
+
+  @Get('tags')
+  async findTags(
+    @CurrentUser() user: User,
+    @Query(
+      'organizations',
+      new ParseArrayPipe({ items: Number, optional: true }),
+    )
+    organizations?: number[],
+  ): Promise<string[]> {
+    return await this.songsService.findTags(user, organizations);
+  }
 
   @Public()
   @Get(':id')

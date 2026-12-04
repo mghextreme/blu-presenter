@@ -86,6 +86,36 @@ describe('SongTextFormatService', () => {
       expect(text).toBe('---\nschemaVersion: 1\n---\n\n# T\n## A\n');
     });
 
+    it('omits empty BPM, key, tags and notes from frontmatter', () => {
+      const text = service.encode({
+        title: 'T',
+        artist: 'A',
+        blocks: [],
+        references: [],
+        bpm: null,
+        musicalKey: null,
+        tags: [],
+        notes: null,
+      });
+      expect(text).toBe('---\nschemaVersion: 1\n---\n\n# T\n## A\n');
+    });
+
+    it('writes BPM, key, tags and notes to frontmatter', () => {
+      const text = service.encode({
+        title: 'T',
+        artist: 'A',
+        blocks: [],
+        references: [],
+        bpm: 72,
+        musicalKey: 'F#m',
+        tags: ['Christmas', 'Fast'],
+        notes: 'Capo 2',
+      });
+      expect(text).toBe(
+        '---\nschemaVersion: 1\nbpm: 72\nkey: F#m\ntags:\n  - Christmas\n  - Fast\nnotes: Capo 2\n---\n\n# T\n## A\n',
+      );
+    });
+
     it('emits bare prefix for empty lines and strips trailing whitespace', () => {
       const text = service.encode({
         title: 'T',
@@ -294,6 +324,33 @@ describe('SongTextFormatService', () => {
     });
   });
 
+  describe('decode BPM, key, tags and notes', () => {
+    const withFrontmatter = (frontmatter: string) =>
+      `---\nschemaVersion: 1\n${frontmatter}\n---\n\n# T\n## A\n`;
+
+    it('normalizes tags', () => {
+      expect(
+        service.decode(withFrontmatter('tags: [" Fast ", fast, "", Slow]'))
+          .tags,
+      ).toEqual(['Fast', 'Slow']);
+    });
+
+    it.each([
+      ['a fractional bpm', 'bpm: 72.5', /Invalid bpm/],
+      ['a bpm out of range', 'bpm: 0', /Invalid bpm/],
+      ['a key with an extension', 'key: Db7', /Invalid key/],
+      [
+        'tags that are not a list',
+        'tags: Fast',
+        /tags in frontmatter must be a list/,
+      ],
+      ['a tag that is too long', `tags: [${'x'.repeat(41)}]`, /Invalid tag/],
+      ['notes that are not text', 'notes: [a]', /Invalid notes/],
+    ])('rejects %s', (_label, frontmatter, error) => {
+      expect(() => service.decode(withFrontmatter(frontmatter))).toThrow(error);
+    });
+  });
+
   describe('round trip', () => {
     it('decode(encode(song)) deep-equals the original song', () => {
       expect(service.decode(service.encode(sampleSong))).toEqual(sampleSong);
@@ -334,6 +391,10 @@ describe('SongTextFormatService', () => {
           { name: 'Chorus', acronym: 'CH', lines: [] },
         ],
         references: [],
+        bpm: 128,
+        musicalKey: 'Bb',
+        tags: ['Fast', 'Christmas: Eve'],
+        notes: 'Line one\nline two: "quoted"',
       };
 
       expect(service.decode(service.encode(edgeSong))).toEqual(edgeSong);

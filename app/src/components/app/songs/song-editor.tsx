@@ -11,7 +11,12 @@ import { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { cn } from '@/lib/utils';
-import { transposeLine, deriveAcronym, stripInvisibleChars } from '@/lib/songs';
+import {
+  transposeLine,
+  transposeChordToken,
+  deriveAcronym,
+  stripInvisibleChars,
+} from '@/lib/songs';
 import { SongPartLineType } from '@/types';
 import { SongSchema } from '@/types/schemas/song.schema';
 import { SongEditorSeparator } from '@/components/app/songs/song-editor-separator';
@@ -821,13 +826,20 @@ export const SongEditor = forwardRef<SongEditorHandle, SongEditorProps>(function
     return flats > sharps;
   });
 
+  const hasEditorSelection = (): boolean => {
+    const editor = editorRef.current;
+    const sel = window.getSelection();
+    return (
+      !!editor && !!sel && !sel.isCollapsed && sel.rangeCount > 0 && editor.contains(sel.anchorNode)
+    );
+  };
+
   const getTargetChordLineIndices = (): Set<number> => {
     const editor = editorRef.current;
     if (!editor) return new Set();
 
     const sel = window.getSelection();
-    const hasSelection =
-      sel && !sel.isCollapsed && sel.rangeCount > 0 && editor.contains(sel.anchorNode);
+    const hasSelection = hasEditorSelection();
 
     const allLineEls = Array.from(editor.querySelectorAll<HTMLElement>('.editor-line'));
     const indices = new Set<number>();
@@ -897,14 +909,29 @@ export const SongEditor = forwardRef<SongEditorHandle, SongEditorProps>(function
     });
   };
 
+  const updateMusicalKey = (semitones: number, useFlats: boolean) => {
+    const musicalKey = form.getValues('musicalKey');
+    if (musicalKey) {
+      form.setValue('musicalKey', transposeChordToken(musicalKey, semitones, useFlats), {
+        shouldDirty: true,
+      });
+    }
+  };
+
   const handleTranspose = (semitones: number) => {
+    // Transposing a selected passage is usually a modulation, so the song keeps its key.
+    const transposesWholeSong = !hasEditorSelection();
     applyToChordLines((line) => transposeLine(line, semitones, showFlats));
+    if (transposesWholeSong) {
+      updateMusicalKey(semitones, showFlats);
+    }
   };
 
   const handleSwapAccidentals = () => {
     const next = !showFlats;
     setShowFlats(next);
     applyToChordLines((line) => transposeLine(line, 0, next), true);
+    updateMusicalKey(0, next);
   };
 
   // ─── Initial render ───────────────────────────────────────────

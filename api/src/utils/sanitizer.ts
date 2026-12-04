@@ -11,6 +11,8 @@ export const sanitizeScheduleItem = (item: any) => {
     title: item.title,
     artist: item.artist,
     language: item.language,
+    bpm: item.bpm,
+    musicalKey: item.musicalKey,
     blocks: item.blocks,
     slides: item.slides,
     uniqueId: item.uniqueId,

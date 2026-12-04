@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vite-plus/test';
+import type { TFunction } from 'i18next';
 import {
+  formatSongMeta,
   parseSongText,
   capitalizeText,
   transposeNote,
@@ -568,6 +570,26 @@ Part A
   });
 });
 
+describe('formatSongMeta', () => {
+  const t = ((key: string, options: { key?: string; bpm?: number }) =>
+    key === 'meta.key'
+      ? `Key: ${options.key ?? ''}`
+      : `${options.bpm ?? ''} BPM`) as unknown as TFunction<'songs'>;
+
+  it('joins the key and the BPM', () => {
+    expect(formatSongMeta({ musicalKey: 'G', bpm: 72 }, t)).toBe('Key: G · 72 BPM');
+  });
+
+  it('shows only what the song has', () => {
+    expect(formatSongMeta({ musicalKey: 'F#m' }, t)).toBe('Key: F#m');
+    expect(formatSongMeta({ bpm: 120, musicalKey: '' }, t)).toBe('120 BPM');
+  });
+
+  it('returns null when the song has neither', () => {
+    expect(formatSongMeta({ bpm: null, musicalKey: null }, t)).toBeNull();
+  });
+});
+
 describe('transposeNote', () => {
   it('transposes up with sharps', () => {
     expect(transposeNote('C', 1, false)).toBe('C#');
@@ -591,6 +613,11 @@ describe('transposeChordToken', () => {
   it('transposes a simple chord up', () => {
     expect(transposeChordToken('C', 1, false)).toBe('C#');
     expect(transposeChordToken('B', 1, false)).toBe('C');
+  });
+
+  it('transposes minor keys', () => {
+    expect(transposeChordToken('Dbm', 1, false)).toBe('Dm');
+    expect(transposeChordToken('Bm', 1, true)).toBe('Cm');
   });
 
   it('transposes a chord with suffix', () => {

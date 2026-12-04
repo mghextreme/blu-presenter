@@ -8,6 +8,10 @@ export interface SongWithRoleViewModel {
   language: string;
   blocks: SongPart[];
   references: SongReference[];
+  bpm: number | null;
+  musicalKey: string | null;
+  tags: string[];
+  notes: string | null;
   hasChords: boolean;
   organization: {
     id: number;

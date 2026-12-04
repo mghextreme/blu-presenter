@@ -88,6 +88,10 @@ function EditSongContent({ edit, data }: Readonly<EditSongContentProps>) {
     artist: data.artist ?? '',
     blocks: data.blocks?.map((block, index) => ({ ...block, id: index })) ?? [],
     references: data.references ?? [],
+    bpm: data.bpm ?? null,
+    musicalKey: data.musicalKey ?? '',
+    tags: data.tags ?? [],
+    notes: data.notes ?? '',
   };
 
   const formRef = useRef<EditSongFormHandle>(null);

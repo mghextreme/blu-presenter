@@ -296,6 +296,8 @@ export class SchedulesService {
         'song.language',
         'song.blocks',
         'song.references',
+        'song.bpm',
+        'song.musicalKey',
         'song.secret',
         'song.updatedAt',
       ])
@@ -324,6 +326,8 @@ export class SchedulesService {
           language: song.language,
           blocks: song.blocks,
           references: song.references,
+          bpm: song.bpm,
+          musicalKey: song.musicalKey,
           secret: song.secret,
           updatedAt: song.updatedAt,
           organization: song.organization

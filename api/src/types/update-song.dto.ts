@@ -12,8 +12,9 @@ import {
 import { Type } from 'class-transformer';
 import { SongPartDto } from './song-part.dto';
 import { SongReferenceDto } from './song-reference.dto';
+import { SongMetadataDto } from './song-metadata.dto';
 
-export class UpdateSongDto {
+export class UpdateSongDto extends SongMetadataDto {
   @IsInt()
   @Min(1)
   id: number;

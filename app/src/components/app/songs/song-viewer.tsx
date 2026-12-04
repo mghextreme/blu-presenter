@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { ISong } from '@/types';
 import { Toggle } from '@/components/ui/toggle';
-import { renderSongPartLines } from '@/lib/songs';
+import { formatSongMeta, renderSongPartLines } from '@/lib/songs';
 import { cn } from '@/lib/utils';
 import { ReferencePlayer } from '@/components/app/songs/reference-player';
 import { PageContent } from '@/components/shared/page-content';
@@ -18,6 +18,8 @@ export function SongViewer({ song, showReferences = true, children }: Readonly<S
   const { t } = useTranslation('songs');
 
   const { viewMode, toggleViewMode } = useSongViewConfig();
+
+  const songMeta = formatSongMeta(song, t);
 
   const hasChords = song.blocks?.some((block) =>
     block.lines?.some((line) => line.type === 'chords'),
@@ -41,6 +43,7 @@ export function SongViewer({ song, showReferences = true, children }: Readonly<S
           {t('input.viewChords')}
         </Toggle>
       )}
+      {songMeta && viewMode === 'chords' && <p className="text-sm mb-2 opacity-70">{songMeta}</p>}
       <div className={cn('max-w-lg space-y-3', viewMode === 'chords' && 'font-source-code-pro')}>
         {song.blocks?.map((block, ix) => (
           <div

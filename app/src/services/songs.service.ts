@@ -18,6 +18,7 @@ export interface SongSearchPayload {
   queryLanguage?: string;
   organizations?: number[];
   languages?: string[];
+  tags?: string[];
   searchPublicArchive?: boolean;
   includeBlocks?: boolean;
   page?: number;
@@ -32,6 +33,7 @@ const songKeys = {
   export: (songId: number, secret?: string) => ['songs', 'export', songId, secret || null] as const,
   search: (payload: SongSearchPayload) => ['songs', 'search', payload] as const,
   searchPages: (filters: SongSearchFilters) => ['songs', 'search', 'pages', filters] as const,
+  tags: (organizationIds: number[]) => ['songs', 'tags', organizationIds] as const,
 };
 
 export class SongsService extends ApiService {
@@ -114,6 +116,15 @@ export class SongsService extends ApiService {
 
   public async searchPages(filters: SongSearchFilters) {
     return await this.queryClient.infiniteQuery(this.searchPagesQuery(filters));
+  }
+
+  /** The tags used by songs in the given organizations, or in all of the user's organizations. */
+  public tagsQuery(organizationIds: number[] = []) {
+    const query = organizationIds.length ? `?organizations=${organizationIds.join(',')}` : '';
+    return queryOptions({
+      queryKey: songKeys.tags(organizationIds),
+      queryFn: async () => (await this.getRequest(`/songs/tags${query}`)) as string[],
+    });
   }
 
   public async add(value: ISong, orgId: number): Promise<ISong | null> {

@@ -7,6 +7,8 @@ export interface IScheduleItem {
   language?: string | null;
   blocks?: any[];
   references?: any[];
+  bpm?: number | null;
+  musicalKey?: string | null;
   slides?: any[];
   secret?: string | null;
   uniqueId?: number;

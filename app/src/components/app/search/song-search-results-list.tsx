@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ISongWithRole, isRoleHigherOrEqualThan } from '@/types';
 import { useServices } from '@/hooks/useServices';
+import { useSongListConfig } from '@/hooks/useSongListConfig';
 import { SearchResultsList } from '@/components/app/search/search-results-list';
 import { SendSongToOrganization } from '@/components/app/songs/send-song-to-organization';
 import { SongOfflineButton } from '@/components/app/offline/song-offline-button';
@@ -27,6 +28,7 @@ export function SongSearchResultsList() {
   const { t } = useTranslation('songs');
 
   const { songsService } = useServices();
+  const compact = useSongListConfig((state) => state.compact);
 
   const deleteSong = useMutation({
     mutationFn: ({ songId, organizationId }: { songId: number; organizationId: number }) =>
@@ -106,5 +108,5 @@ export function SongSearchResultsList() {
     );
   };
 
-  return <SearchResultsList getActions={getButtonActions} />;
+  return <SearchResultsList getActions={getButtonActions} compact={compact} />;
 }

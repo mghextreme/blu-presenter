@@ -55,6 +55,46 @@ describe('song blocks', () => {
   });
 });
 
+describe('song metadata', () => {
+  it.each([CreateSongDto, UpdateSongDto])(
+    '%p trims tags and drops empty and repeated ones',
+    async (metatype) => {
+      const result = await validate(metatype, {
+        id: 1,
+        title: 'Song',
+        blocks: [],
+        tags: [' Fast ', 'fast', '', 'Christmas'],
+      });
+      expect(result.tags).toEqual(['Fast', 'Christmas']);
+    },
+  );
+
+  it.each([
+    ['a key with an extension', { musicalKey: 'Db7' }],
+    ['a bpm out of range', { bpm: 401 }],
+    ['too many tags', { tags: Array.from({ length: 21 }, (_, i) => `t${i}`) }],
+    ['a tag that is too long', { tags: ['x'.repeat(41)] }],
+  ])('rejects %s', async (_label, metadata) => {
+    for (const metatype of [CreateSongDto, UpdateSongDto]) {
+      await expect(
+        validate(metatype, { id: 1, title: 'Song', blocks: [], ...metadata }),
+      ).rejects.toThrow(BadRequestException);
+    }
+  });
+
+  it('accepts a minor key and cleared fields', async () => {
+    const result = await validate(UpdateSongDto, {
+      id: 1,
+      title: 'Song',
+      blocks: [],
+      musicalKey: 'F#m',
+      bpm: null,
+      notes: null,
+    });
+    expect(result).toMatchObject({ musicalKey: 'F#m', bpm: null, notes: null });
+  });
+});
+
 describe('schedule items', () => {
   const items = [
     { type: 'song', id: 5, secret: 's', title: 'T', artist: null },

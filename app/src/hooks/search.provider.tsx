@@ -60,6 +60,7 @@ function toSearchFilters(
       ...filters,
       query: request.query && request.query.length >= 2 ? request.query : undefined,
       languages: request.options.languages,
+      tags: request.options.tags,
       includeBlocks: request.options.includeBlocks,
     };
   }
@@ -115,7 +116,7 @@ export const SearchProvider = ({
         await runSearch({ type: 'basic', query, includeBlocks }, organizationFilter);
       },
       advancedSearch: async (query, options) => {
-        setAndStoreFormValues({ languages: options.languages });
+        setAndStoreFormValues({ languages: options.languages, tags: options.tags });
         await runSearch({ type: 'advanced', query, options }, organizationFilter);
       },
       setOrganizationFilter: async (filter) => {

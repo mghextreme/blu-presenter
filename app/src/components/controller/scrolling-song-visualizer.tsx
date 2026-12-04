@@ -19,7 +19,7 @@ import { useController } from '@/hooks/useController';
 import { useWindow } from '@/hooks/useWindow';
 import { useSongLayout } from '@/hooks/use-song-layout';
 import { Clock } from './clock';
-import { renderSongPartLines } from '@/lib/songs';
+import { formatSongMeta, renderSongPartLines } from '@/lib/songs';
 import { layoutBlockForSlide, lyricsLinesBeforePart } from '@/lib/song-layout';
 import { buildFontStyle } from '@/lib/style';
 import { cn } from '@/lib/utils';
@@ -52,6 +52,7 @@ function getNextUpTitle(
 export const ScrollingSongVisualizer = forwardRef(
   ({ theme = TeleprompterTheme }: Readonly<ScrollingSongVisualizerProps>, ref) => {
     const { t } = useTranslation('controller');
+    const { t: tSongs } = useTranslation('songs');
 
     const { mode, schedule, scheduleItem, selection, selectedSlide } = useController((s) => ({
       mode: s.mode,
@@ -90,6 +91,7 @@ export const ScrollingSongVisualizer = forwardRef(
       });
     }
     const { scheduleSong, nextUpTitle } = displayedSong;
+    const songMeta = scheduleSong ? formatSongMeta(scheduleSong, tSongs) : null;
     const layout = useSongLayout(scheduleSong);
 
     useEffect(() => {
@@ -171,6 +173,15 @@ export const ScrollingSongVisualizer = forwardRef(
     });
 
     const config = theme.config as ITeleprompterThemeConfig;
+    const subtitleClassName = cn(
+      'whitespace-pre-wrap pt-[.2em]',
+      config?.title?.fontFamily ?? 'font-source-code-pro',
+    );
+    const subtitleStyle = buildFontStyle(config?.artist, {
+      fontSize: 110,
+      fontWeight: 700,
+      color: config?.foregroundColor,
+    });
     const isInvisible = useMemo(() => {
       return selectedSlide?.isEmpty === true && theme.config?.invisibleOnEmptyItems === true;
     }, [selectedSlide, theme.config?.invisibleOnEmptyItems]);
@@ -207,19 +218,14 @@ export const ScrollingSongVisualizer = forwardRef(
               >
                 {scheduleSong?.title}
               </div>
-              <div
-                className={cn(
-                  'whitespace-pre-wrap pt-[.2em]',
-                  config?.title?.fontFamily ?? 'font-source-code-pro',
-                )}
-                style={buildFontStyle(config?.artist, {
-                  fontSize: 110,
-                  fontWeight: 700,
-                  color: config?.foregroundColor,
-                })}
-              >
+              <div className={subtitleClassName} style={subtitleStyle}>
                 {scheduleSong?.artist}
               </div>
+              {songMeta && (
+                <div className={subtitleClassName} style={subtitleStyle}>
+                  {songMeta}
+                </div>
+              )}
             </div>
             {scheduleSong &&
               scheduleSong.blocks?.map((block, blockIndex) => (

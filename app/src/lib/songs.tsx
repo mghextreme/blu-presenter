@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import type { TFunction } from 'i18next';
 import { INumberedSongPart, ISongPart, ISongPartLine, SongPartLineType } from '@/types';
 import { cn } from './utils';
 import { api } from './config';
@@ -95,6 +96,23 @@ export const renderSongPartLines = (
     </>
   );
 };
+
+// ─── Song metadata ────────────────────────────────────────────────────────────
+
+/** The "Key: G · 72 BPM" line shown before the lyrics, or null when the song has neither. */
+export function formatSongMeta(
+  song: { bpm?: number | null; musicalKey?: string | null },
+  t: TFunction<'songs'>,
+): string | null {
+  const parts: string[] = [];
+  if (song.musicalKey) {
+    parts.push(t('meta.key', { key: song.musicalKey }));
+  }
+  if (song.bpm) {
+    parts.push(t('meta.bpm', { bpm: song.bpm }));
+  }
+  return parts.length > 0 ? parts.join(' · ') : null;
+}
 
 // ─── Chord detection ──────────────────────────────────────────────────────────
 

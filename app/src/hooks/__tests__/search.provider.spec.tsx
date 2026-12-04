@@ -146,6 +146,18 @@ describe('SearchProvider', () => {
     expect(lastRequest).not.toHaveProperty('organizations');
   });
 
+  it('sends the selected tags and restores them on the next visit', async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(jsonResponse([])));
+    const first = renderSearch();
+    await act(() => first.result.current.advancedSearch(undefined, { tags: ['Christmas'] }));
+    expect(requestBodies().at(-1)).toMatchObject({ tags: ['Christmas'] });
+    first.unmount();
+
+    const { result } = renderSearch();
+
+    await waitFor(() => expect(result.current.formValues).toEqual({ tags: ['Christmas'] }));
+  });
+
   it('restores the languages stored by a previous advanced search', async () => {
     fetchMock.mockImplementation(() => Promise.resolve(jsonResponse([])));
     const first = renderSearch();

@@ -32,10 +32,13 @@ import {
 import CheckIcon from '@heroicons/react/24/solid/CheckIcon';
 import { TFunction } from 'i18next';
 import { SongEditor, SongEditorHandle } from '@/components/app/songs/song-editor';
-import { SongSchema } from '@/types/schemas/song.schema';
+import { MAX_NOTES_LENGTH, SongSchema } from '@/types/schemas/song.schema';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { EditSongReferences } from '@/components/app/songs/edit-references';
+import { EditSongBpmKey } from '@/components/app/songs/edit-bpm-key';
+import { EditSongTags } from '@/components/app/songs/edit-tags';
+import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -98,6 +101,15 @@ export const EditSongForm = forwardRef<EditSongFormHandle, EditSongFormProps>(
 
 const UPPERCASE_BLOCKS_WARNING_THRESHOLD = 3;
 
+/** The API takes null, not an empty string, for a cleared key or notes. */
+function toSongPayload(values: z.infer<typeof SongSchema>) {
+  return {
+    ...values,
+    musicalKey: values.musicalKey || null,
+    notes: values.notes || null,
+  };
+}
+
 function hasTooManyUppercaseBlocks(blocks: z.infer<typeof SongSchema>['blocks']): boolean {
   let uppercaseCount = 0;
   for (const block of blocks ?? []) {
@@ -154,8 +166,8 @@ const EditSongFormContent = forwardRef<EditSongFormHandle, EditSongFormProps>(
         organizationId: number;
       }) =>
         edit
-          ? songsService.update(values.id, values, organizationId)
-          : songsService.add(values, organizationId),
+          ? songsService.update(values.id, toSongPayload(values), organizationId)
+          : songsService.add(toSongPayload(values), organizationId),
       onSuccess: (savedSong) => navigate(`/app/songs/${savedSong?.id}/view`),
       onError: (err) => {
         console.error(err);
@@ -308,6 +320,27 @@ const EditSongFormContent = forwardRef<EditSongFormHandle, EditSongFormProps>(
               )}
             ></FormField>
 
+            <EditSongTags form={form} organizationId={organizationId} />
+
+            <FormField
+              control={form.control}
+              name="notes"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('input.notes')}</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      {...field}
+                      value={field.value ?? ''}
+                      maxLength={MAX_NOTES_LENGTH}
+                      placeholder={t('input.notesPlaceholder')}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            ></FormField>
+
             <SubmitButtons
               t={t}
               edit={edit}
@@ -322,6 +355,8 @@ const EditSongFormContent = forwardRef<EditSongFormHandle, EditSongFormProps>(
           </div>
 
           <div className="flex flex-col items-stretch min-w-md max-w-lg space-y-3 flex-1">
+            <EditSongBpmKey form={form} />
+
             <SongEditor
               ref={songEditorRef}
               form={form}

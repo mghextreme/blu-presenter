@@ -40,7 +40,17 @@
     "partName": "Nome da parte",
     "partAcronym": "Sigla (rótulo curto)",
     "expand": "Expandir parte",
-    "organization": "Organização"
+    "organization": "Organização",
+    "bpm": "BPM",
+    "key": "Tom",
+    "tags": "Tags",
+    "notes": "Notas",
+    "tagsAdd": "Adicionar tag",
+    "tagsSearch": "Buscar ou criar uma tag",
+    "tagsEmpty": "Digite para criar uma tag",
+    "tagsCreate": "Criar “{{tag}}”",
+    "tagsRemove": "Remover tag {{tag}}",
+    "notesPlaceholder": "Detalhes sobre esta versão da música"
   },
   "searchInput": {
     "query": "Termo de busca",
@@ -53,7 +63,11 @@
     "organizationsPlaceholder": "Selecionar organizações",
     "organizationsSearch": "Buscar organizações",
     "organizationsEmpty": "Nenhuma organização encontrada",
-    "basicSearchPlaceholder": "Buscar músicas..."
+    "basicSearchPlaceholder": "Buscar músicas...",
+    "tags": "Tags",
+    "tagsPlaceholder": "Selecionar tags",
+    "tagsSearch": "Buscar tags",
+    "tagsEmpty": "Nenhuma tag encontrada"
   },
   "actions": {
     "search": "Buscar",
@@ -86,7 +100,8 @@
     "copy": "Copiar"
   },
   "list": {
-    "title": "Músicas"
+    "title": "Músicas",
+    "compact": "Lista compacta"
   },
   "add": {
     "title": "Adicionar música",
@@ -177,7 +192,9 @@
     "numbering": "Numeração",
     "showNumbers": "Mostrar números",
     "spotifyCode": "Código do Spotify",
-    "showSpotifyCode": "Mostrar código do Spotify"
+    "showSpotifyCode": "Mostrar código do Spotify",
+    "bpmKey": "BPM e tom",
+    "showBpmKey": "Mostrar BPM e tom"
   },
   "references": {
     "play": "Reproduzir",
@@ -187,5 +204,10 @@
   "chords": {
     "available": "Acordes disponíveis",
     "notAvailable": "Acordes indisponíveis"
+  },
+  "meta": {
+    "key": "Tom: {{key}}",
+    "bpm": "{{bpm}} BPM",
+    "moreTags": "+{{count}}"
   }
 }
