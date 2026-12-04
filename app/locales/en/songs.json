@@ -208,6 +208,8 @@
   "meta": {
     "key": "Key: {{key}}",
     "bpm": "{{bpm}} BPM",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "metronomeStart": "Start metronome",
+    "metronomeStop": "Stop metronome"
   }
 }

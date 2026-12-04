@@ -208,6 +208,8 @@
   "meta": {
     "key": "Tom: {{key}}",
     "bpm": "{{bpm}} BPM",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "metronomeStart": "Iniciar metrônomo",
+    "metronomeStop": "Parar metrônomo"
   }
 }
