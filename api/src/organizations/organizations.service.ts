@@ -351,7 +351,13 @@ export class OrganizationsService {
       );
     }
 
-    if (isRoleHigherOrEqualThan(editMemberDto.role, actorRole)) {
+    if (editMemberDto.role === 'owner') {
+      throw new UnprocessableEntityException(
+        'Ownership can only be transferred',
+      );
+    }
+
+    if (isRoleHigherThan(editMemberDto.role, actorRole)) {
       throw new ForbiddenException(
         `You cannot change this members role because your role is ${actorRole}`,
       );

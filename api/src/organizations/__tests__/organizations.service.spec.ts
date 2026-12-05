@@ -20,6 +20,7 @@ describe('OrganizationsService', () => {
   const mockOrganizationUsersRepository = {
     findOneBy: jest.fn(),
     delete: jest.fn(),
+    update: jest.fn(),
   };
   const mockDataSource = { transaction: jest.fn() };
   const mockInvitationsRepository = { findOne: jest.fn(), find: jest.fn() };
@@ -85,6 +86,60 @@ describe('OrganizationsService', () => {
       await expect(service.leave(1, 10)).rejects.toThrow(NotFoundException);
       expect(mockOrganizationUsersRepository.delete).not.toHaveBeenCalled();
     });
+  });
+
+  describe('editMember', () => {
+    it.each([
+      ['admin', 'member', 'admin'],
+      ['admin', 'guest', 'member'],
+      ['owner', 'admin', 'member'],
+      ['owner', 'member', 'admin'],
+    ] as const)(
+      'lets an %s change a %s to %s',
+      async (actorRole, currentRole, newRole) => {
+        mockOrganizationUsersRepository.findOneBy.mockResolvedValue({
+          orgId: 1,
+          userId: 10,
+          role: currentRole,
+        });
+
+        await service.editMember(1, 10, { role: newRole }, actorRole);
+
+        expect(mockOrganizationUsersRepository.update).toHaveBeenCalledWith(
+          { orgId: 1, userId: 10 },
+          { role: newRole },
+        );
+      },
+    );
+
+    it('does not let a member grant a role above their own', async () => {
+      mockOrganizationUsersRepository.findOneBy.mockResolvedValue({
+        orgId: 1,
+        userId: 10,
+        role: 'guest',
+      });
+
+      await expect(
+        service.editMember(1, 10, { role: 'admin' }, 'member'),
+      ).rejects.toThrow(ForbiddenException);
+      expect(mockOrganizationUsersRepository.update).not.toHaveBeenCalled();
+    });
+
+    it.each(['owner', 'admin'] as const)(
+      'does not let an %s make someone the owner',
+      async (actorRole) => {
+        mockOrganizationUsersRepository.findOneBy.mockResolvedValue({
+          orgId: 1,
+          userId: 10,
+          role: 'member',
+        });
+
+        await expect(
+          service.editMember(1, 10, { role: 'owner' }, actorRole),
+        ).rejects.toThrow(UnprocessableEntityException);
+        expect(mockOrganizationUsersRepository.update).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe('transferOwnership', () => {
