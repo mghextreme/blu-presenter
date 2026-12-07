@@ -68,6 +68,18 @@ export class Song {
   })
   secret: string | null;
 
+  @Column({ type: 'smallint', nullable: true, default: null })
+  bpm: number | null;
+
+  @Column({ type: 'varchar', length: 4, nullable: true, default: null })
+  musicalKey: string | null;
+
+  @Column({ type: 'text', array: true, default: () => "'{}'" })
+  tags: string[];
+
+  @Column({ type: 'text', nullable: true, default: null })
+  notes: string | null;
+
   @Column({ type: 'integer', nullable: true, default: null })
   copiedFromId: number | null;
 

@@ -20,6 +20,7 @@ import {
   CreateSongDto,
   OrganizationMembership,
   UpdateSongDto,
+  songMetadataOf,
 } from 'src/types';
 import { Song, SongVcsFile, User } from 'src/entities';
 import { OrganizationsService } from 'src/organizations/organizations.service';
@@ -55,6 +56,10 @@ export class SongsService {
         blocks: true,
         references: true,
         secret: true,
+        bpm: true,
+        musicalKey: true,
+        tags: true,
+        notes: true,
         organization: {
           id: true,
           name: true,
@@ -99,6 +104,10 @@ export class SongsService {
         blocks: true,
         references: true,
         secret: true,
+        bpm: true,
+        musicalKey: true,
+        tags: true,
+        notes: true,
         organization: {
           id: true,
           name: true,
@@ -122,22 +131,9 @@ export class SongsService {
     user: User,
   ): Promise<SongWithRoleViewModel[]> {
     const userOrgs = await this.usersService.findUserOrganizations(user.id);
-    const userOrgIds = membershipOrgIds(userOrgs);
-
-    let orgIdCondition: { orgId: FindOperator<number> };
-    if (searchDto.organizations && searchDto.organizations.length > 0) {
-      if (
-        !searchDto.organizations.every((id: number) => userOrgIds.includes(id))
-      ) {
-        throw new ForbiddenException(
-          "You selected an organization which you don't have permissions to access.",
-        );
-      }
-
-      orgIdCondition = { orgId: In(searchDto.organizations) };
-    } else {
-      orgIdCondition = { orgId: In(userOrgIds) };
-    }
+    const orgIdCondition: { orgId: FindOperator<number> } = {
+      orgId: In(this.selectedOrgIds(userOrgs, searchDto.organizations)),
+    };
 
     if (searchDto.searchPublicArchive) {
       orgIdCondition.orgId = Or(orgIdCondition.orgId, IsNull());
@@ -148,10 +144,20 @@ export class SongsService {
         ? { language: In(searchDto.languages) }
         : {};
 
+    const tagsCondition =
+      searchDto.tags && searchDto.tags.length > 0
+        ? {
+            tags: Raw((alias) => `${alias} && :filterTags`, {
+              filterTags: searchDto.tags,
+            }),
+          }
+        : {};
+
     let songsQuery = this.songsRepository.createQueryBuilder('s');
     let whereQuery: ObjectLiteral = {
       ...orgIdCondition,
       ...languageCondition,
+      ...tagsCondition,
     };
 
     const queryLang = !!searchDto.queryLanguage
@@ -222,6 +228,40 @@ export class SongsService {
     );
   }
 
+  async findTags(user: User, organizations?: number[]): Promise<string[]> {
+    const userOrgs = await this.usersService.findUserOrganizations(user.id);
+    const orgIds = this.selectedOrgIds(userOrgs, organizations);
+    if (orgIds.length === 0) {
+      return [];
+    }
+
+    const rows = await this.songsRepository
+      .createQueryBuilder('s')
+      .select('DISTINCT unnest(s.tags)', 'tag')
+      .where('s.orgId IN (:...orgIds)', { orgIds })
+      .getRawMany<{ tag: string }>();
+
+    return rows
+      .map((row) => row.tag)
+      .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  }
+
+  private selectedOrgIds(
+    userOrgs: OrganizationMembership[],
+    requested: number[] | undefined,
+  ): number[] {
+    const userOrgIds = membershipOrgIds(userOrgs);
+    if (!requested || requested.length === 0) {
+      return userOrgIds;
+    }
+    if (!requested.every((id) => userOrgIds.includes(id))) {
+      throw new ForbiddenException(
+        "You selected an organization which you don't have permissions to access.",
+      );
+    }
+    return requested;
+  }
+
   async create(
     orgId: number,
     createSongDto: CreateSongDto,
@@ -233,6 +273,7 @@ export class SongsService {
       language: createSongDto.language,
       blocks: createSongDto.blocks,
       references: createSongDto.references ?? [],
+      ...songMetadataOf(createSongDto),
       secret: generateRandomSecret(10),
       orgId,
       ...(copiedFromId !== undefined && {
@@ -263,6 +304,7 @@ export class SongsService {
       language: data.language ?? undefined,
       blocks: data.blocks,
       references: data.references,
+      ...songMetadataOf(data),
     });
   }
 
@@ -277,7 +319,7 @@ export class SongsService {
     }
 
     song.title = updateSongDto.title;
-    // An omitted artist or language keeps its stored value.
+    // An omitted field keeps its stored value.
     if (updateSongDto.artist !== undefined) {
       song.artist = updateSongDto.artist;
     }
@@ -286,6 +328,19 @@ export class SongsService {
     }
     song.blocks = updateSongDto.blocks;
     song.references = updateSongDto.references ?? [];
+    const metadata = songMetadataOf(updateSongDto);
+    if (updateSongDto.bpm !== undefined) {
+      song.bpm = metadata.bpm;
+    }
+    if (updateSongDto.musicalKey !== undefined) {
+      song.musicalKey = metadata.musicalKey;
+    }
+    if (updateSongDto.tags !== undefined) {
+      song.tags = metadata.tags;
+    }
+    if (updateSongDto.notes !== undefined) {
+      song.notes = metadata.notes;
+    }
 
     const result = await this.songsRepository.save(song);
     return result as Song;
@@ -321,6 +376,7 @@ export class SongsService {
         language: song.language ?? undefined,
         blocks: song.blocks,
         references: song.references,
+        ...songMetadataOf(song),
       },
       song.id,
     );

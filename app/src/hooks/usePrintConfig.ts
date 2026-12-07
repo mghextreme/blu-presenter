@@ -13,6 +13,8 @@ interface PrintConfigState {
   toggleColumns: () => void;
   showSpotifyCode: boolean;
   toggleSpotifyCode: () => void;
+  showBpmKey: boolean;
+  toggleBpmKey: () => void;
   compactMode?: 'compact' | 'firstLine';
   setCompactMode: (mode: 'compact' | 'firstLine' | undefined) => void;
   chordsStyle: LineStyle;
@@ -58,6 +60,10 @@ export const usePrintConfig = create<PrintConfigState>()(
       toggleSpotifyCode: () => {
         return set({ showSpotifyCode: !get().showSpotifyCode });
       },
+      showBpmKey: true,
+      toggleBpmKey: () => {
+        return set({ showBpmKey: !get().showBpmKey });
+      },
       chordsStyle: {
         enabled: true,
         bold: true,
@@ -84,6 +90,7 @@ export const usePrintConfig = create<PrintConfigState>()(
         compactMode: state.compactMode,
         columns: state.columns,
         showSpotifyCode: state.showSpotifyCode,
+        showBpmKey: state.showBpmKey,
         chordsStyle: state.chordsStyle,
         commentsStyle: state.commentsStyle,
       }),

@@ -12,8 +12,9 @@ import { Type } from 'class-transformer';
 import { SongPartDto } from './song-part.dto';
 import { SupportedLanguages } from './supported-languages';
 import { SongReferenceDto } from './song-reference.dto';
+import { SongMetadataDto } from './song-metadata.dto';
 
-export class CreateSongDto {
+export class CreateSongDto extends SongMetadataDto {
   @IsNotEmpty()
   @Length(2, 255)
   title: string;

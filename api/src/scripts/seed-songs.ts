@@ -3,6 +3,7 @@ import { AppModule } from '../app.module';
 import { SongTextFormatService } from '../songs/text-format/song-text-format.service';
 import { Song } from 'src/entities';
 import { generateRandomSecret } from 'src/utils/secret';
+import { songMetadataOf } from 'src/types';
 import { DataSource, IsNull } from 'typeorm';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -117,6 +118,7 @@ async function main(): Promise<number> {
           language: song.language,
           blocks: song.blocks,
           references: song.references ?? [],
+          ...songMetadataOf(song),
           secret: orgId === null ? null : generateRandomSecret(10),
           orgId,
         });

@@ -5,6 +5,7 @@ import {
   IsInt,
   IsNotEmpty,
   IsOptional,
+  IsString,
   Length,
   Max,
   Min,
@@ -29,6 +30,12 @@ export class SearchSongDto {
   @IsArray()
   @Min(1, { each: true })
   organizations?: number[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  tags?: string[];
 
   @IsOptional()
   @IsBoolean()

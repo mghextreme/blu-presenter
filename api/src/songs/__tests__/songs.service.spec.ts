@@ -1,6 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { SongsService } from '../songs.service';
 import { Song, SongVcsFile, User } from '../../entities';
 import { SongTextFormatService } from '../text-format/song-text-format.service';
@@ -197,6 +201,157 @@ describe('SongsService.advancedSearch', () => {
     expect(queryBuilder.addSelect).not.toHaveBeenCalled();
     expect(queryBuilder.orderBy).toHaveBeenCalledWith('title', 'ASC');
   });
+
+  it('matches songs that have any of the selected tags', async () => {
+    await service.advancedSearch(
+      { organizations: [1], tags: ['Christmas', 'Fast'] } as any,
+      USER,
+    );
+
+    const tagsOperator = queryBuilder.where.mock.calls[0][0][0].tags;
+    expect(tagsOperator.getSql('s.tags')).toBe('s.tags && :filterTags');
+    expect(tagsOperator.objectLiteralParameters).toEqual({
+      filterTags: ['Christmas', 'Fast'],
+    });
+  });
+
+  it('does not filter by tags when none are selected', async () => {
+    await service.advancedSearch({ organizations: [1], tags: [] } as any, USER);
+
+    expect(queryBuilder.where.mock.calls[0][0][0].tags).toBeUndefined();
+  });
+});
+
+describe('SongsService.findTags', () => {
+  let service: SongsService;
+
+  const queryBuilder: Record<string, jest.Mock> = {};
+  const mockUsersService = { findUserOrganizations: jest.fn() };
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    queryBuilder.select = jest.fn().mockReturnValue(queryBuilder);
+    queryBuilder.where = jest.fn().mockReturnValue(queryBuilder);
+    queryBuilder.getRawMany = jest
+      .fn()
+      .mockResolvedValue([{ tag: 'fast' }, { tag: 'Christmas' }]);
+    mockUsersService.findUserOrganizations.mockResolvedValue([
+      { organization: { id: 1 }, role: 'owner' },
+      { organization: { id: 2 }, role: 'guest' },
+    ]);
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        SongsService,
+        SongTextFormatService,
+        {
+          provide: getRepositoryToken(Song),
+          useValue: { createQueryBuilder: jest.fn(() => queryBuilder) },
+        },
+        { provide: OrganizationsService, useValue: {} },
+        { provide: UsersService, useValue: mockUsersService },
+      ],
+    }).compile();
+
+    service = module.get<SongsService>(SongsService);
+  });
+
+  it("returns the tags of the user's organizations sorted ignoring case", async () => {
+    const tags = await service.findTags(USER);
+
+    expect(tags).toEqual(['Christmas', 'fast']);
+    expect(queryBuilder.where).toHaveBeenCalledWith('s.orgId IN (:...orgIds)', {
+      orgIds: [1, 2],
+    });
+  });
+
+  it('limits the tags to the requested organizations', async () => {
+    await service.findTags(USER, [2]);
+
+    expect(queryBuilder.where).toHaveBeenCalledWith('s.orgId IN (:...orgIds)', {
+      orgIds: [2],
+    });
+  });
+
+  it("rejects an organization the user doesn't belong to", async () => {
+    await expect(service.findTags(USER, [3])).rejects.toThrow(
+      ForbiddenException,
+    );
+    expect(queryBuilder.getRawMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('SongsService.update', () => {
+  let service: SongsService;
+
+  const mockSongsRepository = {
+    findOneBy: jest.fn(),
+    save: jest.fn((song: Song) => Promise.resolve(song)),
+  };
+
+  const storedSong = () =>
+    ({
+      id: 5,
+      orgId: 1,
+      title: 'Song',
+      bpm: 72,
+      musicalKey: 'G',
+      tags: ['Fast'],
+      notes: 'Capo 2',
+    }) as Song;
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        SongsService,
+        SongTextFormatService,
+        { provide: getRepositoryToken(Song), useValue: mockSongsRepository },
+        { provide: OrganizationsService, useValue: {} },
+        { provide: UsersService, useValue: {} },
+      ],
+    }).compile();
+
+    service = module.get<SongsService>(SongsService);
+  });
+
+  it('keeps BPM, key, tags and notes when they are left out', async () => {
+    mockSongsRepository.findOneBy.mockResolvedValue(storedSong());
+
+    const result = await service.update(1, 5, {
+      id: 5,
+      title: 'Song',
+      blocks: [],
+    });
+
+    expect(result).toMatchObject({
+      bpm: 72,
+      musicalKey: 'G',
+      tags: ['Fast'],
+      notes: 'Capo 2',
+    });
+  });
+
+  it('clears BPM, key, tags and notes sent as empty', async () => {
+    mockSongsRepository.findOneBy.mockResolvedValue(storedSong());
+
+    const result = await service.update(1, 5, {
+      id: 5,
+      title: 'Song',
+      blocks: [],
+      bpm: null,
+      musicalKey: '',
+      tags: [],
+      notes: '',
+    });
+
+    expect(result).toMatchObject({
+      bpm: null,
+      musicalKey: null,
+      tags: [],
+      notes: null,
+    });
+  });
 });
 
 describe('SongsService transfer to another organization', () => {
@@ -273,6 +428,31 @@ describe('SongsService transfer to another organization', () => {
         orgId: 2,
         copiedFromId: 5,
         copiedAt: expect.any(Function),
+      }),
+    );
+  });
+
+  it('copies BPM, key, tags and notes', async () => {
+    mockSongsRepository.findOne.mockResolvedValue({
+      id: 5,
+      title: 'Song',
+      blocks: [],
+      references: [],
+      bpm: 72,
+      musicalKey: 'Bbm',
+      tags: ['Fast'],
+      notes: 'Capo 2',
+    });
+    mockSongsRepository.insert.mockResolvedValue({ raw: [{ id: 6 }] });
+
+    await service.copyToOrganization(1, 5, 2, 7);
+
+    expect(mockSongsRepository.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        bpm: 72,
+        musicalKey: 'Bbm',
+        tags: ['Fast'],
+        notes: 'Capo 2',
       }),
     );
   });

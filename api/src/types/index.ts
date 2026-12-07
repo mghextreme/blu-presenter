@@ -4,6 +4,8 @@ export * from './update-song.dto';
 export * from './transfer-song-to-organization.dto';
 export * from './import-song-text.dto';
 export * from './search-song.dto';
+export * from './song-metadata';
+export * from './song-metadata.dto';
 
 export * from './create-theme.dto';
 export * from './update-theme.dto';

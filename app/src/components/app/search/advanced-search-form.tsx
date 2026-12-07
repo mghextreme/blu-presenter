@@ -2,8 +2,13 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSearch } from '@/hooks/useSearch';
+import { useServices } from '@/hooks/useServices';
+import { useOrganizationFilter } from '@/hooks/use-organization-filter';
+import { TagBadge } from '@/components/shared/tag-badge';
+import { TagBadgeList } from '@/components/shared/tag-badge-list';
 import {
   Form,
   FormControl,
@@ -24,6 +29,7 @@ import { toast } from 'sonner';
 const advancedSearchFormSchema = z.object({
   query: z.string().optional(),
   languages: z.array(z.string().min(2).max(2)).optional(),
+  tags: z.array(z.string()).optional(),
 });
 
 interface AdvancedSearchFormProps {
@@ -33,24 +39,30 @@ interface AdvancedSearchFormProps {
 export function AdvancedSearchForm({ includeBlocks = false }: Readonly<AdvancedSearchFormProps>) {
   const { t } = useTranslation('songs');
   const { formValues, advancedSearch, isSearching, filtersResetAt } = useSearch();
+  const { songsService } = useServices();
+  const filteredOrganizations = useOrganizationFilter((state) => state.organizations);
+  const { data: tags = [] } = useQuery(songsService.tagsQuery(filteredOrganizations));
+  const tagOptions = tags.map((tag) => ({ value: tag, label: tag }));
 
   const form = useForm<z.infer<typeof advancedSearchFormSchema>>({
     resolver: zodResolver(advancedSearchFormSchema),
     defaultValues: {
       query: '',
       languages: formValues.languages || [],
+      tags: formValues.tags || [],
     },
   });
 
   useEffect(() => {
     if (filtersResetAt > 0) {
-      form.reset({ query: '', languages: [] });
+      form.reset({ query: '', languages: [], tags: [] });
     }
   }, [filtersResetAt, form]);
 
   const onSubmit = async (values: z.infer<typeof advancedSearchFormSchema>) => {
     advancedSearch(values.query, {
       languages: values.languages as SupportedLanguage[],
+      tags: values.tags,
       includeBlocks,
     }).catch((e) => {
       toast.error(t('error.search'), {
@@ -114,6 +126,43 @@ export function AdvancedSearchForm({ includeBlocks = false }: Readonly<AdvancedS
                     <>
                       <option.icon className="h-4 w-4 me-2" />
                       {t('language.' + option.label)}
+                      <CheckIcon
+                        className={cn('ml-auto h-4 w-4', isSelected ? 'opacity-100' : 'opacity-0')}
+                      />
+                    </>
+                  )}
+                ></MultiSelect>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        ></FormField>
+
+        <FormField
+          control={form.control}
+          name="tags"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t('searchInput.tags')}</FormLabel>
+              <FormControl>
+                <MultiSelect
+                  selected={field.value || []}
+                  onChange={field.onChange}
+                  options={tagOptions}
+                  placeholder={t('searchInput.tagsPlaceholder')}
+                  searchText={t('searchInput.tagsSearch')}
+                  emptyText={t('searchInput.tagsEmpty')}
+                  className="min-w-32 max-w-64"
+                  summaryRenderFunction={(options, placeholder) =>
+                    options.length === 0 ? (
+                      <span className="truncate">{placeholder}</span>
+                    ) : (
+                      <TagBadgeList tags={options.map((option) => option.value)} max={2} />
+                    )
+                  }
+                  itemRenderFunction={(option, isSelected) => (
+                    <>
+                      <TagBadge tag={option.value} />
                       <CheckIcon
                         className={cn('ml-auto h-4 w-4', isSelected ? 'opacity-100' : 'opacity-0')}
                       />

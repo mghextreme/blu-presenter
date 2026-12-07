@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { DataSource, EntityManager, In, Repository } from 'typeorm';
 import { Song, SongVcsFile, VcsSource, VcsSyncRun } from 'src/entities';
 import { generateRandomSecret } from 'src/utils/secret';
+import { songMetadataOf } from 'src/types';
 import {
   SongExportData,
   SongTextFormatService,
@@ -368,6 +369,7 @@ export class VcsSyncService {
           language: data.language ?? null,
           blocks: data.blocks,
           references: data.references ?? [],
+          ...songMetadataOf(data),
           secret: source.orgId == null ? null : generateRandomSecret(10),
           orgId: source.orgId,
         });
@@ -396,6 +398,7 @@ export class VcsSyncService {
           language: data.language ?? null,
           blocks: data.blocks,
           references: data.references ?? [],
+          ...songMetadataOf(data),
         });
         await manager.update(
           SongVcsFile,
@@ -474,6 +477,10 @@ export class VcsSyncService {
         language: true,
         blocks: true,
         references: true,
+        bpm: true,
+        musicalKey: true,
+        tags: true,
+        notes: true,
       },
       where: { id: In(songIds) },
     });
@@ -507,6 +514,7 @@ export class VcsSyncService {
         language: song.language,
         blocks: song.blocks ?? [],
         references: song.references ?? [],
+        ...songMetadataOf(song),
       }),
     );
   }

@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-
-const badgeColors = ['color-6', 'color-1', 'color-2', 'color-3', 'color-4', 'color-5'] as const;
+import { badgeColors } from './badge-colors';
 
 interface OrgBadgeProps {
   organization?: { id?: number; name?: string; role?: unknown } | null;

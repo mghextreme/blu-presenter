@@ -20,9 +20,13 @@ export function SearchResultsList(props: Readonly<SearchResultItemProps>) {
 
   return (
     <>
-      {results.map((item) => (
-        <SearchResultItem key={item.id} item={item} {...props} />
-      ))}
+      {results.length > 0 && (
+        <ul className="flex flex-col gap-1.5">
+          {results.map((item) => (
+            <SearchResultItem key={item.id} item={item} {...props} />
+          ))}
+        </ul>
+      )}
       {hasMore && <LoadMoreButton onClick={handleLoadMore} isLoading={isSearching} />}
       {!isSearching && results.length === 0 && <EmptyList className="mt-2" />}
     </>

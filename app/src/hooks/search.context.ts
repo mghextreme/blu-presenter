@@ -4,6 +4,7 @@ import type { OrganizationFilter } from '@/hooks/use-organization-filter';
 
 export type AdvancedSearchOptions = {
   languages?: SupportedLanguage[];
+  tags?: string[];
   organizations?: number[];
   searchPublicArchive?: boolean;
 };

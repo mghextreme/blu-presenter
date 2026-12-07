@@ -4,7 +4,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import QRCode from 'react-qr-code';
-import { INumberedSongPart, isRoleHigherOrEqualThan, LineStyle } from '@/types';
+import { INumberedSongPart, isRoleHigherOrEqualThan, LineStyle, lineStyleToCSS } from '@/types';
 import { usePrintConfig } from '@/hooks/usePrintConfig';
 import { useServices } from '@/hooks/useServices';
 import { Button } from '@/components/ui/button';
@@ -25,8 +25,12 @@ import MinusIcon from '@heroicons/react/24/solid/MinusIcon';
 import AdjustmentsHorizontalIcon from '@heroicons/react/24/solid/AdjustmentsHorizontalIcon';
 import { SpotifyCode } from '@/components/app/songs/spotify-code';
 import { SpotifyIcon } from '@/components/logos/spotify';
-import { renderSongPartLines, computeNumberedBlocks, findSpotifyUrl } from '@/lib/songs';
-import { lineStyleToCSS } from '@/types';
+import {
+  renderSongPartLines,
+  computeNumberedBlocks,
+  findSpotifyUrl,
+  formatSongMeta,
+} from '@/lib/songs';
 import { absoluteUrl, sharedSongPath } from '@/lib/share-links';
 
 // ─── LineStyleEditor ──────────────────────────────────────────────────────────
@@ -126,6 +130,8 @@ export function PrintSong() {
     setCompactMode,
     showSpotifyCode,
     toggleSpotifyCode,
+    showBpmKey,
+    toggleBpmKey,
     chordsStyle,
     setChordsStyle,
     commentsStyle,
@@ -137,6 +143,8 @@ export function PrintSong() {
   if (!data) {
     throw new Error(t('error.notFound'));
   }
+
+  const songMeta = formatSongMeta(data, t);
 
   const hasAccess = isRoleHigherOrEqualThan(data.organization?.role, 'guest');
   if (!hasAccess && !!data.secret && params.secret !== data.secret) {
@@ -358,6 +366,18 @@ export function PrintSong() {
               </div>
             </div>
 
+            {songMeta && (
+              <div className="flex flex-col gap-2">
+                <span className={SECTION_LABEL_CLASS}>{t('print.bpmKey')}</span>
+                <div className="flex items-center gap-2">
+                  <Switch id="show-bpm-key" checked={showBpmKey} onCheckedChange={toggleBpmKey} />
+                  <Label htmlFor="show-bpm-key" className="text-sm">
+                    {t('print.showBpmKey')}
+                  </Label>
+                </div>
+              </div>
+            )}
+
             {/* Spotify code */}
             {spotifyUrl && (
               <div className="flex flex-col gap-2">
@@ -402,6 +422,11 @@ export function PrintSong() {
               <h2 className="text-slate-600 mb-[.5em]" style={{ fontSize: '1.125em' }}>
                 {data.artist}
               </h2>
+              {showBpmKey && songMeta && (
+                <p className="text-slate-600 mb-[.5em]" style={{ fontSize: '0.875em' }}>
+                  {songMeta}
+                </p>
+              )}
             </div>
             {qrCodeUrl && (
               <div className="w-[4em] h-[4em] flex-shrink-0">

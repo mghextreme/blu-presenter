@@ -2,6 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { dump, load } from 'js-yaml';
 import { SongPart, SongPartLine } from 'src/entities';
 import { isHttpUrl } from 'src/utils/url';
+import {
+  MAX_BPM,
+  MAX_NOTES_LENGTH,
+  MAX_TAG_LENGTH,
+  MAX_TAGS,
+  MUSICAL_KEY_PATTERN,
+  normalizeTags,
+} from 'src/types/song-metadata';
 
 export interface SongExportReference {
   url: string;
@@ -14,6 +22,19 @@ export interface SongExportData {
   language?: string | null;
   blocks: SongPart[];
   references: SongExportReference[];
+  bpm?: number | null;
+  musicalKey?: string | null;
+  tags?: string[];
+  notes?: string | null;
+}
+
+interface SongFrontmatter {
+  language?: string;
+  references: SongExportReference[];
+  bpm?: number;
+  musicalKey?: string;
+  tags?: string[];
+  notes?: string;
 }
 
 export class SongTextFormatError extends Error {
@@ -51,6 +72,18 @@ export class SongTextFormatService {
     }
     if (song.references?.length) {
       meta.references = song.references;
+    }
+    if (song.bpm) {
+      meta.bpm = song.bpm;
+    }
+    if (song.musicalKey) {
+      meta.key = song.musicalKey;
+    }
+    if (song.tags?.length) {
+      meta.tags = song.tags;
+    }
+    if (song.notes) {
+      meta.notes = song.notes;
     }
 
     const body: string[] = [
@@ -112,13 +145,14 @@ export class SongTextFormatService {
       language: meta.language ?? null,
       blocks: parsedBody.blocks,
       references: meta.references,
+      bpm: meta.bpm,
+      musicalKey: meta.musicalKey,
+      tags: meta.tags,
+      notes: meta.notes,
     };
   }
 
-  private parseFrontmatter(yamlText: string): {
-    language?: string;
-    references: SongExportReference[];
-  } {
+  private parseFrontmatter(yamlText: string): SongFrontmatter {
     let meta: unknown;
     try {
       meta = yamlText.trim() === '' ? {} : load(yamlText);
@@ -132,10 +166,8 @@ export class SongTextFormatService {
       throw new SongTextFormatError('Frontmatter must be a YAML mapping');
     }
 
-    const { schemaVersion, language, references } = meta as Record<
-      string,
-      unknown
-    >;
+    const { schemaVersion, language, references, bpm, key, tags, notes } =
+      meta as Record<string, unknown>;
     if (
       typeof schemaVersion !== 'number' ||
       !Number.isFinite(schemaVersion) ||
@@ -159,7 +191,75 @@ export class SongTextFormatService {
     return {
       language: typeof language === 'string' ? language : undefined,
       references: this.parseReferences(references),
+      bpm: this.parseBpm(bpm),
+      musicalKey: this.parseKey(key),
+      tags: this.parseTags(tags),
+      notes: this.parseNotes(notes),
     };
+  }
+
+  private parseBpm(value: unknown): number | undefined {
+    if (value === undefined || value === null) {
+      return undefined;
+    }
+    if (
+      typeof value !== 'number' ||
+      !Number.isInteger(value) ||
+      value < 1 ||
+      value > MAX_BPM
+    ) {
+      throw new SongTextFormatError(
+        `Invalid bpm in frontmatter: expected a whole number from 1 to ${MAX_BPM}`,
+      );
+    }
+    return value;
+  }
+
+  private parseKey(value: unknown): string | undefined {
+    if (value === undefined || value === null) {
+      return undefined;
+    }
+    if (typeof value !== 'string' || !MUSICAL_KEY_PATTERN.test(value)) {
+      throw new SongTextFormatError(
+        'Invalid key in frontmatter: expected a note with an optional # or b and m, such as G, Bb or F#m',
+      );
+    }
+    return value;
+  }
+
+  private parseTags(value: unknown): string[] | undefined {
+    if (value === undefined || value === null) {
+      return undefined;
+    }
+    if (!Array.isArray(value)) {
+      throw new SongTextFormatError('tags in frontmatter must be a list');
+    }
+    const tags = normalizeTags(value);
+    if (tags.length > MAX_TAGS) {
+      throw new SongTextFormatError(
+        `Too many tags in frontmatter: at most ${MAX_TAGS}`,
+      );
+    }
+    return tags.map((tag, index) => {
+      if (typeof tag !== 'string' || tag.length > MAX_TAG_LENGTH) {
+        throw new SongTextFormatError(
+          `Invalid tag at index ${index}: must be text of at most ${MAX_TAG_LENGTH} characters`,
+        );
+      }
+      return tag;
+    });
+  }
+
+  private parseNotes(value: unknown): string | undefined {
+    if (value === undefined || value === null) {
+      return undefined;
+    }
+    if (typeof value !== 'string' || value.length > MAX_NOTES_LENGTH) {
+      throw new SongTextFormatError(
+        `Invalid notes in frontmatter: must be text of at most ${MAX_NOTES_LENGTH} characters`,
+      );
+    }
+    return value;
   }
 
   private parseReferences(value: unknown): SongExportReference[] {

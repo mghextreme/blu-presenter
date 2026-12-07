@@ -1,4 +1,10 @@
 import { z } from 'zod';
+
+export const MAX_BPM = 400;
+export const MAX_MUSICAL_KEY_LENGTH = 4;
+export const MAX_NOTES_LENGTH = 1000;
+export const MAX_TAGS = 20;
+export const MAX_TAG_LENGTH = 40;
 import { SONG_PART_LINE_TYPES } from '@/types/song-part.interface';
 
 const BlockSchema = z.object({
@@ -25,4 +31,8 @@ export const SongSchema = z.object({
       url: z.url({ protocol: /^https?$/ }),
     }),
   ),
+  bpm: z.number().int().min(1).max(MAX_BPM).nullable().optional(),
+  musicalKey: z.string().max(MAX_MUSICAL_KEY_LENGTH).optional(),
+  tags: z.array(z.string().max(MAX_TAG_LENGTH)).max(MAX_TAGS).optional(),
+  notes: z.string().max(MAX_NOTES_LENGTH).optional(),
 });

@@ -92,6 +92,10 @@ export function ImportSong() {
       language: curLang,
       blocks: parsed.blocks,
       references: [],
+      bpm: null,
+      musicalKey: '',
+      tags: [],
+      notes: '',
     });
     setStep(2);
   };

@@ -10,6 +10,10 @@ export interface ISong {
   updatedAt?: string;
   blocks?: ISongPart[];
   references?: ISongReference[];
+  bpm?: number | null;
+  musicalKey?: string | null;
+  tags?: string[];
+  notes?: string | null;
   secret?: string;
   hasChords?: boolean;
 }

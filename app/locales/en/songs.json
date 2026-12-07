@@ -40,7 +40,17 @@
     "partName": "Part name",
     "partAcronym": "Acronym (short label)",
     "expand": "Expand part",
-    "organization": "Organization"
+    "organization": "Organization",
+    "bpm": "BPM",
+    "key": "Key",
+    "tags": "Tags",
+    "notes": "Notes",
+    "tagsAdd": "Add tag",
+    "tagsSearch": "Search or create a tag",
+    "tagsEmpty": "Type to create a tag",
+    "tagsCreate": "Create “{{tag}}”",
+    "tagsRemove": "Remove tag {{tag}}",
+    "notesPlaceholder": "Details about this version of the song"
   },
   "searchInput": {
     "query": "Search query",
@@ -53,7 +63,11 @@
     "organizationsPlaceholder": "Select organizations",
     "organizationsSearch": "Search organizations",
     "organizationsEmpty": "No organizations found",
-    "basicSearchPlaceholder": "Search songs..."
+    "basicSearchPlaceholder": "Search songs...",
+    "tags": "Tags",
+    "tagsPlaceholder": "Select tags",
+    "tagsSearch": "Search tags",
+    "tagsEmpty": "No tags found"
   },
   "actions": {
     "search": "Search",
@@ -86,7 +100,8 @@
     "copy": "Copy"
   },
   "list": {
-    "title": "Songs"
+    "title": "Songs",
+    "compact": "Compact list"
   },
   "add": {
     "title": "Add song",
@@ -177,7 +192,9 @@
     "numbering": "Numbering",
     "showNumbers": "Show numbers",
     "spotifyCode": "Spotify code",
-    "showSpotifyCode": "Show Spotify code"
+    "showSpotifyCode": "Show Spotify code",
+    "bpmKey": "BPM and key",
+    "showBpmKey": "Show BPM and key"
   },
   "references": {
     "play": "Play",
@@ -187,5 +204,12 @@
   "chords": {
     "available": "Chords available",
     "notAvailable": "No chords available"
+  },
+  "meta": {
+    "key": "Key: {{key}}",
+    "bpm": "{{bpm}} BPM",
+    "moreTags": "+{{count}}",
+    "metronomeStart": "Start metronome",
+    "metronomeStop": "Stop metronome"
   }
 }

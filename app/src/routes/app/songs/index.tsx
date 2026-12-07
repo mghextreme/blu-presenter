@@ -18,6 +18,8 @@ import {
 import { PageContent } from '@/components/shared/page-content';
 import { FiltersActiveNotice } from '@/components/shared/filters-active-notice';
 import { Button } from '@/components/ui/button';
+import { Toggle } from '@/components/ui/toggle';
+import { useSongListConfig } from '@/hooks/useSongListConfig';
 
 export function Songs() {
   const { t } = useTranslation('songs');
@@ -52,7 +54,8 @@ function SongsContent({ userOrganizations }: Readonly<{ userOrganizations: IOrga
 
   const filtersActive =
     (selectedOrganizations.length > 0 && selectedOrganizations.length < options.length) ||
-    (formValues.languages?.length ?? 0) > 0;
+    (formValues.languages?.length ?? 0) > 0 ||
+    (formValues.tags?.length ?? 0) > 0;
 
   const handleOrganizationsChange = (orgs: OptionalOrganization[]) => {
     const filter = selectionToFilter(orgs);
@@ -95,10 +98,24 @@ function SongsContent({ userOrganizations }: Readonly<{ userOrganizations: IOrga
       <PageContent>
         <AdvancedSearchForm />
         {filtersActive && <FiltersActiveNotice onReset={handleResetFilters} />}
-        <ul className="mt-4 space-y-2">
+        <div className="mt-4 space-y-2">
+          <SongListDensityToggle />
           <SongSearchResultsList />
-        </ul>
+        </div>
       </PageContent>
     </>
+  );
+}
+
+function SongListDensityToggle() {
+  const { t } = useTranslation('songs');
+  const { compact, setCompact } = useSongListConfig();
+
+  return (
+    <div className="flex justify-end">
+      <Toggle variant="outline" size="sm" pressed={compact} onPressedChange={setCompact}>
+        {t('list.compact')}
+      </Toggle>
+    </div>
   );
 }

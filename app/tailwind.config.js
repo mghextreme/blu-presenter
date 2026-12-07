@@ -82,10 +82,15 @@ module.exports = {
           from: { height: 'var(--radix-accordion-content-height)' },
           to: { height: '0' },
         },
+        beat: {
+          '0%': { opacity: '1', transform: 'scale(1)' },
+          '30%, 100%': { opacity: '0.15', transform: 'scale(0.8)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        beat: 'beat var(--beat-duration) ease-out infinite',
       },
       textShadow: {
         solid: '.05em .05em 0 rgb(0, 0, 0)',
