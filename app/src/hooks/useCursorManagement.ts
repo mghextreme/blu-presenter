@@ -1,89 +1,54 @@
 import { RefObject } from 'react';
-import { SavedSelection } from '@/lib/song-editor-utils';
+import {
+  EditorCaret,
+  SavedSelection,
+  findLineElement,
+  textOffsetInLine,
+} from '@/lib/song-editor-utils';
 
 /**
  * Cursor and selection management for the contentEditable song editor.
  * Returns pure functions (no hooks) that operate on the editor ref.
+ * Positions are a line index among all lines plus a text offset in that line.
  */
 export function useCursorManagement(editorRef: RefObject<HTMLDivElement | null>) {
-  const saveCursor = (): { globalIdx: number; offset: number } | null => {
+  const locate = (editor: HTMLDivElement, node: Node | null, offset: number) => {
+    const lineEl = findLineElement(editor, node);
+    if (!lineEl || !node) return null;
+    const lineIndex = Array.from(editor.querySelectorAll('.editor-line')).indexOf(lineEl);
+    if (lineIndex < 0) return null;
+    return { lineIndex, offset: textOffsetInLine(lineEl, node, offset) };
+  };
+
+  const saveCursor = (): EditorCaret | null => {
     const editor = editorRef.current;
     const sel = window.getSelection();
     if (!editor || !sel || sel.rangeCount === 0) return null;
     const range = sel.getRangeAt(0);
-    let node: Node | null = range.startContainer;
-    const offset = range.startOffset;
-    while (node && node !== editor) {
-      if (node instanceof HTMLElement && node.classList.contains('editor-line')) break;
-      node = node.parentNode;
-    }
-    if (!node || node === editor) return null;
-    const all = editor.querySelectorAll('.editor-line');
-    for (let i = 0; i < all.length; i++) {
-      if (all[i] === node) return { globalIdx: i, offset };
-    }
-    return null;
-  };
-
-  const restoreCursor = (globalIdx: number, offset: number) => {
-    const editor = editorRef.current;
-    if (!editor) return;
-    restoreCursorOnElement(editor, globalIdx, offset);
+    return locate(editor, range.startContainer, range.startOffset);
   };
 
   const saveSelection = (): SavedSelection | null => {
     const editor = editorRef.current;
     const sel = window.getSelection();
     if (!editor || !sel || sel.rangeCount === 0) return null;
-    const all = editor.querySelectorAll<HTMLElement>('.editor-line');
-
-    const nodeToIdx = (
-      node: Node | null,
-      offset: number,
-    ): { idx: number; offset: number } | null => {
-      let n: Node | null = node;
-      while (n && n !== editor) {
-        if (n instanceof HTMLElement && n.classList.contains('editor-line')) break;
-        n = n.parentNode;
-      }
-      if (!n || n === editor) return null;
-      for (let i = 0; i < all.length; i++) {
-        if (all[i] === n) return { idx: i, offset };
-      }
-      return null;
-    };
-
-    const anchor = nodeToIdx(sel.anchorNode, sel.anchorOffset);
-    const focus = nodeToIdx(sel.focusNode, sel.focusOffset);
+    const anchor = locate(editor, sel.anchorNode, sel.anchorOffset);
+    const focus = locate(editor, sel.focusNode, sel.focusOffset);
     if (!anchor || !focus) return null;
     return {
-      anchorIdx: anchor.idx,
+      anchorIdx: anchor.lineIndex,
       anchorOffset: anchor.offset,
-      focusIdx: focus.idx,
+      focusIdx: focus.lineIndex,
       focusOffset: focus.offset,
     };
   };
 
   const restoreSelection = (saved: SavedSelection) => {
     const editor = editorRef.current;
-    if (!editor) return;
-    const all = editor.querySelectorAll<HTMLElement>('.editor-line');
     const sel = window.getSelection();
-    if (!sel) return;
-
-    const idxToPoint = (idx: number, offset: number): { node: Node; offset: number } | null => {
-      const clampedIdx = Math.max(0, Math.min(idx, all.length - 1));
-      const el = all[clampedIdx];
-      if (!el) return null;
-      const text = el.firstChild;
-      if (text && text.nodeType === Node.TEXT_NODE) {
-        return { node: text, offset: Math.min(offset, (text as Text).length) };
-      }
-      return { node: el, offset: 0 };
-    };
-
-    const anchor = idxToPoint(saved.anchorIdx, saved.anchorOffset);
-    const focus = idxToPoint(saved.focusIdx, saved.focusOffset);
+    if (!editor || !sel) return;
+    const anchor = pointInLine(editor, saved.anchorIdx, saved.anchorOffset);
+    const focus = pointInLine(editor, saved.focusIdx, saved.focusOffset);
     if (!anchor || !focus) return;
 
     const r = document.createRange();
@@ -94,28 +59,35 @@ export function useCursorManagement(editorRef: RefObject<HTMLDivElement | null>)
     sel.extend(focus.node, focus.offset);
   };
 
-  return { saveCursor, restoreCursor, saveSelection, restoreSelection };
+  return { saveCursor, saveSelection, restoreSelection };
+}
+
+/** Expects each line to hold a single text node (or a `<br>` when empty), as rendered. */
+function pointInLine(
+  editor: HTMLDivElement,
+  lineIndex: number,
+  offset: number,
+): { node: Node; offset: number } | null {
+  const all = editor.querySelectorAll('.editor-line');
+  const el = all[Math.max(0, Math.min(lineIndex, all.length - 1))];
+  if (!el) return null;
+  const text = el.firstChild;
+  if (text && text.nodeType === Node.TEXT_NODE) {
+    return { node: text, offset: Math.min(offset, (text as Text).length) };
+  }
+  return { node: el, offset: 0 };
 }
 
 /**
  * Restores cursor on a given editor element. Used both by the hook and by
  * renderEditorDOM (which doesn't have access to the ref).
  */
-export function restoreCursorOnElement(editor: HTMLDivElement, globalIdx: number, offset: number) {
-  const all = editor.querySelectorAll('.editor-line');
-  if (globalIdx < 0) globalIdx = 0;
-  if (globalIdx >= all.length) globalIdx = all.length - 1;
-  if (globalIdx < 0) return;
-  const el = all[globalIdx];
-  const text = el.firstChild;
+export function restoreCursorOnElement(editor: HTMLDivElement, lineIndex: number, offset: number) {
+  const point = pointInLine(editor, lineIndex, offset);
   const sel = window.getSelection();
-  if (!sel) return;
+  if (!point || !sel) return;
   const r = document.createRange();
-  if (text && text.nodeType === Node.TEXT_NODE) {
-    r.setStart(text, Math.min(offset, (text as Text).length));
-  } else {
-    r.setStart(el, 0);
-  }
+  r.setStart(point.node, point.offset);
   r.collapse(true);
   sel.removeAllRanges();
   sel.addRange(r);

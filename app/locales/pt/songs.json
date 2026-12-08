@@ -23,10 +23,6 @@
       "label": "Conteúdo da música",
       "description": "Cole aqui o conteúdo completo da música, incluindo cifras e letras."
     },
-    "importLine": {
-      "add": "Importar linha",
-      "remove": "Não importar linha"
-    },
     "lineType": {
       "chords": "Acordes",
       "lyrics": "Letra",
@@ -39,7 +35,6 @@
     },
     "partName": "Nome da parte",
     "partAcronym": "Sigla (rótulo curto)",
-    "expand": "Expandir parte",
     "organization": "Organização",
     "bpm": "BPM",
     "key": "Tom",
