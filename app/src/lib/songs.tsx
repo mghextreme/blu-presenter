@@ -170,8 +170,10 @@ export type ReferenceType =
   | 'youtube'
   | 'youtube-playlist'
   | 'deezer'
+  | 'deezer-playlist'
   | 'soundcloud'
   | 'apple-music'
+  | 'apple-music-playlist'
   | 'tidal'
   | 'other';
 
@@ -252,6 +254,31 @@ export function getDeezerTrackId(url: string): string | null {
   }
 }
 
+export function getDeezerPlaylistId(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (!isHostname(parsed.hostname, 'deezer.com')) return null;
+    const match = /\/playlist\/(\d+)/.exec(parsed.pathname);
+    return match ? match[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+/** What a Deezer widget can play. */
+export interface DeezerWidgetTarget {
+  kind: 'track' | 'playlist';
+  id: string;
+}
+
+function getDeezerWidgetTarget(url: string): DeezerWidgetTarget | null {
+  const trackId = getDeezerTrackId(url);
+  if (trackId) return { kind: 'track', id: trackId };
+  const playlistId = getDeezerPlaylistId(url);
+  if (playlistId) return { kind: 'playlist', id: playlistId };
+  return null;
+}
+
 /**
  * Recognizes Deezer share/short links (link.deezer.com/s/...).
  * Returns the URL if it matches, or null.
@@ -270,13 +297,13 @@ export function getDeezerShareUrl(url: string): string | null {
 }
 
 /**
- * Resolves a Deezer share/short link to a track ID by calling the API's
+ * Resolves a Deezer share/short link to the track or playlist it points to by calling the API's
  * resolve-redirect endpoint (needed because link.deezer.com blocks CORS).
  */
 export async function resolveDeezerShareUrl(
   url: string,
   signal?: AbortSignal,
-): Promise<string | null> {
+): Promise<DeezerWidgetTarget | null> {
   try {
     const timeoutMs = 20_000;
     const abortController = new AbortController();
@@ -296,7 +323,7 @@ export async function resolveDeezerShareUrl(
     const resolvedUrl: string | undefined = data?.url;
     if (!resolvedUrl) return null;
 
-    return getDeezerTrackId(resolvedUrl);
+    return getDeezerWidgetTarget(resolvedUrl);
   } catch {
     return null;
   }
@@ -322,13 +349,32 @@ export function getAppleMusicEmbedUrl(url: string): string | null {
     if (!isHostname(parsed.hostname, 'music.apple.com')) return null;
     // Must be an album (with optional ?i= for track) or song path
     if (!/\/(album|song)\//.exec(parsed.pathname)) return null;
-    // Transform music.apple.com → embed.music.apple.com
-    const embedUrl = new URL(url);
-    embedUrl.hostname = 'embed.music.apple.com';
-    return embedUrl.toString();
+    return toAppleMusicEmbedUrl(parsed);
   } catch {
     return null;
   }
+}
+
+/**
+ * Embed URL of a public Apple Music playlist (ids start with `pl.`). Library
+ * playlists (`/library/playlist/p.…`) are private to their owner and can't be
+ * embedded.
+ */
+export function getAppleMusicPlaylistEmbedUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (!isHostname(parsed.hostname, 'music.apple.com')) return null;
+    if (!/\/playlist\/(?:[^/]+\/)?pl\.[\w.-]+\/?$/.exec(parsed.pathname)) return null;
+    return toAppleMusicEmbedUrl(parsed);
+  } catch {
+    return null;
+  }
+}
+
+function toAppleMusicEmbedUrl(parsed: URL): string {
+  const embedUrl = new URL(parsed);
+  embedUrl.hostname = 'embed.music.apple.com';
+  return embedUrl.toString();
 }
 
 export function getTidalTrackId(url: string): string | null {
@@ -350,8 +396,10 @@ export function getReferenceType(url: string): ReferenceType {
   if (getYouTubeVideoId(url)) return 'youtube';
   if (getYouTubePlaylistId(url)) return 'youtube-playlist';
   if (getDeezerTrackId(url) || getDeezerShareUrl(url)) return 'deezer';
+  if (getDeezerPlaylistId(url)) return 'deezer-playlist';
   if (getSoundCloudUrl(url)) return 'soundcloud';
   if (getAppleMusicEmbedUrl(url)) return 'apple-music';
+  if (getAppleMusicPlaylistEmbedUrl(url)) return 'apple-music-playlist';
   if (getTidalTrackId(url)) return 'tidal';
   return 'other';
 }
@@ -362,8 +410,10 @@ export type EmbedInfo =
   | { type: 'youtube'; videoId: string }
   | { type: 'youtube-playlist'; playlistId: string }
   | { type: 'deezer'; trackId?: string; shareUrl?: string }
+  | { type: 'deezer-playlist'; playlistId: string }
   | { type: 'soundcloud'; trackUrl: string }
   | { type: 'apple-music'; embedUrl: string }
+  | { type: 'apple-music-playlist'; embedUrl: string }
   | { type: 'tidal'; trackId: string }
   | { type: 'other' }
   | null;
@@ -392,11 +442,17 @@ export function getEmbedInfo(url: string | null): EmbedInfo {
   if (deezerId || deezerShare)
     return { type: 'deezer', trackId: deezerId ?? undefined, shareUrl: deezerShare ?? undefined };
 
+  const deezerPlaylistId = getDeezerPlaylistId(url);
+  if (deezerPlaylistId) return { type: 'deezer-playlist', playlistId: deezerPlaylistId };
+
   const scUrl = getSoundCloudUrl(url);
   if (scUrl) return { type: 'soundcloud', trackUrl: scUrl };
 
   const appleUrl = getAppleMusicEmbedUrl(url);
   if (appleUrl) return { type: 'apple-music', embedUrl: appleUrl };
+
+  const applePlaylistUrl = getAppleMusicPlaylistEmbedUrl(url);
+  if (applePlaylistUrl) return { type: 'apple-music-playlist', embedUrl: applePlaylistUrl };
 
   const tidalId = getTidalTrackId(url);
   if (tidalId) return { type: 'tidal', trackId: tidalId };

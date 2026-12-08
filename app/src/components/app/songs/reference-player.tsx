@@ -3,7 +3,12 @@ import { Button } from '@/components/ui/button';
 import { safeExternalUrl } from '@/lib/utils';
 import { ISongReference } from '@/types';
 import { SpotifyCode } from '@/components/app/songs/spotify-code';
-import { getEmbedInfo, getReferenceType, resolveDeezerShareUrl } from '@/lib/songs';
+import {
+  DeezerWidgetTarget,
+  getEmbedInfo,
+  getReferenceType,
+  resolveDeezerShareUrl,
+} from '@/lib/songs';
 import ArrowTopRightOnSquareIcon from '@heroicons/react/24/solid/ArrowTopRightOnSquareIcon';
 import PlayIcon from '@heroicons/react/24/solid/PlayIcon';
 import StopIcon from '@heroicons/react/24/solid/StopIcon';
@@ -138,26 +143,35 @@ function YouTubeEmbed({
   );
 }
 
-function DeezerEmbed({ trackId, shareUrl }: Readonly<{ trackId?: string; shareUrl?: string }>) {
+const DEEZER_WIDGET_HEIGHT: Record<DeezerWidgetTarget['kind'], number> = {
+  track: 80,
+  playlist: 300,
+};
+
+function DeezerEmbed({
+  target,
+  shareUrl,
+}: Readonly<{ target?: DeezerWidgetTarget; shareUrl?: string }>) {
   const { t } = useTranslation('songs');
   const [resolution, setResolution] = useState<{
     shareUrl: string;
-    trackId: string | null;
+    target: DeezerWidgetTarget | null;
   } | null>(null);
   const isShareUrlResolved = resolution !== null && resolution.shareUrl === shareUrl;
-  const loading = !trackId && !!shareUrl && !isShareUrlResolved;
-  const resolvedTrackId = trackId ?? (isShareUrlResolved ? resolution.trackId : null);
+  const hasTarget = !!target;
+  const loading = !hasTarget && !!shareUrl && !isShareUrlResolved;
+  const resolvedTarget = target ?? (isShareUrlResolved ? resolution.target : null);
 
   useEffect(() => {
-    if (trackId || !shareUrl) return;
+    if (hasTarget || !shareUrl) return;
 
     const controller = new AbortController();
 
-    void resolveDeezerShareUrl(shareUrl, controller.signal).then((id) => {
+    void resolveDeezerShareUrl(shareUrl, controller.signal).then((resolved) => {
       if (controller.signal.aborted) return;
-      setResolution({ shareUrl, trackId: id });
+      setResolution({ shareUrl, target: resolved });
 
-      if (!id) {
+      if (!resolved) {
         toast.error(t('references.embedFailed'));
       }
     });
@@ -165,24 +179,24 @@ function DeezerEmbed({ trackId, shareUrl }: Readonly<{ trackId?: string; shareUr
     return () => {
       controller.abort();
     };
-  }, [trackId, shareUrl, t]);
+  }, [hasTarget, shareUrl, t]);
 
   if (loading) {
     return (
       <div className="h-20 flex items-center justify-center text-sm text-muted-foreground">
-        Loading...
+        {t('references.loading')}
       </div>
     );
   }
 
-  if (!resolvedTrackId) return null;
+  if (!resolvedTarget) return null;
 
   return (
     <iframe
-      src={`https://widget.deezer.com/widget/auto/track/${resolvedTrackId}`}
+      src={`https://widget.deezer.com/widget/auto/${resolvedTarget.kind}/${resolvedTarget.id}`}
       title="Deezer reference player"
       width="100%"
-      height={80}
+      height={DEEZER_WIDGET_HEIGHT[resolvedTarget.kind]}
       allow="autoplay; clipboard-write; encrypted-media"
       loading="lazy"
       className="rounded-lg border-0"
@@ -205,13 +219,16 @@ function SoundCloudEmbed({ trackUrl }: Readonly<{ trackUrl: string }>) {
   );
 }
 
-function AppleMusicEmbed({ embedUrl }: Readonly<{ embedUrl: string }>) {
+function AppleMusicEmbed({
+  embedUrl,
+  height = 175,
+}: Readonly<{ embedUrl: string; height?: number }>) {
   return (
     <iframe
       src={embedUrl}
       title="Apple Music reference player"
       width="100%"
-      height={175}
+      height={height}
       allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
       sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
       loading="lazy"
@@ -335,7 +352,16 @@ export function ReferencePlayer({
       )}
       {embed?.type === 'deezer' && (
         <div className="mt-3 rounded-lg overflow-hidden">
-          <DeezerEmbed key={activePlayerUrl!} trackId={embed.trackId} shareUrl={embed.shareUrl} />
+          <DeezerEmbed
+            key={activePlayerUrl!}
+            target={embed.trackId ? { kind: 'track', id: embed.trackId } : undefined}
+            shareUrl={embed.shareUrl}
+          />
+        </div>
+      )}
+      {embed?.type === 'deezer-playlist' && (
+        <div className="mt-3 rounded-lg overflow-hidden">
+          <DeezerEmbed key={embed.playlistId} target={{ kind: 'playlist', id: embed.playlistId }} />
         </div>
       )}
       {embed?.type === 'soundcloud' && (
@@ -346,6 +372,11 @@ export function ReferencePlayer({
       {embed?.type === 'apple-music' && (
         <div className="mt-3 rounded-lg overflow-hidden">
           <AppleMusicEmbed key={embed.embedUrl} embedUrl={embed.embedUrl} />
+        </div>
+      )}
+      {embed?.type === 'apple-music-playlist' && (
+        <div className="mt-3 rounded-lg overflow-hidden">
+          <AppleMusicEmbed key={embed.embedUrl} embedUrl={embed.embedUrl} height={450} />
         </div>
       )}
       {embed?.type === 'tidal' && (
