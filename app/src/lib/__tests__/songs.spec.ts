@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vite-plus/test';
+import { afterEach, describe, it, expect, vi } from 'vite-plus/test';
 import type { TFunction } from 'i18next';
 import {
   formatSongMeta,
@@ -12,8 +12,12 @@ import {
   getYouTubeVideoId,
   getDeezerTrackId,
   getDeezerShareUrl,
+  getDeezerPlaylistId,
+  resolveDeezerShareUrl,
+  getEmbedInfo,
   getSoundCloudUrl,
   getAppleMusicEmbedUrl,
+  getAppleMusicPlaylistEmbedUrl,
   getTidalTrackId,
   getReferenceType,
 } from '../songs';
@@ -795,6 +799,63 @@ describe('getDeezerShareUrl', () => {
   });
 });
 
+describe('getDeezerPlaylistId', () => {
+  it('extracts playlist ID from a standard URL', () => {
+    expect(getDeezerPlaylistId('https://www.deezer.com/playlist/1479458365')).toBe('1479458365');
+  });
+
+  it('extracts playlist ID with locale prefix and query params', () => {
+    expect(getDeezerPlaylistId('https://www.deezer.com/pt-br/playlist/1479458365?utm=x')).toBe(
+      '1479458365',
+    );
+  });
+
+  it('returns null for non-playlist Deezer URLs', () => {
+    expect(getDeezerPlaylistId('https://www.deezer.com/track/3135556')).toBeNull();
+    expect(getDeezerPlaylistId('https://www.deezer.com/album/302127')).toBeNull();
+  });
+
+  it('returns null for non-Deezer and invalid URLs', () => {
+    expect(getDeezerPlaylistId('https://open.spotify.com/playlist/123')).toBeNull();
+    expect(getDeezerPlaylistId('not-a-url')).toBeNull();
+  });
+});
+
+describe('resolveDeezerShareUrl', () => {
+  const shareUrl = 'https://link.deezer.com/s/32TkH6hCqKdAEKktEboCJ';
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  const stubResolvedUrl = (url: string) =>
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ url }))));
+
+  it('resolves a share link to a track', async () => {
+    stubResolvedUrl('https://www.deezer.com/en/track/3135556');
+    await expect(resolveDeezerShareUrl(shareUrl)).resolves.toEqual({
+      kind: 'track',
+      id: '3135556',
+    });
+  });
+
+  it('resolves a share link to a playlist', async () => {
+    stubResolvedUrl('https://www.deezer.com/en/playlist/1479458365');
+    await expect(resolveDeezerShareUrl(shareUrl)).resolves.toEqual({
+      kind: 'playlist',
+      id: '1479458365',
+    });
+  });
+
+  it('returns null when the link resolves to something the widget cannot play', async () => {
+    stubResolvedUrl('https://www.deezer.com/en/album/302127');
+    await expect(resolveDeezerShareUrl(shareUrl)).resolves.toBeNull();
+  });
+
+  it('returns null when the API rejects the link', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 400 })));
+    await expect(resolveDeezerShareUrl(shareUrl)).resolves.toBeNull();
+  });
+});
+
 describe('getSoundCloudUrl', () => {
   it('returns the URL for a valid track URL', () => {
     const url = 'https://soundcloud.com/forss/flickermood';
@@ -825,6 +886,43 @@ describe('getSoundCloudUrl', () => {
 
   it('returns null for invalid URLs', () => {
     expect(getSoundCloudUrl('not-a-url')).toBeNull();
+  });
+});
+
+describe('getAppleMusicPlaylistEmbedUrl', () => {
+  it('transforms a public playlist URL to an embed URL', () => {
+    expect(
+      getAppleMusicPlaylistEmbedUrl(
+        'https://music.apple.com/us/playlist/todays-hits/pl.f4d106fed2bd41149aaacabb233eb5eb',
+      ),
+    ).toBe(
+      'https://embed.music.apple.com/us/playlist/todays-hits/pl.f4d106fed2bd41149aaacabb233eb5eb',
+    );
+  });
+
+  it('accepts user-shared playlists and keeps query params', () => {
+    expect(
+      getAppleMusicPlaylistEmbedUrl(
+        'https://music.apple.com/br/playlist/sunday/pl.u-8aAVXq4sZ?l=pt',
+      ),
+    ).toBe('https://embed.music.apple.com/br/playlist/sunday/pl.u-8aAVXq4sZ?l=pt');
+  });
+
+  it('returns null for private library playlists', () => {
+    expect(
+      getAppleMusicPlaylistEmbedUrl('https://music.apple.com/library/playlist/p.ZOAXxa6sZ'),
+    ).toBeNull();
+  });
+
+  it('returns null for songs, albums and non-Apple Music URLs', () => {
+    expect(
+      getAppleMusicPlaylistEmbedUrl('https://music.apple.com/us/song/some-song/1440837643'),
+    ).toBeNull();
+    expect(
+      getAppleMusicPlaylistEmbedUrl('https://music.apple.com/us/album/some-album/1440837641'),
+    ).toBeNull();
+    expect(getAppleMusicPlaylistEmbedUrl('https://open.spotify.com/playlist/abc')).toBeNull();
+    expect(getAppleMusicPlaylistEmbedUrl('not-a-url')).toBeNull();
   });
 });
 
@@ -911,6 +1009,14 @@ describe('getReferenceType', () => {
     expect(getReferenceType('https://link.deezer.com/s/32TkH6hCqKdAEKktEboCJ')).toBe('deezer');
   });
 
+  it('identifies Deezer playlist URLs', () => {
+    expect(getReferenceType('https://www.deezer.com/playlist/1479458365')).toBe('deezer-playlist');
+    expect(getEmbedInfo('https://www.deezer.com/en/playlist/1479458365')).toEqual({
+      type: 'deezer-playlist',
+      playlistId: '1479458365',
+    });
+  });
+
   it('identifies SoundCloud URLs', () => {
     expect(getReferenceType('https://soundcloud.com/forss/flickermood')).toBe('soundcloud');
   });
@@ -922,6 +1028,16 @@ describe('getReferenceType', () => {
     expect(getReferenceType('https://music.apple.com/us/song/some-song/1440837643')).toBe(
       'apple-music',
     );
+  });
+
+  it('identifies public Apple Music playlist URLs', () => {
+    const url = 'https://music.apple.com/us/playlist/sunday/pl.u-8aAVXq4sZ';
+    expect(getReferenceType(url)).toBe('apple-music-playlist');
+    expect(getEmbedInfo(url)).toEqual({
+      type: 'apple-music-playlist',
+      embedUrl: 'https://embed.music.apple.com/us/playlist/sunday/pl.u-8aAVXq4sZ',
+    });
+    expect(getReferenceType('https://music.apple.com/library/playlist/p.ZOAXxa6sZ')).toBe('other');
   });
 
   it('identifies Tidal URLs', () => {
