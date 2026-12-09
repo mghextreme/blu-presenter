@@ -147,6 +147,17 @@ export function lineClassName(type: SongPartLineType): string {
   }
 }
 
+function isBlankLine(line: IEditorLine | undefined): boolean {
+  return line !== undefined && line.content.trim() === '';
+}
+
+/** Pressing Enter twice leaves two blank lines in a row, which ends the part. */
+export function hasDoubleEmptyLine(parts: IEditorPart[]): boolean {
+  return parts.some((part) =>
+    part.lines.some((line, i) => isBlankLine(line) && isBlankLine(part.lines[i + 1])),
+  );
+}
+
 /**
  * Splits parts at double-empty-line boundaries and propagates names
  * from content-equal parts.
@@ -159,7 +170,7 @@ export function splitAtDoubleEmpty(input: IEditorPart[]): IEditorPart[] {
     for (let i = 0; i < part.lines.length; i++) {
       const line = part.lines[i];
       const next = part.lines[i + 1];
-      if (line.content.trim() === '' && next && next.content.trim() === '') {
+      if (isBlankLine(line) && isBlankLine(next)) {
         if (buf.length > 0 || isFirst) {
           result.push({
             key: isFirst ? part.key : nextPartKey(),
@@ -198,111 +209,308 @@ export function splitAtDoubleEmpty(input: IEditorPart[]): IEditorPart[] {
   return result;
 }
 
+// ─── Reading the contentEditable DOM ────────────────────────────
+
+export interface DomPoint {
+  node: Node;
+  offset: number;
+}
+
+export interface EditorCaret {
+  /** Index of the line among all lines of all parts */
+  lineIndex: number;
+  /** Text offset within that line */
+  offset: number;
+}
+
+interface DomLine {
+  key: number | null;
+  content: string;
+}
+
+interface DomPart {
+  key: number | null;
+  lines: DomLine[];
+}
+
+const BLOCK_TAGS = new Set([
+  'DIV',
+  'P',
+  'LI',
+  'UL',
+  'OL',
+  'PRE',
+  'BLOCKQUOTE',
+  'TABLE',
+  'TR',
+  'H1',
+  'H2',
+  'H3',
+  'H4',
+  'H5',
+  'H6',
+]);
+
+function readKeyAttr(el: Element, attr: string): number | null {
+  const value = el.getAttribute(attr);
+  return value === null || value === '' || Number.isNaN(Number(value)) ? null : Number(value);
+}
+
 /**
- * Parses the contentEditable DOM back into IEditorPart[].
- *
- * Lines are matched to existing state by their `data-line-key` attribute,
- * not by positional index. This means a manually-set type stays anchored
- * to its line of content even when other lines are inserted or removed
- * above it. Divs without a `data-line-key` (typically created by the
- * browser's default Enter behavior or by paste) get a fresh key and have
- * their type detected from content.
+ * Reads the parts and lines the user sees, whatever markup the browser left
+ * behind: inline formatting is flattened to text, and `<br>`, `\n` and nested
+ * blocks start new lines. A `<br>` or `\n` that ends a block only terminates
+ * it, as the browser renders it. Also returns where `caretPoint` falls.
  */
-export function parseEditorDOM(editor: HTMLDivElement, currentParts: IEditorPart[]): IEditorPart[] {
-  // Build an index of every existing line by key so we can match across
-  // parts (e.g. when a paste/Enter rearranges lines into different parts).
+function readEditorDOM(
+  editor: HTMLElement,
+  caretPoint: DomPoint | null,
+): { parts: DomPart[]; caret: EditorCaret | null } {
+  const parts: DomPart[] = [];
+  let part: DomPart | null = null;
+  let line: DomLine | null = null;
+  let lineIndex = -1;
+  let pendingBreak = false;
+  let caret: EditorCaret | null = null;
+  // The caret sits between lines (e.g. between two line divs, or after a
+  // line break): it belongs at the start of the next line, if any.
+  let caretBeforeNextLine = false;
+
+  const openPart = (key: number | null) => {
+    part = { key, lines: [] };
+    parts.push(part);
+    line = null;
+    pendingBreak = false;
+  };
+
+  const openLine = (key: number | null): DomLine => {
+    if (!part) openPart(null);
+    const opened: DomLine = { key, content: '' };
+    part!.lines.push(opened);
+    line = opened;
+    lineIndex++;
+    pendingBreak = false;
+    if (caretBeforeNextLine) {
+      caret = { lineIndex, offset: 0 };
+      caretBeforeNextLine = false;
+    }
+    return opened;
+  };
+
+  const closeBlock = () => {
+    if (caretBeforeNextLine && line) {
+      caret = { lineIndex, offset: line.content.length };
+      caretBeforeNextLine = false;
+    }
+    line = null;
+    pendingBreak = false;
+  };
+
+  const currentLine = (): DomLine => (!line || pendingBreak ? openLine(null) : line);
+
+  const lineBreak = () => {
+    if (!line || pendingBreak) openLine(null);
+    pendingBreak = true;
+  };
+
+  const markCaret = () => {
+    if (caret || caretBeforeNextLine) return;
+    if (!line || pendingBreak) caretBeforeNextLine = true;
+    else caret = { lineIndex, offset: line.content.length };
+  };
+
+  const isCaretAt = (node: Node, offset: number) =>
+    caretPoint !== null && caretPoint.node === node && caretPoint.offset === offset;
+
+  const readText = (text: Text) => {
+    const data = text.data;
+    for (let i = 0; i < data.length; i++) {
+      if (isCaretAt(text, i)) markCaret();
+      if (data[i] === '\n') lineBreak();
+      else currentLine().content += data[i];
+    }
+    if (isCaretAt(text, data.length)) markCaret();
+  };
+
+  const readChildren = (el: Node) => {
+    const children = Array.from(el.childNodes);
+    children.forEach((child, i) => {
+      if (isCaretAt(el, i)) markCaret();
+      readNode(child);
+    });
+    if (isCaretAt(el, children.length)) markCaret();
+  };
+
+  const readNode = (node: Node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      readText(node as Text);
+      return;
+    }
+    if (!(node instanceof HTMLElement)) return;
+    if (node.tagName === 'BR') {
+      lineBreak();
+      return;
+    }
+    if (!BLOCK_TAGS.has(node.tagName)) {
+      readChildren(node);
+      return;
+    }
+
+    const key = node.classList.contains('editor-line') ? readKeyAttr(node, LINE_ATTR) : null;
+    // A block nested at the very start of a line (e.g. <div><div>text</div></div>) is that line
+    if (line && !pendingBreak && line.content === '') line.key ??= key;
+    else openLine(key);
+    readChildren(node);
+    closeBlock();
+  };
+
+  const children = Array.from(editor.childNodes);
+  children.forEach((child, i) => {
+    if (isCaretAt(editor, i)) markCaret();
+    if (child instanceof HTMLElement && child.hasAttribute(SEP_ATTR)) return;
+    if (child instanceof HTMLElement && child.classList.contains('editor-part')) {
+      openPart(readKeyAttr(child, PART_ATTR));
+      readChildren(child);
+      closeBlock();
+      return;
+    }
+    readNode(child);
+  });
+  if (isCaretAt(editor, children.length)) markCaret();
+  closeBlock();
+
+  return { parts, caret };
+}
+
+/**
+ * Matches lines read from the DOM to the current state by their
+ * `data-line-key`, so a line keeps its identity, and a manually-set line its
+ * type, when lines are inserted or removed above it. The browser clones a
+ * line's key when Enter splits it: only the first line with a key keeps it.
+ * Every other line gets a fresh key, and the type of every line that wasn't
+ * set manually is detected from its content.
+ */
+function toEditorParts(domParts: DomPart[], currentParts: IEditorPart[]): IEditorPart[] {
   const linesByKey = new Map<number, IEditorLine>();
   for (const p of currentParts) {
     for (const l of p.lines) linesByKey.set(l.key, l);
   }
+  const partsByKey = new Map(currentParts.map((p) => [p.key, p]));
+  const claimedLineKeys = new Set<number>();
+  const claimedPartKeys = new Set<number>();
 
-  // Track keys that have already been claimed in this parse pass. The
-  // browser's default Enter behavior clones the current div (including
-  // its data-line-key attribute), producing two DOM lines with the same
-  // key. The first occurrence (original) keeps the key; later duplicates
-  // are treated as brand new lines with fresh keys and detected types.
-  const claimedKeys = new Set<number>();
-  const currentPartsByKey = new Map(currentParts.map((part) => [String(part.key), part]));
+  const claim = <T>(key: number | null, byKey: Map<number, T>, claimed: Set<number>) => {
+    if (key === null || claimed.has(key)) return undefined;
+    const found = byKey.get(key);
+    if (found) claimed.add(key);
+    return found;
+  };
 
-  const result: IEditorPart[] = [];
-  const partDivs = editor.querySelectorAll<HTMLElement>('.editor-part');
+  const toEditorLine = (domLine: DomLine): IEditorLine => {
+    const existing = claim(domLine.key, linesByKey, claimedLineKeys);
+    if (existing?.manuallySet) return { ...existing, content: domLine.content };
+    return {
+      key: existing?.key ?? nextLineKey(),
+      content: domLine.content,
+      type: detectLineType(domLine.content),
+      manuallySet: false,
+    };
+  };
 
-  for (let pi = 0; pi < partDivs.length; pi++) {
-    const partDiv = partDivs[pi];
-    const keyStr = partDiv.getAttribute(PART_ATTR);
-    const existing = keyStr !== null ? currentPartsByKey.get(keyStr) : undefined;
-    const partKey = existing?.key ?? nextPartKey();
-    const lines: IEditorLine[] = [];
-
-    for (const child of Array.from(partDiv.childNodes)) {
-      if (child.nodeType === Node.TEXT_NODE) {
-        const c = child.textContent ?? '';
-        lines.push({ key: nextLineKey(), content: c, type: detectLineType(c), manuallySet: false });
-        continue;
-      }
-      if (!(child instanceof HTMLElement)) continue;
-      if (child.hasAttribute(SEP_ATTR)) continue;
-
-      const content = child.textContent ?? '';
-
-      if (!child.classList.contains('editor-line')) {
-        if (child.tagName === 'DIV') {
-          child.className = lineClassName(detectLineType(content));
-          const newKey = nextLineKey();
-          child.setAttribute(LINE_ATTR, String(newKey));
-          claimedKeys.add(newKey);
-          lines.push({ key: newKey, content, type: detectLineType(content), manuallySet: false });
-        }
-        continue;
-      }
-
-      const lineKeyStr = child.getAttribute(LINE_ATTR);
-      const lineKeyNum = lineKeyStr !== null ? Number(lineKeyStr) : NaN;
-      const existingLine = !Number.isNaN(lineKeyNum) ? linesByKey.get(lineKeyNum) : undefined;
-      const isDuplicate = !Number.isNaN(lineKeyNum) && claimedKeys.has(lineKeyNum);
-
-      if (existingLine && !isDuplicate) {
-        // Reuse stable identity. Type/manuallySet travel with the line; only
-        // content tracks the live DOM.
-        claimedKeys.add(lineKeyNum);
-        lines.push({ ...existingLine, content });
-      } else {
-        // New line: either no key (browser/paste insertion) or a duplicate
-        // key (browser cloned the div on Enter). Assign a fresh identity
-        // and rewrite the attribute on the DOM element so subsequent
-        // parses match it correctly.
-        const newKey = nextLineKey();
-        child.setAttribute(LINE_ATTR, String(newKey));
-        claimedKeys.add(newKey);
-        lines.push({ key: newKey, content, type: detectLineType(content), manuallySet: false });
-      }
-    }
-
-    result.push({
-      key: partKey,
+  const result = domParts.map((domPart): IEditorPart => {
+    const existing = claim(domPart.key, partsByKey, claimedPartKeys);
+    const lines = domPart.lines.map(toEditorLine);
+    return {
+      key: existing?.key ?? nextPartKey(),
       name: existing?.name,
       acronym: existing?.acronym,
       lines: lines.length > 0 ? lines : [createEmptyLine()],
-    });
-  }
+    };
+  });
 
-  if (partDivs.length === 0) {
-    const lines: IEditorLine[] = [];
-    for (const child of Array.from(editor.childNodes)) {
-      if (child instanceof HTMLElement && child.hasAttribute(SEP_ATTR)) continue;
-      const c = child.textContent ?? '';
-      lines.push({ key: nextLineKey(), content: c, type: detectLineType(c), manuallySet: false });
+  return result.length > 0 ? result : [{ key: nextPartKey(), lines: [createEmptyLine()] }];
+}
+
+/** Parses the contentEditable DOM back into parts, and locates `caretPoint` in them. */
+export function parseEditorDOM(
+  editor: HTMLDivElement,
+  currentParts: IEditorPart[],
+  caretPoint: DomPoint | null = null,
+): { parts: IEditorPart[]; caret: EditorCaret | null } {
+  const read = readEditorDOM(editor, caretPoint);
+  return { parts: toEditorParts(read.parts, currentParts), caret: read.caret };
+}
+
+/**
+ * Whether the DOM has exactly the structure `renderEditorDOM` produces for
+ * `parts`: a separator before each part, and one plain text node (or a `<br>`
+ * when empty) per line. Line keys and classes are not compared, as
+ * `syncLineAttributes` fixes them in place.
+ */
+export function isEditorDOMCanonical(editor: HTMLElement, parts: IEditorPart[]): boolean {
+  const nodes = editor.childNodes;
+  if (nodes.length !== parts.length * 2) return false;
+
+  return parts.every((part, pi) => {
+    const sep = nodes[pi * 2];
+    const partEl = nodes[pi * 2 + 1];
+    if (!(sep instanceof HTMLElement) || sep.getAttribute(SEP_ATTR) !== String(part.key)) {
+      return false;
     }
-    const ex = currentParts[0];
-    result.push({
-      key: ex?.key ?? nextPartKey(),
-      name: ex?.name,
-      acronym: ex?.acronym,
-      lines: lines.length > 0 ? lines : [createEmptyLine()],
-    });
-  }
+    if (
+      !(partEl instanceof HTMLElement) ||
+      !partEl.classList.contains('editor-part') ||
+      partEl.getAttribute(PART_ATTR) !== String(part.key) ||
+      partEl.childNodes.length !== part.lines.length
+    ) {
+      return false;
+    }
+    return part.lines.every((line, li) => isCanonicalLine(partEl.childNodes[li], line.content));
+  });
+}
 
-  return result;
+function isCanonicalLine(node: Node, content: string): boolean {
+  if (!(node instanceof HTMLElement) || node.tagName !== 'DIV') return false;
+  if (!node.classList.contains('editor-line') || node.childNodes.length !== 1) return false;
+  const only = node.firstChild!;
+  if (content === '') return only instanceof HTMLElement && only.tagName === 'BR';
+  return only.nodeType === Node.TEXT_NODE && (only as Text).data === content;
+}
+
+/** Sets each line's key and type class in place. Expects a canonical DOM. */
+export function syncLineAttributes(editor: HTMLElement, parts: IEditorPart[]): void {
+  const partEls = editor.querySelectorAll<HTMLElement>(':scope > .editor-part');
+  parts.forEach((part, pi) => {
+    const lineEls = partEls[pi]?.children;
+    if (!lineEls) return;
+    part.lines.forEach((line, li) => {
+      const el = lineEls[li];
+      if (!el) return;
+      const key = String(line.key);
+      if (el.getAttribute(LINE_ATTR) !== key) el.setAttribute(LINE_ATTR, key);
+      const className = lineClassName(line.type);
+      if (el.className !== className) el.className = className;
+    });
+  });
+}
+
+/** Returns the `.editor-line` element containing `node`, if any. */
+export function findLineElement(editor: HTMLElement, node: Node | null): HTMLElement | null {
+  let current = node;
+  while (current && current !== editor) {
+    if (current instanceof HTMLElement && current.classList.contains('editor-line')) return current;
+    current = current.parentNode;
+  }
+  return null;
+}
+
+/** Converts a DOM point inside `lineEl` to a text offset within the line. */
+export function textOffsetInLine(lineEl: HTMLElement, node: Node, offset: number): number {
+  if (!lineEl.contains(node)) return (lineEl.textContent ?? '').length;
+  const range = document.createRange();
+  range.selectNodeContents(lineEl);
+  range.setEnd(node, offset);
+  return range.toString().length;
 }
 
 /**
@@ -311,8 +519,8 @@ export function parseEditorDOM(editor: HTMLDivElement, currentParts: IEditorPart
 export function renderEditorDOM(
   editor: HTMLDivElement,
   data: IEditorPart[],
-  cursor: { globalIdx: number; offset: number } | null,
-  restoreCursorFn: (el: HTMLDivElement, globalIdx: number, offset: number) => void,
+  caret: EditorCaret | null,
+  restoreCursorFn: (el: HTMLDivElement, lineIndex: number, offset: number) => void,
 ): void {
   editor.innerHTML = '';
 
@@ -354,7 +562,7 @@ export function renderEditorDOM(
     editor.appendChild(partDiv);
   }
 
-  if (cursor && (document.activeElement === editor || editor.contains(document.activeElement))) {
-    restoreCursorFn(editor, cursor.globalIdx, cursor.offset);
+  if (caret && (document.activeElement === editor || editor.contains(document.activeElement))) {
+    restoreCursorFn(editor, caret.lineIndex, caret.offset);
   }
 }

@@ -1,1 +1,1 @@
-export type SlideContentType = 'lyrics' | 'title' | 'image';
+export type SlideContentType = 'lyrics' | 'title' | 'image' | 'media';

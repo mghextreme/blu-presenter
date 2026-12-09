@@ -6,6 +6,7 @@ import { useController } from '../useController';
 import { ControllerState } from '../controller.store';
 import { mockScheduleItems } from '@/test/mockData/scheduleItems';
 import { STORAGE_KEYS } from '@/lib/storage-keys';
+import { toScheduleMedia } from '@/lib/local-media/to-schedule-media';
 
 vi.mock('react-hotkeys-hook', () => ({
   useHotkeys: vi.fn(),
@@ -151,5 +152,60 @@ describe('ControllerProvider', () => {
     act(() => result.current.setSelection({ scheduleItem: 1, slide: 0, part: 0 }));
     expect(result.current.selection).not.toBe(selection);
     expect(result.current.selection.scheduleItem).toBe(1);
+  });
+});
+
+describe('media playback', () => {
+  const videoItem = toScheduleMedia({
+    mediaKey: 'k',
+    fileName: 'intro.mp4',
+    mimeType: 'video/mp4',
+  });
+
+  it('starts paused', () => {
+    const { result } = renderController();
+
+    expect(result.current.mediaPlayback.playing).toBe(false);
+  });
+
+  it('plays, mutes and restarts on request', () => {
+    const { result } = renderController();
+
+    act(() => result.current.toggleMediaPlaying());
+    act(() => result.current.toggleMediaMuted());
+    act(() => result.current.restartMedia());
+
+    expect(result.current.mediaPlayback).toEqual({ playing: true, muted: true, restartCount: 1 });
+  });
+
+  it('plays a video as soon as it is opened', () => {
+    const { result } = renderController();
+
+    act(() => result.current.setScheduleItem(videoItem));
+
+    expect(result.current.mediaPlayback.playing).toBe(true);
+  });
+
+  it('stops playing when a slide without video is selected, keeping the mute choice', () => {
+    const { result } = renderController();
+    act(() => result.current.replaceSchedule([videoItem, ...mockScheduleItems]));
+    act(() => result.current.setScheduleItem(0));
+    act(() => result.current.toggleMediaMuted());
+
+    act(() => result.current.nextItem());
+
+    expect(result.current.mediaPlayback.playing).toBe(false);
+    expect(result.current.mediaPlayback.muted).toBe(true);
+  });
+
+  it('keeps playing while the same slide stays selected', () => {
+    const { result } = renderController();
+    act(() => result.current.replaceSchedule(mockScheduleItems));
+    act(() => result.current.setScheduleItem(0));
+    act(() => result.current.toggleMediaPlaying());
+
+    act(() => result.current.addWindow({ id: 'w1', name: 'Window' } as never));
+
+    expect(result.current.mediaPlayback.playing).toBe(true);
   });
 });

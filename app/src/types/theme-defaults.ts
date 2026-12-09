@@ -45,6 +45,10 @@ export const LyricsTheme = {
     },
     alignment: 'center',
     position: 'middle',
+    media: {
+      enabled: true,
+      backgroundColor: '#000000',
+    },
   } as ILyricsThemeConfig,
 } as ITheme;
 
@@ -97,6 +101,10 @@ export const SubtitlesTheme = {
     },
     alignment: 'center',
     position: 'bottom',
+    media: {
+      enabled: false,
+      backgroundColor: '#000000',
+    },
   } as ISubtitlesThemeConfig,
 } as ITheme;
 
@@ -174,6 +182,10 @@ export const TeleprompterTheme = {
       shadow: {
         enabled: false,
       },
+    },
+    media: {
+      enabled: false,
+      backgroundColor: '#000000',
     },
   } as ITeleprompterThemeConfig,
 } as ITheme;

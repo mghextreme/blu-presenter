@@ -8,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   ISchedule,
   IScheduleItem,
+  IScheduleMedia,
   filterOrganizationsByFeature,
   isRoleHigherOrEqualThan,
 } from '@/types';
@@ -261,6 +262,16 @@ function EditScheduleForm({
       }
       if (item.type === 'comment') {
         return { type: item.type, title: item.title };
+      }
+      if (item.type === 'media') {
+        const media = item as IScheduleMedia;
+        return {
+          type: media.type,
+          title: media.title,
+          mediaKey: media.mediaKey,
+          fileName: media.fileName,
+          mimeType: media.mimeType,
+        };
       }
       return item;
     });

@@ -13,11 +13,12 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { useController } from '@/hooks/useController';
 import { useSongLayout } from '@/hooks/use-song-layout';
 import { layoutBlockForSlide } from '@/lib/song-layout';
-import { IScheduleItem, IScheduleSong, IScheduleText } from '@/types';
+import { IScheduleItem, IScheduleMedia, IScheduleSong, IScheduleText } from '@/types';
 import PlayIcon from '@heroicons/react/24/solid/PlayIcon';
 import ChevronUpDownIcon from '@heroicons/react/24/solid/ChevronUpDownIcon';
 import TrashIcon from '@heroicons/react/24/solid/TrashIcon';
 import { SlideSelector } from './slide-selector';
+import { MediaItemActions, MediaItemStatus } from './media-item-actions';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { OrgBadge } from '@/components/shared/org-badge';
@@ -83,6 +84,10 @@ export function ScheduleItem({
             {item.type === 'text' && !!text?.subtitle && (
               <CardDescription>{text?.subtitle}</CardDescription>
             )}
+            {item.type === 'media' && item.title !== (item as IScheduleMedia).fileName && (
+              <CardDescription>{(item as IScheduleMedia).fileName}</CardDescription>
+            )}
+            {item.type === 'media' && <MediaItemStatus item={item as IScheduleMedia} />}
           </CardHeaderText>
           <CardHeaderActions>
             {item.type === 'song' && showOrganization && (
@@ -92,6 +97,7 @@ export function ScheduleItem({
               buttonsOverride
             ) : (
               <>
+                {item.type === 'media' && <MediaItemActions item={item as IScheduleMedia} />}
                 {item.type === 'song' && (
                   <CollapsibleTrigger asChild>
                     <Button size="sm" title={t('schedule.items.expand')}>

@@ -3,6 +3,7 @@ import { ApiService } from './api.service';
 import { secretQuery } from './secret-query';
 import {
   IScheduleItem,
+  IScheduleMedia,
   IScheduleSong,
   IScheduleText,
   ISlideTitleContent,
@@ -10,6 +11,7 @@ import {
   ISongWithRole,
 } from '@/types';
 import { songLayout, songSlides } from '@/lib/song-layout';
+import { toScheduleMedia } from '@/lib/local-media/to-schedule-media';
 import { PAGE_SIZE } from '@/lib/pagination';
 import { getOfflineSongById, searchOfflineSongs } from '@/lib/offline/reads';
 
@@ -238,6 +240,9 @@ export class SongsService extends ApiService {
       }
       if (item.type === 'comment') {
         return this.toScheduleComment(item);
+      }
+      if (item.type === 'media') {
+        return toScheduleMedia(item as IScheduleMedia);
       }
       return item;
     });

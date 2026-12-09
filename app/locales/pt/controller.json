@@ -50,7 +50,8 @@
       "searchSongs": "Buscar músicas",
       "text": "Texto",
       "comment": "Comentário",
-      "configuration": "Configurações"
+      "configuration": "Configurações",
+      "media": "Imagem ou vídeo"
     },
     "schedules": {
       "search": "Buscar programações...",
@@ -68,6 +69,20 @@
         "cancel": "Cancelar",
         "confirm": "Substituir"
       }
+    },
+    "media": {
+      "description": "Mostre uma imagem ou vídeo deste computador. O arquivo não é enviado; ele fica neste dispositivo.",
+      "input": {
+        "title": "Título (opcional)"
+      },
+      "actions": {
+        "choose": "Escolher arquivo",
+        "add": "Adicionar",
+        "open": "Abrir"
+      },
+      "addedToSchedule": "\"{{title}}\" adicionado à programação",
+      "unsupported": "\"{{fileName}}\" não é uma imagem nem um vídeo",
+      "pickError": "Não foi possível abrir o arquivo"
     }
   },
   "schedule": {
@@ -80,8 +95,19 @@
     "items": {
       "expand": "Expandir",
       "addToSchedule": "Adicionar à programação",
-      "removeFromSchedule": "Remover da pragramação",
+      "removeFromSchedule": "Remover da programação",
       "open": "Abrir"
+    },
+    "media": {
+      "needsPermission": "Permita o acesso para mostrar este arquivo",
+      "missing": "Arquivo não encontrado neste dispositivo",
+      "allow": "Permitir acesso a \"{{fileName}}\"",
+      "locate": "Localizar \"{{fileName}}\" neste dispositivo",
+      "wrongKind": "Escolha um arquivo do mesmo tipo que \"{{fileName}}\"",
+      "kind": {
+        "image": "Imagem",
+        "video": "Vídeo"
+      }
     }
   },
   "mode": {
@@ -106,6 +132,13 @@
       "closeOne": "Fechar janela",
       "list": "Janelas abertas",
       "window": "Janela {{index}}"
+    },
+    "media": {
+      "play": "Reproduzir vídeo",
+      "pause": "Pausar vídeo",
+      "restart": "Reiniciar vídeo",
+      "mute": "Silenciar vídeo",
+      "unmute": "Ativar som do vídeo"
     }
   },
   "shortcuts": {

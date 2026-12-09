@@ -29,6 +29,11 @@ export interface IFontConfig {
   shadow: IShadowConfig;
 }
 
+export interface IMediaThemeConfig {
+  enabled: boolean;
+  backgroundColor: string;
+}
+
 interface IBaseThemeConfig {
   backgroundColor: string;
   foregroundColor: string;
@@ -39,6 +44,7 @@ interface IBaseThemeConfig {
   lyrics: IFontConfig;
   alignment?: 'left' | 'center' | 'right';
   position?: 'top' | 'middle' | 'bottom';
+  media?: IMediaThemeConfig;
 }
 
 export interface ILyricsThemeConfig extends IBaseThemeConfig {}

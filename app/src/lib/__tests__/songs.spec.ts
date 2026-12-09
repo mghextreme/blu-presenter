@@ -4,6 +4,7 @@ import {
   formatSongMeta,
   parseSongText,
   capitalizeText,
+  detectLineType,
   transposeNote,
   transposeChordToken,
   transposeLine,
@@ -594,6 +595,57 @@ describe('formatSongMeta', () => {
   });
 });
 
+describe('detectLineType', () => {
+  it.each([
+    'C',
+    '  G  ',
+    'Cadd9',
+    'Cdim',
+    'Caug',
+    'C°',
+    'Bº',
+    'Bm7b5',
+    'Bm7(b5)',
+    'E7(#9)',
+    'G7(b9)',
+    'C7/9',
+    'C7(9/11)',
+    'Cmaj7',
+    'C7M(9)',
+    'D/F#',
+    'Am7/G',
+    '(C)',
+    '[C]',
+    '( C9  C )',
+    'N.C.',
+  ])('detects the single chord line %j as chords', (line) => {
+    expect(detectLineType(line)).toBe('chords');
+  });
+
+  it.each(['C - G - Am', '| C | G |', '|: C  G :|', 'C (2x)', 'C x2', 'Intro: C G', 'Solo: Am'])(
+    'ignores separators, repeat markers and a leading label in %j',
+    (line) => {
+      expect(detectLineType(line)).toBe('chords');
+    },
+  );
+
+  it.each([
+    'e a',
+    'a E',
+    'Em casa a gente',
+    'E a vida segue',
+    'Amazing grace',
+    'C Hello',
+    'Intro:',
+  ])('detects %j as lyrics', (line) => {
+    expect(detectLineType(line)).toBe('lyrics');
+  });
+
+  it('detects guitar tablature as comments', () => {
+    expect(detectLineType('e|---0---2---|')).toBe('comments');
+  });
+});
+
 describe('transposeNote', () => {
   it('transposes up with sharps', () => {
     expect(transposeNote('C', 1, false)).toBe('C#');
@@ -658,6 +710,18 @@ describe('transposeLine', () => {
     expect(transposeLine(' D    Bm   G    A', 2, false)).toBe(' E    C#m  A    B');
     // C#→C (-1, gain 1 space), Am→Abm (+1, eat 1 space), F#→F (-1, gain 1 space), G#→G (-1, gain 1 space)
     expect(transposeLine(' C#  Am  F#  G#', -1, true)).toBe(' C   Abm F   G');
+  });
+
+  it('transposes chords the line detection recognises', () => {
+    expect(transposeLine('Cadd9  Bm7(b5)  Ddim', 2, false)).toBe('Dadd9  C#m7(b5) Edim');
+  });
+
+  it('keeps alignment for chords inside brackets', () => {
+    expect(transposeLine('(C)    [G]   Am', 1, false)).toBe('(C#)   [G#]  A#m');
+  });
+
+  it('leaves labels and repeat markers untouched', () => {
+    expect(transposeLine('Intro: C  G (2x)', 2, false)).toBe('Intro: D  A (2x)');
   });
 
   it('handles a line with a single chord', () => {

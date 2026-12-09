@@ -1,6 +1,7 @@
 import { createContext } from 'react';
 
 export type WindowProviderState = {
+  windowId?: string;
   childWindow?: Window;
 };
 

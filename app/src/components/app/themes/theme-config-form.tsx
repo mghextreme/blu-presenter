@@ -167,6 +167,37 @@ export function ThemeConfigForm({ form }: Readonly<ThemeConfigFormProps>) {
           </AccordionContent>
         </AccordionItem>
       )}
+      {form.watch('extends') !== 'teleprompter' && (
+        <AccordionItem value="media">
+          <AccordionTrigger className="text-lg font-medium py-2">
+            {t('input.titles.media')}
+          </AccordionTrigger>
+          <AccordionContent className="flex flex-col gap-3 pt-2">
+            <FormField
+              control={form.control}
+              name="config.media.enabled"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-center justify-between w-full rounded-lg border p-3 shadow-sm gap-3 dark:bg-input/30">
+                  <FormControl>
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  </FormControl>
+                  <div className="flex-1 space-y-0.5">
+                    <FormLabel>{t('input.config.mediaEnabled')}</FormLabel>
+                    <FormDescription>{t('input.config.mediaEnabledDescription')}</FormDescription>
+                  </div>
+                </FormItem>
+              )}
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <ColorForm<z.infer<typeof ThemeSchema>>
+                form={form}
+                name="config.media.backgroundColor"
+                label={t('input.config.mediaBackgroundColor')}
+              />
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      )}
       <AccordionItem value="title">
         <AccordionTrigger className="text-lg font-medium py-2">
           {t('input.titles.title')}

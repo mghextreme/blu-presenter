@@ -23,10 +23,6 @@
       "label": "Song content",
       "description": "Paste the complete song here, including both chords and lyrics."
     },
-    "importLine": {
-      "add": "Import line",
-      "remove": "Don't import line"
-    },
     "lineType": {
       "chords": "Chords",
       "lyrics": "Lyrics",
@@ -39,7 +35,6 @@
     },
     "partName": "Part name",
     "partAcronym": "Acronym (short label)",
-    "expand": "Expand part",
     "organization": "Organization",
     "bpm": "BPM",
     "key": "Key",

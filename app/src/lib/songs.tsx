@@ -116,16 +116,35 @@ export function formatSongMeta(
 
 // ─── Chord detection ──────────────────────────────────────────────────────────
 
-const chordsRegex =
-  /(?<=\s)[A-G](#{1,2}|b{1,2})?\(?\d*(M|maj|m|min|sus|º|\+)?\d*(\(\d*[+-]?\))?([\\\/][A-G](#{1,2}|b{1,2})?)?\)?(?=\s)/gi;
-export const getChordsData = (text: string) => {
+// Roots are uppercase only, so Portuguese words like "e", "a" and "em" are not chords.
+const NOTE_PATTERN = '[A-G](?:##?|bb?)?';
+const CHORD_SUFFIX_PATTERN = String.raw`(?:maj|min|dim|aum|aug|sus|add|[mM°º+\-ø]|\d+|[#b]\d+|\/\d+|\([^()\s]*\))*`;
+const CHORD_PATTERN = String.raw`(?:${NOTE_PATTERN}${CHORD_SUFFIX_PATTERN}(?:[\/\\]${NOTE_PATTERN})?|N\.?C\.?)`;
+
+const CHORD_TOKEN_RE = new RegExp(String.raw`^[(\[]*${CHORD_PATTERN}[)\]]*$`);
+const CHORD_IN_LINE_RE = new RegExp(
+  String.raw`(?<=^|[\s(\[|])${CHORD_PATTERN}(?=[)\]|]*(?:\s|$))`,
+  'g',
+);
+// Tokens such as "|", "-", "/:" or "( )" that decorate a chord line without being words
+const SEPARATOR_TOKEN_RE = /^[|:/\\\-–—.%()[\]{}]+$/;
+const REPEAT_TOKEN_RE = /^[(\[]?(?:[xX]\d+|\d+[xX])[)\]]?$/;
+const LABEL_TOKEN_RE = /^[^\s:]+:$/;
+
+function isIgnoredChordLineToken(token: string, index: number): boolean {
+  return (
+    SEPARATOR_TOKEN_RE.test(token) ||
+    REPEAT_TOKEN_RE.test(token) ||
+    (index === 0 && LABEL_TOKEN_RE.test(token))
+  );
+}
+
+const getChordsData = (text: string) => {
   const words = text
-    .replace(/[\[\]\(\)]+/gi, '')
-    .replace(/\s+/gi, ' ')
     .trim()
-    .split(/\s/gi);
-  const chordsIter = ` ${text} `.matchAll(chordsRegex);
-  const chords = Array.from(chordsIter, (m) => m[0].trim());
+    .split(/\s+/)
+    .filter((token, index) => token !== '' && !isIgnoredChordLineToken(token, index));
+  const chords = words.filter((word) => CHORD_TOKEN_RE.test(word));
 
   return {
     wordCount: words.length,
@@ -519,46 +538,39 @@ export function transposeChordToken(chord: string, semitones: number, useFlats: 
   return transposedRoot + suffix;
 }
 
-// Matches a chord token preceded by a captured whitespace run and followed by whitespace.
-const CHORD_TOKEN_WITH_SPACE_RE =
-  /(\s)([A-G](#{1,2}|b{1,2})?\(?\d*(M|maj|m|min|sus|º|\+)?\d*(\(\d*[+-]?\))?([\\\/][A-G](#{1,2}|b{1,2})?)?\)?)(?=\s)/g;
-
 /**
  * Transposes all chord tokens in a chord-line string by `semitones`,
- * adjusting trailing whitespace so that subsequent columns stay aligned.
+ * adjusting the spaces after each chord (and its closing brackets) so that
+ * subsequent columns stay aligned.
  */
 export function transposeLine(line: string, semitones: number, useFlats?: boolean): string {
-  const resolvedUseFlats = useFlats !== undefined ? useFlats : semitones < 0;
-  const padded = ` ${line} `;
+  const resolvedUseFlats = useFlats ?? semitones < 0;
+  const matches = Array.from(line.matchAll(CHORD_IN_LINE_RE));
 
-  const matches: Array<{ index: number; fullMatch: string; lead: string; token: string }> = [];
-  let m: RegExpExecArray | null;
-  CHORD_TOKEN_WITH_SPACE_RE.lastIndex = 0;
-  while ((m = CHORD_TOKEN_WITH_SPACE_RE.exec(padded)) !== null) {
-    matches.push({ index: m.index, fullMatch: m[0], lead: m[1], token: m[2] });
-  }
-
-  let result = padded;
-  for (let i = matches.length - 1; i >= 0; i--) {
-    const { index, lead, token } = matches[i];
+  let result = line;
+  for (const match of matches.reverse()) {
+    const token = match[0];
     const transposed = transposeChordToken(token, semitones, resolvedUseFlats);
     const delta = transposed.length - token.length;
 
-    const tokenStart = index + lead.length;
+    const tokenStart = match.index;
     const tokenEnd = tokenStart + token.length;
-    let trailingEnd = tokenEnd;
-    while (trailingEnd < result.length && result[trailingEnd] === ' ') trailingEnd++;
-    const trailingSpaces = trailingEnd - tokenEnd;
+    let closersEnd = tokenEnd;
+    while (closersEnd < result.length && ')]|'.includes(result[closersEnd])) closersEnd++;
+    let spacesEnd = closersEnd;
+    while (spacesEnd < result.length && result[spacesEnd] === ' ') spacesEnd++;
+    const spaces = spacesEnd - closersEnd;
 
-    const newTrailing = Math.max(1, trailingSpaces - delta);
+    const newSpaces = spaces === 0 ? 0 : Math.max(1, spaces - delta);
     result =
       result.slice(0, tokenStart) +
       transposed +
-      ' '.repeat(newTrailing) +
-      result.slice(trailingEnd);
+      result.slice(tokenEnd, closersEnd) +
+      ' '.repeat(newSpaces) +
+      result.slice(spacesEnd);
   }
 
-  return result.slice(1).trimEnd();
+  return result.trimEnd();
 }
 
 /**
@@ -802,14 +814,18 @@ export function parseSongText(fullText: string): ParsedSong {
     }
   }
 
-  // Skip any remaining empty lines between header and body
-  while (bodyStart < rawLines.length && rawLines[bodyStart].trim() === '') bodyStart++;
+  return { title, artist, blocks: parseSongBlocks(rawLines.slice(bodyStart)) };
+}
 
-  // Parse remaining lines into blocks, splitting on empty lines.
-  // 3 or more consecutive empty lines between parts inserts an extra empty block.
-  // A block consisting solely of a bracketed header (e.g. "[Refrão]") is not
-  // kept as a block; it names the block that follows it instead. A header at the
-  // start of a block (e.g. "[Intro] C  G") names that block.
+/**
+ * Parses song lines into blocks, splitting on empty lines.
+ * 3 or more consecutive empty lines between parts insert an extra empty block.
+ * A block consisting solely of a bracketed header (e.g. "[Refrão]") is not
+ * kept as a block; it names the block that follows it instead. A header at the
+ * start of a block (e.g. "[Intro] C  G") names that block.
+ */
+export function parseSongBlocks(lines: string[]): ISongPart[] {
+  const rawLines = lines.map(stripInvisibleChars);
   const blocks: ISongPart[] = [];
   let currentLines: ISongPartLine[] = [];
   let emptyLineCount = 0;
@@ -844,8 +860,7 @@ export function parseSongText(fullText: string): ParsedSong {
     currentLines = [];
   };
 
-  for (let i = bodyStart; i < rawLines.length; i++) {
-    const line = rawLines[i];
+  for (const line of rawLines) {
     const isEmpty = line.trim() === '';
 
     if (isEmpty) {
@@ -878,5 +893,5 @@ export function parseSongText(fullText: string): ParsedSong {
   }
   flushPendingHeader();
 
-  return { title, artist, blocks };
+  return blocks;
 }

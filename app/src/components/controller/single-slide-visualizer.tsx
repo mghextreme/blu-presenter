@@ -1,6 +1,7 @@
 import {
   ISlideContent,
   ISlideImageContent,
+  ISlideMediaContent,
   ISlideTextContent,
   ISlideTitleContent,
   ITheme,
@@ -11,6 +12,8 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import { useWindow } from '@/hooks/useWindow';
 import { cn } from '@/lib/utils';
 import { buildFontStyle } from '@/lib/style';
+import { mediaThemeConfig } from '@/lib/theme-config';
+import { LocalMediaContent } from './local-media-content';
 
 type SingleSlideVisualizerProps = {
   theme?: ITheme;
@@ -131,6 +134,24 @@ const SingleSlideVisualizerContent = forwardRef(
       update: updateFontSize,
     }));
 
+    const emptyBackgroundColor = theme.config?.invisibleOnEmptyItems
+      ? 'transparent'
+      : theme.config?.backgroundColor;
+
+    const mediaContent = toShow.find((c) => c?.type === 'media') as ISlideMediaContent | undefined;
+    if (mediaContent) {
+      const media = mediaThemeConfig(theme);
+      return (
+        <div
+          ref={wrapperDiv as React.Ref<HTMLDivElement>}
+          className="w-full h-full pointer-events-none"
+          style={{ backgroundColor: media.enabled ? media.backgroundColor : emptyBackgroundColor }}
+        >
+          {media.enabled && <LocalMediaContent content={mediaContent} />}
+        </div>
+      );
+    }
+
     return (
       <div
         ref={wrapperDiv as React.Ref<HTMLDivElement>}
@@ -146,9 +167,7 @@ const SingleSlideVisualizerContent = forwardRef(
         style={{
           fontSize: fontSize,
           backgroundColor:
-            selectedSlide?.isEmpty === true && theme.config?.invisibleOnEmptyItems === true
-              ? 'transparent'
-              : theme.config?.backgroundColor,
+            selectedSlide?.isEmpty === true ? emptyBackgroundColor : theme.config?.backgroundColor,
           color: theme.config?.foregroundColor,
         }}
       >

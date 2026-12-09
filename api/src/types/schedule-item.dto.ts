@@ -1,6 +1,22 @@
-import { IsIn, IsInt, IsOptional, IsString, ValidateIf } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
 
-export const SCHEDULE_ITEM_TYPES = ['song', 'text', 'comment'] as const;
+export const SCHEDULE_ITEM_TYPES = [
+  'song',
+  'text',
+  'comment',
+  'media',
+] as const;
+
+const isMedia = (item: ScheduleItemDto) => item.type === 'media';
 
 /** A schedule item as stored; song contents are resolved from the song on read. */
 export class ScheduleItemDto {
@@ -27,4 +43,18 @@ export class ScheduleItemDto {
   @IsOptional()
   @IsString()
   subtitle?: string;
+
+  /** Identifies a file kept on the presenter's device; the file itself is never uploaded. */
+  @ValidateIf(isMedia)
+  @IsUUID()
+  mediaKey?: string;
+
+  @ValidateIf(isMedia)
+  @IsString()
+  @MaxLength(255)
+  fileName?: string;
+
+  @ValidateIf(isMedia)
+  @Matches(/^(image|video)\/[\w.+-]+$/)
+  mimeType?: string;
 }

@@ -100,6 +100,13 @@ describe('schedule items', () => {
     { type: 'song', id: 5, secret: 's', title: 'T', artist: null },
     { type: 'text', title: 'Welcome', subtitle: 'Sunday' },
     { type: 'comment', title: 'Pray' },
+    {
+      type: 'media',
+      title: 'intro.mp4',
+      mediaKey: '3f2b8c1e-4d5a-4b6c-8e7f-9a0b1c2d3e4f',
+      fileName: 'intro.mp4',
+      mimeType: 'video/mp4',
+    },
   ];
 
   it.each([CreateScheduleDto, UpdateScheduleDto])(
@@ -113,6 +120,21 @@ describe('schedule items', () => {
   it.each([
     ['a song without id', [{ type: 'song', title: 'T' }]],
     ['an unknown type', [{ type: 'video', title: 'T' }]],
+    [
+      'a media item without key',
+      [{ type: 'media', fileName: 'a.png', mimeType: 'image/png' }],
+    ],
+    [
+      'a media item that is not an image or video',
+      [
+        {
+          type: 'media',
+          mediaKey: '3f2b8c1e-4d5a-4b6c-8e7f-9a0b1c2d3e4f',
+          fileName: 'a.pdf',
+          mimeType: 'application/pdf',
+        },
+      ],
+    ],
     ['a null item', [null]],
   ])('rejects %s', async (_label, invalidItems) => {
     for (const metatype of [CreateScheduleDto, UpdateScheduleDto]) {

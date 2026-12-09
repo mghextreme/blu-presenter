@@ -27,7 +27,8 @@
       "lyrics": "Lyrics",
       "chords": "Chords",
       "comments": "Comments",
-      "clock": "Clock"
+      "clock": "Clock",
+      "media": "Images and videos"
     },
     "font": {
       "family": "Font",
@@ -54,7 +55,10 @@
       "clockEnabled": "Enabled",
       "clockFormat": "Format",
       "invisibleOnEmptyItems": "Invisible on empty schedule items",
-      "invisibleOnEmptyItemsDescription": "Use this if you're embedding the HTML in a video software"
+      "invisibleOnEmptyItemsDescription": "Use this if you're embedding the HTML in a video software",
+      "mediaEnabled": "Show images and videos",
+      "mediaEnabledDescription": "When off, image and video slides show the empty background",
+      "mediaBackgroundColor": "Background on media slides"
     },
     "preview": {
       "title": "Title",
