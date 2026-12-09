@@ -1,4 +1,5 @@
-import { ISlideContent, ISlideTextContent, ISlideTitleContent } from '@/types';
+import { useTranslation } from 'react-i18next';
+import { ISlideContent, ISlideMediaContent, ISlideTextContent, ISlideTitleContent } from '@/types';
 import { useController } from '@/hooks/useController';
 
 type ContentSelectorParams = {
@@ -18,6 +19,7 @@ export function ContentSelector({
   scheduleItemIndex,
   contentIndex,
 }: Readonly<ContentSelectorParams>) {
+  const { t } = useTranslation('controller');
   const { mode, setSelection } = useController((s) => ({
     mode: s.mode,
     setSelection: s.setSelection,
@@ -60,6 +62,9 @@ export function ContentSelector({
       <div className="flex-1 py-1 whitespace-pre-wrap rounded">
         {content.type == 'title' ? getTitleContent(content as ISlideTitleContent) : undefined}
         {content.type == 'lyrics' ? getTextContent(content as ISlideTextContent) : undefined}
+        {content.type == 'media'
+          ? t(`schedule.media.kind.${(content as ISlideMediaContent).kind}`)
+          : undefined}
       </div>
     </div>
   );

@@ -10,6 +10,7 @@ import {
   ITheme,
 } from '@/types';
 import { generateScheduleItemUniqueId } from '@/lib/utils';
+import { slideHasVideo } from '@/lib/local-media/slide-has-video';
 import {
   DEFAULT_CONTROLLER_CONFIG,
   IControllerConfig,
@@ -19,6 +20,13 @@ import {
   saveSchedule,
 } from './controller.storage';
 
+export interface MediaPlayback {
+  playing: boolean;
+  muted: boolean;
+  /** Incremented to send every playing video back to the start. */
+  restartCount: number;
+}
+
 interface ControllerData {
   mode: ControllerMode;
   schedule: IScheduleItem[];
@@ -26,6 +34,7 @@ interface ControllerData {
   overrideSlide?: ISlide;
   windows: IWindow[];
   config: IControllerConfig;
+  mediaPlayback: MediaPlayback;
 
   scheduleItemIx?: number;
   slideIx?: number;
@@ -66,6 +75,11 @@ interface ControllerActions {
   setWindowTheme: (id: string, theme?: ITheme) => void;
 
   setConfig: (config: IControllerConfig) => void;
+
+  toggleMediaPlaying: () => void;
+  toggleMediaMuted: () => void;
+  muteMedia: () => void;
+  restartMedia: () => void;
 }
 
 export type ControllerState = ControllerData & ControllerActions;
@@ -193,6 +207,7 @@ export function createControllerStore({ persist }: { persist: boolean }): Contro
       overrideSlide: undefined,
       windows: [],
       config: persist ? loadStoredConfig() : DEFAULT_CONTROLLER_CONFIG,
+      mediaPlayback: { playing: false, muted: false, restartCount: 0 },
       scheduleItemIx: undefined,
       slideIx: undefined,
       partIx: undefined,
@@ -338,6 +353,22 @@ export function createControllerStore({ persist }: { persist: boolean }): Contro
         update({ windows: get().windows.map((w) => (w.id === id ? { ...w, theme } : w)) }),
 
       setConfig: (config) => update({ config }),
+
+      toggleMediaPlaying: () => {
+        const { mediaPlayback } = get();
+        update({ mediaPlayback: { ...mediaPlayback, playing: !mediaPlayback.playing } });
+      },
+      toggleMediaMuted: () => {
+        const { mediaPlayback } = get();
+        update({ mediaPlayback: { ...mediaPlayback, muted: !mediaPlayback.muted } });
+      },
+      muteMedia: () => update({ mediaPlayback: { ...get().mediaPlayback, muted: true } }),
+      restartMedia: () => {
+        const { mediaPlayback } = get();
+        update({
+          mediaPlayback: { ...mediaPlayback, restartCount: mediaPlayback.restartCount + 1 },
+        });
+      },
     };
   });
 
@@ -372,6 +403,12 @@ function withDerivedFields(
   }
   if (next.scheduleItem !== current.scheduleItem || next.slideIx !== current.slideIx) {
     derived.selectedSlide = slideAt(next.scheduleItem, next.slideIx);
+  }
+  if ('selectedSlide' in derived && derived.selectedSlide !== current.selectedSlide) {
+    derived.mediaPlayback = {
+      ...next.mediaPlayback,
+      playing: slideHasVideo(derived.selectedSlide),
+    };
   }
   return derived;
 }

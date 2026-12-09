@@ -7,6 +7,7 @@ import { layoutBlockForSlide } from '@/lib/song-layout';
 import { SlideSelector } from './slide-selector';
 import { PreviewWindow } from './preview-window';
 import { Controls } from './controls';
+import { MediaControls } from './media-controls';
 
 export function LivePanel() {
   const { t } = useTranslation('controller');
@@ -70,6 +71,7 @@ export function LivePanel() {
         )}
       </div>
       <Controls></Controls>
+      <MediaControls />
       <div id="content" className="p-3 pt-0 flex-1 overflow-y-auto" ref={contentWrapper}>
         {scheduleItem?.slides.map((s, ix) => (
           //@ts-expect-error // TODO look into ref usage here

@@ -1,1 +1,1 @@
-export type ScheduleItemType = 'song' | 'text' | 'comment';
+export type ScheduleItemType = 'song' | 'text' | 'comment' | 'media';

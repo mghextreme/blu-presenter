@@ -1,6 +1,7 @@
 import {
   BaseTheme,
   ILyricsThemeConfig,
+  IMediaThemeConfig,
   ISubtitlesThemeConfig,
   ITeleprompterThemeConfig,
   ITheme,
@@ -57,6 +58,11 @@ export function mergeTheme(theme: ITheme): ITheme {
     ...theme,
     config: mergeThemeConfig(theme.extends, theme.config),
   };
+}
+
+/** Themes stored before media settings existed fall back to their base theme's. */
+export function mediaThemeConfig(theme: ITheme): IMediaThemeConfig {
+  return theme.config?.media ?? getDefaultThemeConfig(theme.extends).media!;
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {

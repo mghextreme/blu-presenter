@@ -27,7 +27,8 @@
       "lyrics": "Letra",
       "chords": "Acordes",
       "comments": "Comentários",
-      "clock": "Relógio"
+      "clock": "Relógio",
+      "media": "Imagens e vídeos"
     },
     "font": {
       "family": "Fonte",
@@ -54,7 +55,10 @@
       "clockEnabled": "Estado",
       "clockFormat": "Formato",
       "invisibleOnEmptyItems": "Invisível nos itens vazios da programação",
-      "invisibleOnEmptyItemsDescription": "Selecione este item se você deseja embutir HTML em softwares de vídeo."
+      "invisibleOnEmptyItemsDescription": "Selecione este item se você deseja embutir HTML em softwares de vídeo.",
+      "mediaEnabled": "Mostrar imagens e vídeos",
+      "mediaEnabledDescription": "Quando desligado, os slides de imagem e vídeo mostram o fundo vazio",
+      "mediaBackgroundColor": "Fundo nos slides de mídia"
     },
     "preview": {
       "title": "Título",

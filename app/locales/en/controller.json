@@ -50,7 +50,8 @@
       "searchSongs": "Search songs",
       "text": "Text",
       "comment": "Comment",
-      "configuration": "Configuration"
+      "configuration": "Configuration",
+      "media": "Image or video"
     },
     "schedules": {
       "search": "Search schedules...",
@@ -68,6 +69,20 @@
         "cancel": "Cancel",
         "confirm": "Replace"
       }
+    },
+    "media": {
+      "description": "Show an image or video from this computer. The file is not uploaded; it stays on this device.",
+      "input": {
+        "title": "Title (optional)"
+      },
+      "actions": {
+        "choose": "Choose file",
+        "add": "Add",
+        "open": "Open"
+      },
+      "addedToSchedule": "\"{{title}}\" added to schedule",
+      "unsupported": "\"{{fileName}}\" is not an image or a video",
+      "pickError": "Could not open the file"
     }
   },
   "schedule": {
@@ -82,6 +97,17 @@
       "addToSchedule": "Add to schedule",
       "removeFromSchedule": "Remove from schedule",
       "open": "Open song"
+    },
+    "media": {
+      "needsPermission": "Allow access to show this file",
+      "missing": "File not found on this device",
+      "allow": "Allow access to \"{{fileName}}\"",
+      "locate": "Locate \"{{fileName}}\" on this device",
+      "wrongKind": "Choose a file of the same kind as \"{{fileName}}\"",
+      "kind": {
+        "image": "Image",
+        "video": "Video"
+      }
     }
   },
   "mode": {
@@ -106,6 +132,13 @@
       "closeOne": "Close window",
       "list": "Open windows",
       "window": "Window {{index}}"
+    },
+    "media": {
+      "play": "Play video",
+      "pause": "Pause video",
+      "restart": "Restart video",
+      "mute": "Mute video",
+      "unmute": "Unmute video"
     }
   },
   "shortcuts": {

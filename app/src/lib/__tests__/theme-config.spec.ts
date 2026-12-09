@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vite-plus/test';
-import { getDefaultThemeConfig, mergeThemeConfig, mergeTheme } from '../theme-config';
+import {
+  getDefaultThemeConfig,
+  mergeThemeConfig,
+  mergeTheme,
+  mediaThemeConfig,
+} from '../theme-config';
 import { ITeleprompterThemeConfig, ITheme, TeleprompterTheme, LyricsTheme } from '@/types';
 
 describe('theme-config', () => {
@@ -177,6 +182,22 @@ describe('theme-config', () => {
       };
       const merged = mergeTheme(theme);
       expect(merged.config).toEqual(TeleprompterTheme.config);
+    });
+  });
+
+  describe('mediaThemeConfig', () => {
+    it('uses the media settings stored in the theme', () => {
+      const media = { enabled: false, backgroundColor: '#112233' };
+      const theme = { ...LyricsTheme, config: { ...LyricsTheme.config!, media } } as ITheme;
+
+      expect(mediaThemeConfig(theme)).toEqual(media);
+    });
+
+    it('falls back to the base theme for themes saved before media settings existed', () => {
+      const { media: _media, ...config } = LyricsTheme.config!;
+      const theme = { ...LyricsTheme, config } as ITheme;
+
+      expect(mediaThemeConfig(theme)).toEqual({ enabled: true, backgroundColor: '#000000' });
     });
   });
 });

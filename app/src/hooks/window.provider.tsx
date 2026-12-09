@@ -72,6 +72,7 @@ export function WindowProvider({ id, onClose, children, ...props }: Readonly<Win
   }, [id]);
 
   const initialValue = {
+    windowId: id,
     childWindow: externalWind,
   };
 

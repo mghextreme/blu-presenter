@@ -59,6 +59,10 @@
     "chords": {
       "available": "Chords available",
       "notAvailable": "No chords available"
+    },
+    "media": {
+      "image": "Image on the presenter's device",
+      "video": "Video on the presenter's device"
     }
   },
   "column": {

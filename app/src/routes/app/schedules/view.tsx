@@ -8,7 +8,8 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { IScheduleItem, IScheduleSong, IScheduleText } from '@/types';
+import { IScheduleItem, IScheduleMedia, IScheduleSong, IScheduleText } from '@/types';
+import { mediaKindOf } from '@/lib/local-media/media-kind';
 import EyeIcon from '@heroicons/react/24/solid/EyeIcon';
 import MusicalNoteIcon from '@heroicons/react/24/solid/MusicalNoteIcon';
 import PencilIcon from '@heroicons/react/24/solid/PencilIcon';
@@ -124,6 +125,7 @@ export function ViewSchedule() {
           {data.items?.map((item, index) => {
             const songItem = item.type === 'song' ? (item as IScheduleSong) : null;
             const textItem = item as IScheduleText;
+            const mediaItem = item.type === 'media' ? (item as IScheduleMedia) : null;
             const songLink = getSongLink(item);
             const hasChords = songItem?.blocks?.some((block) =>
               block.lines?.some((line) => line.type === 'chords'),
@@ -142,6 +144,14 @@ export function ViewSchedule() {
                     )}
                     {item.type === 'text' && !!textItem.subtitle && (
                       <CardDescription>{textItem.subtitle}</CardDescription>
+                    )}
+                    {mediaItem && mediaItem.title !== mediaItem.fileName && (
+                      <CardDescription>{mediaItem.fileName}</CardDescription>
+                    )}
+                    {mediaItem && (
+                      <CardDescription>
+                        {t(`view.media.${mediaKindOf(mediaItem.mimeType)}`)}
+                      </CardDescription>
                     )}
                   </CardHeaderText>
                   <CardHeaderActions>

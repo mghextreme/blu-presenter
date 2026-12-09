@@ -5,11 +5,13 @@ import { PlanSchedules } from './plan-schedules';
 import { PlanSearch } from './plan-search';
 import { PlanText } from './plan-text';
 import { PlanComment } from './plan-comment';
+import { PlanMedia } from './plan-media';
 import { PlanConfiguration } from './plan-configuration';
 import CalendarIcon from '@heroicons/react/24/solid/CalendarIcon';
 import MusicalNoteIcon from '@heroicons/react/24/solid/MusicalNoteIcon';
 import Bars3BottomLeftIcon from '@heroicons/react/24/solid/Bars3BottomLeftIcon';
 import ChatBubbleLeftEllipsisIcon from '@heroicons/react/24/solid/ChatBubbleLeftEllipsisIcon';
+import PhotoIcon from '@heroicons/react/24/solid/PhotoIcon';
 import Cog6ToothIcon from '@heroicons/react/24/solid/Cog6ToothIcon';
 
 type PlanPanelProps = {
@@ -60,6 +62,9 @@ export function PlanPanel({
           <TabsTrigger value="comment" title={t('plan.tabs.comment')}>
             <ChatBubbleLeftEllipsisIcon className="size-4" />
           </TabsTrigger>
+          <TabsTrigger value="media" title={t('plan.tabs.media')}>
+            <PhotoIcon className="size-4" />
+          </TabsTrigger>
           {showConfiguration && (
             <TabsTrigger value="configuration" title={t('plan.tabs.configuration')}>
               <Cog6ToothIcon className="size-4" />
@@ -81,6 +86,9 @@ export function PlanPanel({
           </TabsContent>
           <TabsContent value="comment" className="h-full">
             <PlanComment />
+          </TabsContent>
+          <TabsContent value="media" className="h-full">
+            <PlanMedia showOpen={showOpen} />
           </TabsContent>
           {showConfiguration && (
             <TabsContent value="configuration" className="h-full">

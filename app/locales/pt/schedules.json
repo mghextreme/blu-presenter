@@ -59,6 +59,10 @@
     "chords": {
       "available": "Cifras disponíveis",
       "notAvailable": "Sem cifras disponíveis"
+    },
+    "media": {
+      "image": "Imagem no dispositivo de quem apresenta",
+      "video": "Vídeo no dispositivo de quem apresenta"
     }
   },
   "column": {
@@ -94,7 +98,7 @@
     "items": {
       "expand": "Expandir",
       "addToSchedule": "Adicionar à programação",
-      "removeFromSchedule": "Remover da pragramação"
+      "removeFromSchedule": "Remover da programação"
     }
   },
   "rehearsal": {

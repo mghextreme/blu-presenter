@@ -32,6 +32,11 @@ export const ClockSchema = ToggleableColorFontSchema.extend({
   format: z.enum(['12', '24', '12withSeconds', '24withSeconds']),
 });
 
+export const MediaSchema = z.object({
+  enabled: z.boolean(),
+  backgroundColor: ColorField,
+});
+
 export const ConfigSchema = z.object({
   backgroundColor: ColorField,
   foregroundColor: ColorField,
@@ -44,6 +49,7 @@ export const ConfigSchema = z.object({
   chords: ToggleableColorFontSchema.optional(),
   comments: ToggleableColorFontSchema.optional(),
   clock: ClockSchema.optional(),
+  media: MediaSchema.optional(),
 });
 
 export const ThemeSchema = z.object({
