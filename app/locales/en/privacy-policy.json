@@ -47,7 +47,7 @@
     },
     "spotify": {
       "title": "Spotify",
-      "p1": "If you sign in with Spotify or connect your Spotify account, we use Spotify's OAuth service and the <apiLink>Spotify Web API</apiLink>. When you connect Spotify for playlists, Spotify shares your basic profile with us (user ID, display name, email address and country), of which we only store your user ID and display name. We then create and update playlists on your Spotify account when you ask us to. We do not access your listening history, saved music, or other playlists.",
+      "p1": "If you sign in with Spotify or connect your Spotify account, we use Spotify's OAuth service and the <apiLink>Spotify Web API</apiLink>. When you connect Spotify for playlists, we only receive your public profile (user ID and display name), which we store. We then create and update playlists on your Spotify account when you ask us to. We do not access your listening history, saved music, or other playlists.",
       "p2": "You can disconnect Spotify at any time from your profile page. You can also remove BluPresenter's access in your <settingsLink>Spotify account settings</settingsLink>. Spotify's practices are governed by their <privacyLink>Privacy Policy</privacyLink>."
     },
     "youtube": {

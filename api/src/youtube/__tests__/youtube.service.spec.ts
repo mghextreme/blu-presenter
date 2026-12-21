@@ -7,12 +7,13 @@ import {
   HttpException,
   NotFoundException,
 } from '@nestjs/common';
-import { createHmac } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { YoutubeService } from '../youtube.service';
 import { Schedule, Song, User } from '../../entities';
 import { IPlaylistConnection } from '../../types/playlist-connection.interface';
 import { computeTracksHash } from '../../utils/schedule-references';
 import { OrganizationsService } from '../../organizations/organizations.service';
+import { decryptToken } from '../../utils/token-cipher';
 
 const API = 'https://www.googleapis.com/youtube/v3';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -28,6 +29,7 @@ describe('YoutubeService', () => {
   const STATE_SECRET = 'test-state-secret';
   const CLIENT_ID = 'yt-client-id';
   const CLIENT_SECRET = 'yt-client-secret';
+  const TOKEN_KEY = randomBytes(32);
 
   /** The current user's youtube jsonb column (`undefined`: no user row). */
   let storedConnection: IPlaylistConnection | null | undefined;
@@ -49,6 +51,16 @@ describe('YoutubeService', () => {
   });
 
   const usersUpdate = jest.fn();
+
+  /** The youtube column of the last write, with its tokens decrypted. */
+  const lastStoredConnection = () => {
+    const [, { youtube }] = usersUpdate.mock.lastCall;
+    return {
+      ...youtube,
+      accessToken: decryptToken(youtube.accessToken, TOKEN_KEY),
+      refreshToken: decryptToken(youtube.refreshToken, TOKEN_KEY),
+    };
+  };
   const scheduleFindOneBy = jest.fn();
   const scheduleUpdate = jest.fn();
   const songsQueryBuilder = jest.fn();
@@ -67,6 +79,8 @@ describe('YoutubeService', () => {
                 'youtube.clientId': CLIENT_ID,
                 'youtube.clientSecret': CLIENT_SECRET,
                 'youtube.stateSecret': STATE_SECRET,
+                'playlistIntegrations.tokenEncryptionKey':
+                  TOKEN_KEY.toString('base64'),
                 'app.baseUrl': 'https://app.blu.example',
                 ...configOverrides,
               })[key],
@@ -310,12 +324,10 @@ describe('YoutubeService', () => {
         accountId: 'UC-new',
         accountName: 'New Channel',
       });
-      expect(usersUpdate).toHaveBeenCalledWith(42, {
-        youtube: expect.objectContaining({
-          enabled: true,
-          refreshToken: 'new-refresh',
-          userId: 'UC-new',
-        }),
+      expect(lastStoredConnection()).toMatchObject({
+        enabled: true,
+        refreshToken: 'new-refresh',
+        userId: 'UC-new',
       });
       const tokenCall = calls.find((call) => call.url === TOKEN_URL)!;
       expect(String(tokenCall.body)).toContain('grant_type=authorization_code');
@@ -734,12 +746,10 @@ describe('YoutubeService', () => {
 
       await service.syncSchedulePlaylist(USER, 1, 1, {});
 
-      expect(usersUpdate).toHaveBeenCalledWith(42, {
-        youtube: expect.objectContaining({
-          accessToken: 'fresh',
-          refreshToken: 'refresh-token',
-          enabled: true,
-        }),
+      expect(lastStoredConnection()).toMatchObject({
+        accessToken: 'fresh',
+        refreshToken: 'refresh-token',
+        enabled: true,
       });
     });
 

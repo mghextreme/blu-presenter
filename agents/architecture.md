@@ -32,7 +32,7 @@ Socket rooms and rate-limit state are in-process: the API assumes a **single ins
 
 ## Playlists
 
-Spotify and YouTube playlist sync live in `api/src/spotify`, `api/src/youtube` and `api/src/playlist-integration`. OAuth tokens are stored server-side in `users."spotify"` / `users."youtube"` (jsonb, `select: false`) and never reach the client. Locally, use `http://127.0.0.1:5173` rather than `localhost`: Spotify rejects `localhost` redirect URIs.
+Spotify and YouTube playlist sync live in `api/src/spotify`, `api/src/youtube` and `api/src/playlist-integration`. OAuth tokens are stored server-side in `users."spotify"` / `users."youtube"` (jsonb, `select: false`), encrypted with `TOKEN_ENCRYPTION_KEY` (rows written before encryption still hold plaintext tokens until their next write), and never reach the client. Locally, use `http://127.0.0.1:5173` rather than `localhost`: Spotify rejects `localhost` redirect URIs.
 
 ## API modules (`api/src/`)
 

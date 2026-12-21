@@ -6,10 +6,12 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  OnModuleInit,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { Repository } from 'typeorm';
 import { Schedule, SchedulePlaylistReference, Song, User } from 'src/entities';
 import {
@@ -25,6 +27,11 @@ import {
 } from 'src/utils/schedule-references';
 import { OrganizationsService } from 'src/organizations/organizations.service';
 import { fetchWithTimeout } from 'src/utils/fetch-with-timeout';
+import {
+  decryptToken,
+  encryptToken,
+  parseTokenEncryptionKey,
+} from 'src/utils/token-cipher';
 
 /** Providers with a playlist integration. Also the name of the users column
  * holding the connection and of the config section with its credentials. */
@@ -71,6 +78,11 @@ const TOKEN_EXPIRY_MARGIN_MS = 60_000;
 /** OAuth state lifetime. */
 const STATE_TTL_MS = 10 * 60 * 1000;
 
+const MAX_RATE_LIMIT_RETRIES = 3;
+/** Longer waits fail the request instead of keeping the client waiting. */
+const MAX_RATE_LIMIT_WAIT_SECONDS = 5;
+const DEFAULT_RETRY_AFTER_SECONDS = 1;
+
 /** The token endpoint rejected the refresh token (revoked or expired). */
 class InvalidGrantException extends BadRequestException {
   constructor(serviceName: string) {
@@ -87,9 +99,11 @@ class InvalidGrantException extends BadRequestException {
  *
  * - the per-user connection, stored in the provider's `users` jsonb column
  *   together with the database-managed `enabled` flag (only checked by
- *   providers that require opting in, see `requiresOptIn`);
+ *   providers that require opting in, see `requiresOptIn`), with its tokens
+ *   encrypted at rest;
  * - the OAuth authorization code flow (signed state, code exchange, token
  *   refresh with a retry on 401);
+ * - retries of rate-limited API calls (429) after `Retry-After`;
  * - the schedule sync: projecting songs to provider item ids, creating the
  *   playlist once and persisting it as an auto-generated schedule reference,
  *   then rewriting its items on every sync.
@@ -97,7 +111,7 @@ class InvalidGrantException extends BadRequestException {
  * Subclasses provide the endpoints and the provider-specific API calls.
  */
 @Injectable()
-export abstract class PlaylistIntegrationService {
+export abstract class PlaylistIntegrationService implements OnModuleInit {
   private readonly logger = new Logger(this.constructor.name);
 
   constructor(
@@ -164,6 +178,11 @@ export abstract class PlaylistIntegrationService {
     body: string,
   ): HttpException;
 
+  /** Whether a 429 response may be retried after its `Retry-After`. */
+  protected isRetryableRateLimit(_body: string): boolean {
+    return true;
+  }
+
   /** Revokes the grant on the provider when the user disconnects. Only
    * called with a stored refresh token; failures are logged and ignored. */
   protected async revokeToken(_connection: IPlaylistConnection): Promise<void> {
@@ -180,9 +199,26 @@ export abstract class PlaylistIntegrationService {
     return this.configService.get(`${this.provider}.clientSecret`);
   }
 
+  /** Throws on a malformed key, so a bad deploy fails at boot. */
+  private get tokenEncryptionKey(): Buffer | null {
+    const key = this.configService.get<string>(
+      'playlistIntegrations.tokenEncryptionKey',
+    );
+    return key ? parseTokenEncryptionKey(key) : null;
+  }
+
   /** Whether the server has the credentials the API flow needs. */
   private get isConfigured(): boolean {
-    return !!this.clientId && !!this.clientSecret;
+    return !!this.clientId && !!this.clientSecret && !!this.tokenEncryptionKey;
+  }
+
+  onModuleInit(): void {
+    const hasEncryptionKey = !!this.tokenEncryptionKey;
+    if (this.clientId && this.clientSecret && !hasEncryptionKey) {
+      this.logger.warn(
+        `${this.serviceName} credentials are set but TOKEN_ENCRYPTION_KEY is not: the integration stays disabled`,
+      );
+    }
   }
 
   /**
@@ -243,7 +279,51 @@ export abstract class PlaylistIntegrationService {
       .where('user.id = :id', { id: user.id })
       .getOne();
 
-    return row?.[this.provider] ?? null;
+    const stored = row?.[this.provider] ?? null;
+    return stored && this.decryptTokens(user, stored);
+  }
+
+  /** Tokens that cannot be decrypted (e.g. after a key change) count as
+   * disconnected, so the user is asked to connect again. */
+  private decryptTokens(
+    user: User,
+    stored: IUserPlaylistIntegrationData,
+  ): IUserPlaylistIntegrationData | null {
+    const key = this.tokenEncryptionKey;
+    if (!key) {
+      return stored;
+    }
+
+    try {
+      return {
+        ...stored,
+        ...(stored.accessToken && {
+          accessToken: decryptToken(stored.accessToken, key),
+        }),
+        ...(stored.refreshToken && {
+          refreshToken: decryptToken(stored.refreshToken, key),
+        }),
+      };
+    } catch {
+      this.logger.warn(
+        `Could not decrypt the ${this.serviceName} tokens of user ${user.id}; treating the account as disconnected`,
+      );
+      return stored.enabled ? { enabled: true } : null;
+    }
+  }
+
+  private encryptTokens(connection: IPlaylistConnection): IPlaylistConnection {
+    const key = this.tokenEncryptionKey;
+    if (!key) {
+      throw new Error('Cannot store tokens without TOKEN_ENCRYPTION_KEY');
+    }
+
+    return {
+      ...connection,
+      accessToken: encryptToken(connection.accessToken, key),
+      refreshToken:
+        connection.refreshToken && encryptToken(connection.refreshToken, key),
+    };
   }
 
   private async requireConnection(
@@ -357,21 +437,22 @@ export abstract class PlaylistIntegrationService {
     connection: IPlaylistConnection | null,
   ): Promise<void> {
     const enabled = (await this.getConnection(context))?.enabled === true;
-    let data: IUserPlaylistIntegrationData | null = null;
+    let tokens: IPlaylistConnection | null = null;
     if (connection) {
       // Drop a stale flag that may ride along when spreading a loaded row.
-      const { enabled: _stale, ...tokens } =
+      const { enabled: _stale, ...connectionOnly } =
         connection as IUserPlaylistIntegrationData;
-      data = tokens;
+      tokens = connectionOnly as IPlaylistConnection;
     }
-    if (enabled) {
-      data = { ...data, enabled: true };
-    }
+    const withFlag = (
+      data: IPlaylistConnection | null,
+    ): IUserPlaylistIntegrationData | null =>
+      enabled ? { ...data, enabled: true } : data;
 
     await this.usersRepository.update(context.user.id, {
-      [this.provider]: data,
+      [this.provider]: withFlag(tokens && this.encryptTokens(tokens)),
     });
-    context.connection = Promise.resolve(data);
+    context.connection = Promise.resolve(withFlag(tokens));
   }
 
   // ─── Schedule playlist sync ─────────────────────────────────────────────────
@@ -579,13 +660,16 @@ export abstract class PlaylistIntegrationService {
       accessToken = await this.getValidAccessToken(context, connection);
     }
 
-    const response = await fetchWithTimeout(`${this.apiBase}${path}`, {
-      ...init,
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        ...(init.headers ?? {}),
+    const response = await this.fetchRetryingRateLimits(
+      `${this.apiBase}${path}`,
+      {
+        ...init,
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          ...(init.headers ?? {}),
+        },
       },
-    });
+    );
 
     if (response.status === 401 && allowRefreshRetry) {
       // The cached access token was rejected (e.g. revoked server-side).
@@ -614,6 +698,42 @@ export abstract class PlaylistIntegrationService {
     }
 
     return (await response.json()) as T;
+  }
+
+  /**
+   * A 429 means the provider did not process the request, so even
+   * non-idempotent writes are safe to repeat. Waits longer than
+   * `MAX_RATE_LIMIT_WAIT_SECONDS` return the 429 instead.
+   */
+  private async fetchRetryingRateLimits(
+    url: string,
+    init: RequestInit,
+  ): Promise<Response> {
+    for (let retries = 0; ; retries++) {
+      const response = await fetchWithTimeout(url, init);
+      if (response.status !== 429 || retries === MAX_RATE_LIMIT_RETRIES) {
+        return response;
+      }
+
+      const waitSeconds = this.retryAfterSeconds(response);
+      if (
+        waitSeconds > MAX_RATE_LIMIT_WAIT_SECONDS ||
+        !this.isRetryableRateLimit(await response.clone().text())
+      ) {
+        return response;
+      }
+      await sleep(waitSeconds * 1000);
+    }
+  }
+
+  private retryAfterSeconds(response: Response): number {
+    const seconds = Number.parseInt(
+      response.headers.get('Retry-After') ?? '',
+      10,
+    );
+    return Number.isNaN(seconds) || seconds < 0
+      ? DEFAULT_RETRY_AFTER_SECONDS
+      : seconds;
   }
 
   private isTokenValid(connection: IPlaylistConnection): boolean {

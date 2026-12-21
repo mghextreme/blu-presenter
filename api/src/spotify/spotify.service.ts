@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ForbiddenException,
   HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -19,6 +20,21 @@ const SPOTIFY_API_BASE = 'https://api.spotify.com/v1';
 /** Spotify accepts up to 100 items per playlist write request. */
 const TRACKS_PER_REQUEST = 100;
 
+interface SpotifyError {
+  message: string;
+  /** Machine-readable code, e.g. `QUOTA_EXCEEDED`. */
+  reason?: string;
+}
+
+function parseSpotifyError(body: string): SpotifyError {
+  try {
+    const error = JSON.parse(body)?.error;
+    return { message: error?.message ?? body, reason: error?.reason };
+  } catch {
+    return { message: body };
+  }
+}
+
 /** Creates and syncs schedule playlists on the user's Spotify account. */
 @Injectable()
 export class SpotifyService extends PlaylistIntegrationService {
@@ -29,14 +45,17 @@ export class SpotifyService extends PlaylistIntegrationService {
   protected readonly tokenUrl = `${SPOTIFY_ACCOUNTS_BASE}/api/token`;
   protected readonly apiBase = SPOTIFY_API_BASE;
   protected readonly connectScopes = [
-    'user-read-email',
-    'user-read-private',
     'playlist-modify-private',
     'playlist-modify-public',
   ];
 
   protected extraAuthorizeParams(): Record<string, string> {
     return { show_dialog: 'false' };
+  }
+
+  /** Spotify asks not to retry an exhausted quota automatically. */
+  protected isRetryableRateLimit(body: string): boolean {
+    return parseSpotifyError(body).reason !== 'QUOTA_EXCEEDED';
   }
 
   protected getItemId(url: string): string | null {
@@ -136,13 +155,16 @@ export class SpotifyService extends PlaylistIntegrationService {
   }
 
   protected toApiException(status: number, body: string): HttpException {
-    let spMessage = body;
-    try {
-      spMessage = JSON.parse(body)?.error?.message ?? body;
-    } catch {
-      // keep raw body as the message
-    }
+    const { message: spMessage, reason } = parseSpotifyError(body);
 
+    if (status === 429) {
+      return new HttpException(
+        reason === 'QUOTA_EXCEEDED'
+          ? 'The Spotify API quota was exceeded. Please try again later.'
+          : 'Spotify is receiving too many requests. Please try again in a few minutes.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
     if (status === 404) {
       return new NotFoundException(
         'The Spotify playlist no longer exists. Remove the playlist reference to generate a new one.',
