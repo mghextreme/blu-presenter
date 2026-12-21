@@ -47,7 +47,7 @@
     },
     "spotify": {
       "title": "Spotify",
-      "p1": "Se você fizer login com o Spotify ou conectar sua conta do Spotify, usamos o serviço OAuth do Spotify e a <apiLink>Spotify Web API</apiLink>. Ao conectar o Spotify para playlists, o Spotify compartilha seu perfil básico conosco (ID de usuário, nome de exibição, endereço de e-mail e país), dos quais armazenamos apenas seu ID de usuário e nome de exibição. Depois disso, criamos e atualizamos playlists na sua conta do Spotify quando você solicitar. Não acessamos seu histórico de reprodução, suas músicas salvas ou outras playlists.",
+      "p1": "Se você fizer login com o Spotify ou conectar sua conta do Spotify, usamos o serviço OAuth do Spotify e a <apiLink>Spotify Web API</apiLink>. Ao conectar o Spotify para playlists, recebemos apenas seu perfil público (ID de usuário e nome de exibição), que armazenamos. Depois disso, criamos e atualizamos playlists na sua conta do Spotify quando você solicitar. Não acessamos seu histórico de reprodução, suas músicas salvas ou outras playlists.",
       "p2": "Você pode desconectar o Spotify a qualquer momento na sua página de perfil. Você também pode remover o acesso do BluPresenter nas <settingsLink>configurações da sua conta do Spotify</settingsLink>. As práticas do Spotify são regidas pela <privacyLink>Política de Privacidade</privacyLink> deles."
     },
     "youtube": {

@@ -6,12 +6,13 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
-import { createHmac } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { SpotifyService } from '../spotify.service';
 import { Schedule, Song, User } from '../../entities';
 import { IPlaylistConnection } from '../../types/playlist-connection.interface';
 import { computeTracksHash } from '../../utils/schedule-references';
 import { OrganizationsService } from '../../organizations/organizations.service';
+import { decryptToken, encryptToken } from '../../utils/token-cipher';
 
 /** The signed-in user every call acts for. */
 const USER = { id: 42, nickname: 'Matias' } as User;
@@ -22,6 +23,7 @@ describe('SpotifyService', () => {
   const STATE_SECRET = 'test-state-secret';
   const CLIENT_ID = 'client-id';
   const CLIENT_SECRET = 'client-secret';
+  const TOKEN_KEY = randomBytes(32);
 
   /**
    * What the "database" holds for the current user's spotify jsonb column.
@@ -76,6 +78,8 @@ describe('SpotifyService', () => {
                 'spotify.clientId': CLIENT_ID,
                 'spotify.clientSecret': CLIENT_SECRET,
                 'spotify.stateSecret': STATE_SECRET,
+                'playlistIntegrations.tokenEncryptionKey':
+                  TOKEN_KEY.toString('base64'),
                 'app.baseUrl': 'https://app.blu.example',
                 ...configOverrides,
               })[key],
@@ -123,6 +127,16 @@ describe('SpotifyService', () => {
   const scheduleFindOneBy = jest.fn();
   const scheduleUpdate = jest.fn();
   const songsQueryBuilder = jest.fn();
+
+  /** The spotify column of the last write, with its tokens decrypted. */
+  const lastStoredConnection = () => {
+    const [, { spotify }] = usersUpdate.mock.lastCall;
+    return {
+      ...spotify,
+      accessToken: decryptToken(spotify.accessToken, TOKEN_KEY),
+      refreshToken: decryptToken(spotify.refreshToken, TOKEN_KEY),
+    };
+  };
 
   const fetchCalls = (): [string, RequestInit][] =>
     (globalThis.fetch as jest.Mock).mock.calls as [string, RequestInit][];
@@ -188,6 +202,18 @@ describe('SpotifyService', () => {
       });
     });
 
+    it('reports not configured without the token encryption key', async () => {
+      const module = await buildModule({
+        'playlistIntegrations.tokenEncryptionKey': undefined,
+      });
+      const unconfigured = module.get<SpotifyService>(SpotifyService);
+
+      expect(await unconfigured.getStatus(USER)).toMatchObject({
+        configured: false,
+        playlistsEnabled: false,
+      });
+    });
+
     it('reports not configured (and playlists disabled) without credentials', async () => {
       const module = await buildModule({
         'spotify.clientId': undefined,
@@ -225,6 +251,14 @@ describe('SpotifyService', () => {
       const data = JSON.parse(Buffer.from(payload, 'base64url').toString());
       expect(data.uid).toBe(42);
       expect(data.exp).toBeGreaterThan(Date.now());
+    });
+
+    it('requests only the playlist scopes', async () => {
+      const { url } = await service.getConnectUrl(USER);
+
+      expect(new URL(url).searchParams.get('scope')).toBe(
+        'playlist-modify-private playlist-modify-public',
+      );
     });
 
     it('builds an authorize URL even when not connected (connecting!)', async () => {
@@ -286,16 +320,38 @@ describe('SpotifyService', () => {
       expect(status.accountId).toBe('sp-user-9');
       expect(status.accountName).toBe('Matias Spotify');
 
-      expect(usersUpdate).toHaveBeenCalledWith(42, {
-        spotify: expect.objectContaining({
-          enabled: true,
-          accessToken: 'new-access',
-          refreshToken: 'new-refresh',
-          userId: 'sp-user-9',
-          displayName: 'Matias Spotify',
-          scope: 'playlist-modify-private',
-        }),
+      expect(lastStoredConnection()).toMatchObject({
+        enabled: true,
+        accessToken: 'new-access',
+        refreshToken: 'new-refresh',
+        userId: 'sp-user-9',
+        displayName: 'Matias Spotify',
+        scope: 'playlist-modify-private',
       });
+    });
+
+    it('stores the tokens encrypted', async () => {
+      fetchMock
+        .mockImplementationOnce(async () =>
+          jsonResponse({
+            access_token: 'new-access',
+            refresh_token: 'new-refresh',
+            expires_in: 3600,
+          }),
+        )
+        .mockImplementationOnce(async () =>
+          jsonResponse({ id: 'sp-user-9', display_name: null }),
+        );
+
+      await service.completeConnect(
+        USER,
+        'auth-code',
+        makeState(42, Date.now() + 60_000),
+      );
+
+      const stored = JSON.stringify(usersUpdate.mock.lastCall);
+      expect(stored).not.toContain('new-access');
+      expect(stored).not.toContain('new-refresh');
     });
 
     it('rejects a tampered state', async () => {
@@ -713,7 +769,7 @@ describe('SpotifyService', () => {
           }),
         )
         .mockImplementationOnce(async () =>
-          jsonResponse({ error: { message: 'Rate limited' } }, 429),
+          jsonResponse({ error: { message: 'Server error' } }, 500),
         );
 
       await expect(
@@ -854,11 +910,9 @@ describe('SpotifyService', () => {
       expect(tokenBody.get('client_id')).toBe(CLIENT_ID);
       expect(tokenBody.get('client_secret')).toBe(CLIENT_SECRET);
 
-      expect(usersUpdate).toHaveBeenCalledWith(42, {
-        spotify: expect.objectContaining({
-          accessToken: 'refreshed-access',
-          refreshToken: 'rotated-refresh',
-        }),
+      expect(lastStoredConnection()).toMatchObject({
+        accessToken: 'refreshed-access',
+        refreshToken: 'rotated-refresh',
       });
 
       // The playlist write must have used the refreshed token
@@ -959,6 +1013,177 @@ describe('SpotifyService', () => {
       expect((calls[2][1]!.headers as any).Authorization).toBe(
         'Bearer forced-refresh-access',
       );
+    });
+  });
+
+  describe('stored tokens', () => {
+    const syncExistingPlaylist = () => {
+      scheduleFindOneBy.mockResolvedValue({
+        id: 1,
+        orgId: 1,
+        title: 'T',
+        date: null,
+        items: [{ type: 'song', id: 10 }],
+        references: [
+          {
+            url: 'https://open.spotify.com/playlist/pl1',
+            source: 'spotify-auto',
+            syncedBy: 42,
+          },
+        ],
+      } as any);
+      songsQueryBuilder.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        where: jest.fn().mockReturnThis(),
+        getMany: jest.fn().mockResolvedValue([
+          {
+            id: 10,
+            title: 'Song A',
+            references: [{ url: 'https://open.spotify.com/track/abc' }],
+          },
+        ]),
+      });
+      fetchMock.mockImplementationOnce(async () =>
+        jsonResponse({ snapshot_id: 's1' }),
+      );
+      return service.syncSchedulePlaylist(USER, 1, 1, {});
+    };
+
+    const authorizationOfFirstCall = () =>
+      (fetchCalls()[0][1]!.headers as any).Authorization;
+
+    it('uses tokens stored before encryption was introduced', async () => {
+      await syncExistingPlaylist();
+
+      expect(authorizationOfFirstCall()).toBe('Bearer access-token');
+    });
+
+    it('uses encrypted tokens', async () => {
+      storedConnection = {
+        ...validConnection(),
+        accessToken: encryptToken('access-token', TOKEN_KEY),
+        refreshToken: encryptToken('refresh-token', TOKEN_KEY),
+      };
+
+      await syncExistingPlaylist();
+
+      expect(authorizationOfFirstCall()).toBe('Bearer access-token');
+    });
+
+    it('treats tokens encrypted under another key as disconnected', async () => {
+      const otherKey = randomBytes(32);
+      storedConnection = {
+        ...validConnection(),
+        accessToken: encryptToken('access-token', otherKey),
+        refreshToken: encryptToken('refresh-token', otherKey),
+      };
+
+      expect(await service.getStatus(USER)).toMatchObject({
+        playlistsEnabled: true,
+        connected: false,
+      });
+    });
+
+    it('fails at boot with a malformed encryption key', async () => {
+      const module = await buildModule({
+        'playlistIntegrations.tokenEncryptionKey': 'too-short',
+      });
+
+      expect(() => module.get(SpotifyService).onModuleInit()).toThrow(
+        'TOKEN_ENCRYPTION_KEY must be 32 bytes',
+      );
+    });
+  });
+
+  describe('rate limits', () => {
+    const PLAYLIST_ITEMS_URL = 'https://api.spotify.com/v1/playlists/pl1/items';
+
+    const rateLimited = (retryAfter: string, reason?: string) =>
+      new Response(
+        JSON.stringify({
+          error: { status: 429, message: 'Too many requests', reason },
+        }),
+        { status: 429, headers: { 'Retry-After': retryAfter } },
+      );
+
+    beforeEach(() => {
+      scheduleFindOneBy.mockResolvedValue({
+        id: 1,
+        orgId: 1,
+        title: 'T',
+        date: null,
+        items: [{ type: 'song', id: 10 }],
+        references: [
+          {
+            url: 'https://open.spotify.com/playlist/pl1',
+            source: 'spotify-auto',
+            syncedBy: 42,
+          },
+        ],
+      } as any);
+      songsQueryBuilder.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        where: jest.fn().mockReturnThis(),
+        getMany: jest.fn().mockResolvedValue([
+          {
+            id: 10,
+            title: 'Song A',
+            references: [{ url: 'https://open.spotify.com/track/abc' }],
+          },
+        ]),
+      });
+    });
+
+    it('retries after the Retry-After wait', async () => {
+      fetchMock
+        .mockImplementationOnce(async () => rateLimited('0'))
+        .mockImplementationOnce(async () =>
+          jsonResponse({ snapshot_id: 's1' }),
+        );
+
+      const result = await service.syncSchedulePlaylist(USER, 1, 1, {});
+
+      expect(result.added).toBe(1);
+      expect(fetchCalls().map(([url]) => url)).toEqual([
+        PLAYLIST_ITEMS_URL,
+        PLAYLIST_ITEMS_URL,
+      ]);
+    });
+
+    it('gives up after three retries', async () => {
+      fetchMock.mockImplementation(async () => rateLimited('0'));
+
+      await expect(
+        service.syncSchedulePlaylist(USER, 1, 1, {}),
+      ).rejects.toMatchObject({
+        status: 429,
+        message:
+          'Spotify is receiving too many requests. Please try again in a few minutes.',
+      });
+      expect(fetchCalls()).toHaveLength(4);
+    });
+
+    it('does not retry when Spotify asks to wait too long', async () => {
+      fetchMock.mockImplementation(async () => rateLimited('60'));
+
+      await expect(
+        service.syncSchedulePlaylist(USER, 1, 1, {}),
+      ).rejects.toMatchObject({ status: 429 });
+      expect(fetchCalls()).toHaveLength(1);
+    });
+
+    it('does not retry an exceeded quota', async () => {
+      fetchMock.mockImplementation(async () =>
+        rateLimited('0', 'QUOTA_EXCEEDED'),
+      );
+
+      await expect(
+        service.syncSchedulePlaylist(USER, 1, 1, {}),
+      ).rejects.toMatchObject({
+        status: 429,
+        message: 'The Spotify API quota was exceeded. Please try again later.',
+      });
+      expect(fetchCalls()).toHaveLength(1);
     });
   });
 });

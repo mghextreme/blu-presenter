@@ -44,6 +44,9 @@ export default () => ({
     stateSecret:
       process.env.YOUTUBE_STATE_SECRET || process.env.YOUTUBE_CLIENT_SECRET,
   },
+  playlistIntegrations: {
+    tokenEncryptionKey: process.env.TOKEN_ENCRYPTION_KEY,
+  },
   apiDocs: {
     enabled: process.env.ENABLE_API_DOCS === 'true',
   },
