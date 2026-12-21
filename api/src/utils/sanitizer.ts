@@ -9,6 +9,7 @@ export const sanitizeScheduleItem = (item: any) => {
     id: item.id,
     index: item.index,
     title: item.title,
+    type: item.type,
     artist: item.artist,
     language: item.language,
     bpm: item.bpm,
