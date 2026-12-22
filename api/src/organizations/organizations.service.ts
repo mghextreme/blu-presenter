@@ -153,7 +153,11 @@ export class OrganizationsService {
         },
         ...(canManage && {
           secret: true,
+          // TypeORM merges joined rows by primary key: without the composite
+          // key, each member repeats once per pending invitation.
           users: {
+            orgId: true,
+            userId: true,
             role: true,
             user: {
               id: true,
