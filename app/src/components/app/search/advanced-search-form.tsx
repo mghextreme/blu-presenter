@@ -34,9 +34,13 @@ const advancedSearchFormSchema = z.object({
 
 interface AdvancedSearchFormProps {
   includeBlocks?: boolean;
+  autoFocus?: boolean;
 }
 
-export function AdvancedSearchForm({ includeBlocks = false }: Readonly<AdvancedSearchFormProps>) {
+export function AdvancedSearchForm({
+  includeBlocks = false,
+  autoFocus = false,
+}: Readonly<AdvancedSearchFormProps>) {
   const { t } = useTranslation('songs');
   const { formValues, advancedSearch, isSearching, filtersResetAt } = useSearch();
   const { songsService } = useServices();
@@ -87,7 +91,7 @@ export function AdvancedSearchForm({ includeBlocks = false }: Readonly<AdvancedS
             <FormItem className="flex-1 min-w-48">
               <FormLabel>{t('searchInput.query')}</FormLabel>
               <FormControl>
-                <Input {...field} />
+                <Input autoFocus={autoFocus} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

@@ -13,9 +13,10 @@ import PlayIcon from '@heroicons/react/24/solid/PlayIcon';
 
 type PlanSearchProps = {
   showOpen?: boolean;
+  onAdded?: () => void;
 };
 
-export function PlanSearch({ showOpen = true }: Readonly<PlanSearchProps>) {
+export function PlanSearch({ showOpen = true, onAdded }: Readonly<PlanSearchProps>) {
   const { t } = useTranslation('controller');
 
   const { songsService } = useServices();
@@ -34,6 +35,7 @@ export function PlanSearch({ showOpen = true }: Readonly<PlanSearchProps>) {
           onClick={() => {
             addToSchedule(songsService.toScheduleSong(item));
             toast.success(t('plan.search.addedToSchedule', { title: item.title }));
+            onAdded?.();
           }}
         >
           <PlusIcon className="size-3"></PlusIcon>
@@ -60,10 +62,10 @@ export function PlanSearch({ showOpen = true }: Readonly<PlanSearchProps>) {
           <TabsTrigger value="advanced">{t('plan.search.advanced')}</TabsTrigger>
         </TabsList>
         <TabsContent value="basic">
-          <BasicSearchForm includeBlocks={true} />
+          <BasicSearchForm includeBlocks={true} autoFocus />
         </TabsContent>
         <TabsContent value="advanced">
-          <AdvancedSearchForm includeBlocks={true} />
+          <AdvancedSearchForm includeBlocks={true} autoFocus />
         </TabsContent>
       </Tabs>
       <hr className="border-t border-[1px] my-3" />

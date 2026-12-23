@@ -15,9 +15,13 @@ const basicSearchFormSchema = z.object({
 
 interface BasicSearchFormProps {
   includeBlocks?: boolean;
+  autoFocus?: boolean;
 }
 
-export function BasicSearchForm({ includeBlocks = false }: Readonly<BasicSearchFormProps>) {
+export function BasicSearchForm({
+  includeBlocks = false,
+  autoFocus = false,
+}: Readonly<BasicSearchFormProps>) {
   const { t } = useTranslation('songs');
   const { search, isSearching } = useSearch();
 
@@ -54,6 +58,7 @@ export function BasicSearchForm({ includeBlocks = false }: Readonly<BasicSearchF
                 <Input
                   placeholder={t('searchInput.basicSearchPlaceholder')}
                   autoComplete="off"
+                  autoFocus={autoFocus}
                   {...field}
                 />
               </FormControl>

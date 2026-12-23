@@ -17,8 +17,8 @@ export function Controller() {
 
   const activePanel = useControllerPanels((s) => s.activePanel);
   const setActivePanel = useControllerPanels((s) => s.setActivePanel);
-  const planTab = useControllerPanels((s) => s.planTab);
-  const setPlanTab = useControllerPanels((s) => s.setPlanTab);
+  const planPage = useControllerPanels((s) => s.planPage);
+  const setPlanPage = useControllerPanels((s) => s.setPlanPage);
 
   return (
     <>
@@ -31,7 +31,7 @@ export function Controller() {
               activePanel === 'plan' && 'block',
             )}
           >
-            <PlanPanel value={planTab} onValueChange={setPlanTab} />
+            <PlanPanel page={planPage} onPageChange={setPlanPage} />
           </div>
           <div
             className={cn(

@@ -90,7 +90,7 @@ export function SchedulePanel({
         {schedule.length > 1 && (
           <Button
             className="flex-1"
-            variant={sorting ? 'default' : 'secondary'}
+            variant={sorting ? 'default' : 'outline'}
             onClick={toggleSorting}
             title={t('schedule.actions.sort')}
             type="button"
@@ -110,7 +110,7 @@ export function SchedulePanel({
         {!sorting && (
           <Button
             className="flex-1"
-            variant={'secondary'}
+            variant="outline"
             onClick={removeAllFromSchedule}
             title={t('schedule.actions.clear')}
             type="button"

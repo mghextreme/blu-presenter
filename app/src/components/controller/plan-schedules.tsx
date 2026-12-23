@@ -44,7 +44,11 @@ function getTodayString(): string {
   return `${year}-${month}-${day}`;
 }
 
-export function PlanSchedules() {
+type PlanSchedulesProps = {
+  onLoaded?: () => void;
+};
+
+export function PlanSchedules({ onLoaded }: Readonly<PlanSchedulesProps>) {
   const { t, i18n } = useTranslation('controller');
   const { schedulesService, songsService } = useServices();
   const { schedule, replaceSchedule } = useController((s) => ({
@@ -95,6 +99,7 @@ export function PlanSchedules() {
     }
     if (fullSchedule?.items) {
       replaceSchedule(songsService.resolveScheduleItems(fullSchedule.items));
+      onLoaded?.();
     }
   };
 
@@ -106,6 +111,7 @@ export function PlanSchedules() {
         onSearch={list.setQuery}
         isLoading={list.isLoading}
         placeholder={t('plan.schedules.search')}
+        autoFocus
         debounceMs={300}
       />
       <DateRangePicker

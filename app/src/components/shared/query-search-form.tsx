@@ -12,6 +12,7 @@ interface QuerySearchFormProps {
   className?: string;
   /** When set, the current input is submitted automatically after the given milliseconds of inactivity. */
   debounceMs?: number;
+  autoFocus?: boolean;
   /** Optional fields rendered between the input and the search button. */
   children?: React.ReactNode;
 }
@@ -22,6 +23,7 @@ export function QuerySearchForm({
   placeholder,
   className,
   debounceMs,
+  autoFocus = false,
   children,
 }: Readonly<QuerySearchFormProps>) {
   const { t } = useTranslation('app');
@@ -49,6 +51,7 @@ export function QuerySearchForm({
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder={placeholder}
+          autoFocus={autoFocus}
           className="flex-1"
         />
         {children}

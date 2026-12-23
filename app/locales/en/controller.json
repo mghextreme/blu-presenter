@@ -45,9 +45,10 @@
         "description": "Setting a value here will open the URL with the selected theme"
       }
     },
-    "tabs": {
-      "schedules": "Schedules",
-      "searchSongs": "Search songs",
+    "back": "Back",
+    "pages": {
+      "schedule": "Schedule",
+      "song": "Song",
       "text": "Text",
       "comment": "Comment",
       "configuration": "Configuration",

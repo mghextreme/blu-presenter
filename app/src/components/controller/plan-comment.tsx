@@ -21,7 +21,11 @@ const textFormSchema = z.object({
   title: z.string().min(2),
 });
 
-export function PlanComment() {
+type PlanCommentProps = {
+  onAdded?: () => void;
+};
+
+export function PlanComment({ onAdded }: Readonly<PlanCommentProps>) {
   const { t } = useTranslation('controller');
 
   const { addToSchedule } = useController((s) => ({ addToSchedule: s.addToSchedule }));
@@ -47,6 +51,7 @@ export function PlanComment() {
     addToSchedule(scheduleItem);
     toast.success(t('plan.comment.addedToSchedule', { title: values.title }));
     form.reset();
+    onAdded?.();
   };
 
   const handleAdd = (e?: React.BaseSyntheticEvent) => {
@@ -65,7 +70,7 @@ export function PlanComment() {
             <FormItem className="flex-1">
               <FormLabel>{t('plan.comment.input.title')}</FormLabel>
               <FormControl>
-                <Input autoComplete="off" {...field} />
+                <Input autoComplete="off" autoFocus {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

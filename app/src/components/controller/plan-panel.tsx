@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PlanPage } from '@/types';
+import { PlanHeader } from './plan-header';
+import { PlanMenu, PlanMenuEntry } from './plan-menu';
 import { PlanSchedules } from './plan-schedules';
 import { PlanSearch } from './plan-search';
 import { PlanText } from './plan-text';
@@ -12,91 +14,102 @@ import MusicalNoteIcon from '@heroicons/react/24/solid/MusicalNoteIcon';
 import Bars3BottomLeftIcon from '@heroicons/react/24/solid/Bars3BottomLeftIcon';
 import ChatBubbleLeftEllipsisIcon from '@heroicons/react/24/solid/ChatBubbleLeftEllipsisIcon';
 import PhotoIcon from '@heroicons/react/24/solid/PhotoIcon';
-import Cog6ToothIcon from '@heroicons/react/24/solid/Cog6ToothIcon';
 
 type PlanPanelProps = {
   showConfiguration?: boolean;
   showSchedules?: boolean;
   showOpen?: boolean;
-  /** Controlled active tab. When omitted the tabs manage their own state. */
-  value?: string;
-  onValueChange?: (tab: string) => void;
+  /** Controlled page. When omitted the panel manages its own navigation. */
+  page?: PlanPage;
+  onPageChange?: (page: PlanPage) => void;
+};
+
+const PAGE_TITLE_KEYS: Record<Exclude<PlanPage, 'menu'>, string> = {
+  schedules: 'plan.pages.schedule',
+  search: 'plan.pages.song',
+  text: 'plan.pages.text',
+  comment: 'plan.pages.comment',
+  media: 'plan.pages.media',
+  configuration: 'plan.pages.configuration',
 };
 
 export function PlanPanel({
   showConfiguration = true,
   showSchedules = true,
   showOpen = true,
-  value,
-  onValueChange,
+  page,
+  onPageChange,
 }: Readonly<PlanPanelProps>) {
   const { t } = useTranslation('controller');
 
-  const [internalTab, setInternalTab] = useState<string>(showSchedules ? 'schedules' : 'search');
+  const [internalPage, setInternalPage] = useState<PlanPage>('menu');
+  const currentPage = page ?? internalPage;
 
-  const handleValueChange = (tab: string) => {
-    setInternalTab(tab);
-    onValueChange?.(tab);
+  const navigate = (next: PlanPage) => {
+    setInternalPage(next);
+    onPageChange?.(next);
   };
+  const backToMenu = () => navigate('menu');
+
+  const menuEntries: PlanMenuEntry[] = [
+    ...(showSchedules
+      ? [{ page: 'schedules' as const, label: t('plan.pages.schedule'), Icon: CalendarIcon }]
+      : []),
+    { page: 'search', label: t('plan.pages.song'), Icon: MusicalNoteIcon },
+    { page: 'text', label: t('plan.pages.text'), Icon: Bars3BottomLeftIcon },
+    { page: 'comment', label: t('plan.pages.comment'), Icon: ChatBubbleLeftEllipsisIcon },
+    { page: 'media', label: t('plan.pages.media'), Icon: PhotoIcon },
+  ];
+
+  const isMenu = currentPage === 'menu';
+  const showHeader = !isMenu || showConfiguration;
 
   return (
-    <div id="plan" className="flex flex-col justify-start items-stretch p-3 h-full">
-      <Tabs
-        value={value}
-        defaultValue={value === undefined ? internalTab : undefined}
-        onValueChange={handleValueChange}
-        className="flex flex-col h-full"
-      >
-        <TabsList className="w-full">
-          {showSchedules && (
-            <TabsTrigger value="schedules" title={t('plan.tabs.schedules')}>
-              <CalendarIcon className="size-4" />
-            </TabsTrigger>
-          )}
-          <TabsTrigger value="search" title={t('plan.tabs.searchSongs')}>
-            <MusicalNoteIcon className="size-4" />
-          </TabsTrigger>
-          <TabsTrigger value="text" title={t('plan.tabs.text')}>
-            <Bars3BottomLeftIcon className="size-4" />
-          </TabsTrigger>
-          <TabsTrigger value="comment" title={t('plan.tabs.comment')}>
-            <ChatBubbleLeftEllipsisIcon className="size-4" />
-          </TabsTrigger>
-          <TabsTrigger value="media" title={t('plan.tabs.media')}>
-            <PhotoIcon className="size-4" />
-          </TabsTrigger>
-          {showConfiguration && (
-            <TabsTrigger value="configuration" title={t('plan.tabs.configuration')}>
-              <Cog6ToothIcon className="size-4" />
-            </TabsTrigger>
-          )}
-        </TabsList>
-        <hr className="border-t border-[1px]" />
-        <div className="h-full">
-          {showSchedules && (
-            <TabsContent value="schedules" className="flex flex-col justify-stretch h-full">
-              <PlanSchedules />
-            </TabsContent>
-          )}
-          <TabsContent value="search" className="flex flex-col justify-stretch h-full">
-            <PlanSearch showOpen={showOpen} />
-          </TabsContent>
-          <TabsContent value="text" className="h-full">
-            <PlanText showOpen={showOpen} />
-          </TabsContent>
-          <TabsContent value="comment" className="h-full">
-            <PlanComment />
-          </TabsContent>
-          <TabsContent value="media" className="h-full">
-            <PlanMedia showOpen={showOpen} />
-          </TabsContent>
-          {showConfiguration && (
-            <TabsContent value="configuration" className="h-full">
-              <PlanConfiguration />
-            </TabsContent>
-          )}
-        </div>
-      </Tabs>
+    <div id="plan" className="flex flex-col gap-3 p-3 h-full">
+      {showHeader && (
+        <>
+          <PlanHeader
+            title={isMenu ? t('tabs.plan') : t(PAGE_TITLE_KEYS[currentPage])}
+            onBack={isMenu ? undefined : backToMenu}
+            onOpenConfiguration={
+              showConfiguration && currentPage !== 'configuration'
+                ? () => navigate('configuration')
+                : undefined
+            }
+          />
+          <hr className="border-t" />
+        </>
+      )}
+      <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
+        {isMenu ? (
+          <PlanMenu entries={menuEntries} onSelect={navigate} />
+        ) : (
+          <PlanPageContent page={currentPage} showOpen={showOpen} onDone={backToMenu} />
+        )}
+      </div>
     </div>
   );
+}
+
+type PlanPageContentProps = {
+  page: Exclude<PlanPage, 'menu'>;
+  showOpen: boolean;
+  onDone: () => void;
+};
+
+function PlanPageContent({ page, showOpen, onDone }: Readonly<PlanPageContentProps>) {
+  switch (page) {
+    case 'schedules':
+      return <PlanSchedules onLoaded={onDone} />;
+    case 'search':
+      return <PlanSearch showOpen={showOpen} onAdded={onDone} />;
+    case 'text':
+      return <PlanText showOpen={showOpen} onAdded={onDone} />;
+    case 'comment':
+      return <PlanComment onAdded={onDone} />;
+    case 'media':
+      return <PlanMedia showOpen={showOpen} onAdded={onDone} />;
+    case 'configuration':
+      return <PlanConfiguration />;
+  }
 }

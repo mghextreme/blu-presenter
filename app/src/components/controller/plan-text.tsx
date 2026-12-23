@@ -20,6 +20,7 @@ import PlayIcon from '@heroicons/react/24/solid/PlayIcon';
 
 type PlanTextProps = {
   showOpen?: boolean;
+  onAdded?: () => void;
 };
 
 const textFormSchema = z.object({
@@ -27,7 +28,7 @@ const textFormSchema = z.object({
   subtitle: z.string().optional(),
 });
 
-export function PlanText({ showOpen = true }: Readonly<PlanTextProps>) {
+export function PlanText({ showOpen = true, onAdded }: Readonly<PlanTextProps>) {
   const { t } = useTranslation('controller');
 
   const { addToSchedule, setScheduleItem } = useController((s) => ({
@@ -70,6 +71,7 @@ export function PlanText({ showOpen = true }: Readonly<PlanTextProps>) {
     addToSchedule(scheduleItem);
     toast.success(t('plan.text.addedToSchedule', { title: values.title }));
     form.reset();
+    onAdded?.();
   };
 
   const open = async (values: z.infer<typeof textFormSchema>) => {
@@ -97,7 +99,7 @@ export function PlanText({ showOpen = true }: Readonly<PlanTextProps>) {
             <FormItem className="flex-1">
               <FormLabel>{t('plan.text.input.title')}</FormLabel>
               <FormControl>
-                <Input autoComplete="off" {...field} />
+                <Input autoComplete="off" autoFocus {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

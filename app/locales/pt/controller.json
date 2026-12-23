@@ -45,9 +45,10 @@
         "description": "Definindo este campo abrirá a URL com o tema selecionado"
       }
     },
-    "tabs": {
-      "schedules": "Programações",
-      "searchSongs": "Buscar músicas",
+    "back": "Voltar",
+    "pages": {
+      "schedule": "Programação",
+      "song": "Música",
       "text": "Texto",
       "comment": "Comentário",
       "configuration": "Configurações",
