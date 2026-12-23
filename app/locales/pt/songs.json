@@ -48,7 +48,6 @@
     "notesPlaceholder": "Detalhes sobre esta versão da música"
   },
   "searchInput": {
-    "query": "Termo de busca",
     "languages": "Idiomas",
     "organizations": "Organizações",
     "searchPublicArchive": "Usar acervo público?",
@@ -62,7 +61,9 @@
     "tags": "Tags",
     "tagsPlaceholder": "Selecionar tags",
     "tagsSearch": "Buscar tags",
-    "tagsEmpty": "Nenhuma tag encontrada"
+    "tagsEmpty": "Nenhuma tag encontrada",
+    "filters": "Filtros",
+    "filtersWithCount": "Filtros ({{count}})"
   },
   "actions": {
     "search": "Buscar",

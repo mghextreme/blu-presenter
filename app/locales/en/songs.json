@@ -48,7 +48,6 @@
     "notesPlaceholder": "Details about this version of the song"
   },
   "searchInput": {
-    "query": "Search query",
     "languages": "Languages",
     "organizations": "Organizations",
     "searchPublicArchive": "Use public archive?",
@@ -62,7 +61,9 @@
     "tags": "Tags",
     "tagsPlaceholder": "Select tags",
     "tagsSearch": "Search tags",
-    "tagsEmpty": "No tags found"
+    "tagsEmpty": "No tags found",
+    "filters": "Filters",
+    "filtersWithCount": "Filters ({{count}})"
   },
   "actions": {
     "search": "Search",

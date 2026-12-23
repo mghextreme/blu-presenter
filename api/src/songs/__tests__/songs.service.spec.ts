@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
+import { In, IsNull, Or } from 'typeorm';
 import {
   BadRequestException,
   ForbiddenException,
@@ -200,6 +201,29 @@ describe('SongsService.advancedSearch', () => {
 
     expect(queryBuilder.addSelect).not.toHaveBeenCalled();
     expect(queryBuilder.orderBy).toHaveBeenCalledWith('title', 'ASC');
+  });
+
+  const searchedOrgIds = () => queryBuilder.where.mock.calls[0][0][0].orgId;
+
+  it("searches all of the user's organizations when none is selected", async () => {
+    await service.advancedSearch({} as any, USER);
+
+    expect(searchedOrgIds()).toEqual(In([1]));
+  });
+
+  it('searches only the public archive when it is the only selection', async () => {
+    await service.advancedSearch({ searchPublicArchive: true } as any, USER);
+
+    expect(searchedOrgIds()).toEqual(IsNull());
+  });
+
+  it('adds the public archive to the selected organizations', async () => {
+    await service.advancedSearch(
+      { organizations: [1], searchPublicArchive: true } as any,
+      USER,
+    );
+
+    expect(searchedOrgIds()).toEqual(Or(In([1]), IsNull()));
   });
 
   it('matches songs that have any of the selected tags', async () => {

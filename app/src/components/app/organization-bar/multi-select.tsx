@@ -55,16 +55,6 @@ export function OrganizationBarFilter({
           return <span className="truncate">{placeholder}</span>;
         }
 
-        const publicArchiveOnly =
-          selectedOptions.length === 1 && selectedOptions[0].value === PUBLIC_ARCHIVE_VALUE;
-        if (publicArchiveOnly) {
-          return (
-            <span className="truncate">
-              {t('all')} + {t('publicArchive')}
-            </span>
-          );
-        }
-
         const labels = selectedOptions.map((option) => option.label).join(', ');
         return <span className="truncate">{labels}</span>;
       }}

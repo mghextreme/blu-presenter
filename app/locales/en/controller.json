@@ -7,8 +7,6 @@
   },
   "plan": {
     "search": {
-      "basic": "Basic",
-      "advanced": "Advanced",
       "addedToSchedule": "\"{{title}}\" added to schedule"
     },
     "text": {

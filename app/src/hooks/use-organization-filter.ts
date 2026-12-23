@@ -57,7 +57,14 @@ export function resolveFilter(userOrganizations: IOrganization[]): OrganizationF
 
 /** Maps the stored organization ids back to organizations, resolving them against the user's orgs (drops unknown ids). A `null` entry represents the public archive. */
 export function filterToSelection(userOrganizations: IOrganization[]): OptionalOrganization[] {
-  const { organizations, searchPublicArchive } = resolveFilter(userOrganizations);
+  return selectionFromFilter(resolveFilter(userOrganizations), userOrganizations);
+}
+
+/** Maps a filter to the organizations it selects, dropping ids the user does not belong to. A `null` entry represents the public archive. */
+export function selectionFromFilter(
+  { organizations, searchPublicArchive }: OrganizationFilter,
+  userOrganizations: IOrganization[],
+): OptionalOrganization[] {
   const selected = (organizations ?? [])
     .map((id) => userOrganizations.find((org) => org.id === id))
     .filter((org): org is IOrganization => !!org);

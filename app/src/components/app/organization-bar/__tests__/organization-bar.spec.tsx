@@ -121,4 +121,16 @@ describe('OrganizationBar', () => {
 
     expect(onOrganizationsChange).toHaveBeenCalledWith([null]);
   });
+
+  it('names only the public archive when it is the only selection', () => {
+    render(
+      <OrganizationBar
+        organizations={[{ id: 1, name: 'Org One' }, null]}
+        selected={[null]}
+        multiselect
+      />,
+    );
+
+    expect(screen.getByRole('combobox')).toHaveTextContent(/^publicArchive$/);
+  });
 });
