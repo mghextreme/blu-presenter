@@ -48,6 +48,13 @@ function useSidebar() {
   return context;
 }
 
+function isEditableElement(target: EventTarget | null) {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+  );
+}
+
 function SidebarProvider({
   defaultOpen = true,
   open: openProp,
@@ -55,15 +62,12 @@ function SidebarProvider({
   className,
   style,
   children,
-  keyboardShortcut = true,
   persistOpenState = true,
   ...props
 }: React.ComponentProps<'div'> & {
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Toggle with Ctrl/Cmd+B. Turn off where the page already uses that shortcut. */
-  keyboardShortcut?: boolean;
   /** Remember the open state for the next visit. */
   persistOpenState?: boolean;
 }) {
@@ -97,9 +101,10 @@ function SidebarProvider({
 
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
-    if (!keyboardShortcut) return;
-
     const handleKeyDown = (event: KeyboardEvent) => {
+      // A page's own Ctrl+B (the controller's blank screen) runs first on the document and
+      // prevents the default; text fields keep the key for themselves.
+      if (event.defaultPrevented || isEditableElement(event.target)) return;
       if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
         toggleSidebar();
@@ -108,7 +113,7 @@ function SidebarProvider({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [keyboardShortcut, toggleSidebar]);
+  }, [toggleSidebar]);
 
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.

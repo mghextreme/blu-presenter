@@ -84,7 +84,7 @@ export function PlanPanel({
         {isMenu ? (
           <PlanMenu entries={menuEntries} onSelect={navigate} />
         ) : (
-          <PlanPageContent page={currentPage} showOpen={showOpen} onDone={backToMenu} />
+          <PlanPageContent page={currentPage} showOpen={showOpen} onScheduleLoaded={backToMenu} />
         )}
       </div>
     </div>
@@ -94,21 +94,22 @@ export function PlanPanel({
 type PlanPageContentProps = {
   page: Exclude<PlanPage, 'menu'>;
   showOpen: boolean;
-  onDone: () => void;
+  onScheduleLoaded: () => void;
 };
 
-function PlanPageContent({ page, showOpen, onDone }: Readonly<PlanPageContentProps>) {
+/** Pages stay open after adding, so several items can be added in a row; loading a whole schedule is done. */
+function PlanPageContent({ page, showOpen, onScheduleLoaded }: Readonly<PlanPageContentProps>) {
   switch (page) {
     case 'schedules':
-      return <PlanSchedules onLoaded={onDone} />;
+      return <PlanSchedules onLoaded={onScheduleLoaded} />;
     case 'search':
-      return <PlanSearch showOpen={showOpen} onAdded={onDone} />;
+      return <PlanSearch showOpen={showOpen} />;
     case 'text':
-      return <PlanText showOpen={showOpen} onAdded={onDone} />;
+      return <PlanText showOpen={showOpen} />;
     case 'comment':
-      return <PlanComment onAdded={onDone} />;
+      return <PlanComment />;
     case 'media':
-      return <PlanMedia showOpen={showOpen} onAdded={onDone} />;
+      return <PlanMedia showOpen={showOpen} />;
     case 'configuration':
       return <PlanConfiguration />;
   }

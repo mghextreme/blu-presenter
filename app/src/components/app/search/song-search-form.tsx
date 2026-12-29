@@ -39,8 +39,15 @@ export function SongSearchForm({
   onResetFilters,
 }: Readonly<SongSearchFormProps>) {
   const { t } = useTranslation('songs');
-  const { formValues, organizationFilter, search, resetFilters, isSearching, filtersResetAt } =
-    useSearch();
+  const {
+    formValues,
+    query: lastQuery,
+    organizationFilter,
+    search,
+    resetFilters,
+    isSearching,
+    filtersResetAt,
+  } = useSearch();
   const { songsService } = useServices();
   const userOrganizations = useAuth((s) => s.organizations);
   const organizationOptions: OptionalOrganization[] = [...userOrganizations, null];
@@ -49,7 +56,7 @@ export function SongSearchForm({
   const form = useForm<SongSearchFormValues>({
     resolver: zodResolver(songSearchFormSchema),
     defaultValues: {
-      query: '',
+      query: lastQuery ?? '',
       languages: formValues.languages ?? [],
       tags: formValues.tags ?? [],
       organizations: selectionFromFilter(organizationFilter, userOrganizations),

@@ -48,7 +48,8 @@ export function OrganizationBar({
 
   const content = (
     <>
-      <div className="flex min-w-0 items-center gap-2">
+      {/* The 12rem basis decides when the buttons need a row of their own; until then this side shrinks. */}
+      <div className="flex min-w-0 grow basis-48 items-center gap-2">
         {editable ? (
           <OrganizationBarSelector
             organizations={organizations}
@@ -66,7 +67,11 @@ export function OrganizationBar({
           <OrganizationBarLabel organizations={organizations} subtitle={subtitle} />
         )}
       </div>
-      {children && <div className="ml-auto flex shrink-0 items-center gap-2">{children}</div>}
+      {children && (
+        <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2">
+          {children}
+        </div>
+      )}
     </>
   );
 
@@ -80,7 +85,9 @@ export function OrganizationBar({
         </div>
       }
     >
-      <div className={cn(pageColumn(width), 'flex h-full items-center gap-2')}>{content}</div>
+      <div className={cn(pageColumn(width), 'flex min-h-14 flex-wrap items-center gap-2 py-2')}>
+        {content}
+      </div>
     </AppHeaderPortal>
   );
 }

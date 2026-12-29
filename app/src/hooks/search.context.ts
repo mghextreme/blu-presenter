@@ -16,6 +16,8 @@ export type SongSearchOptions = SongFilterValues & {
 export type SearchProviderState = {
   /** Languages and tags of the last search, restored from the previous visit. */
   formValues: SongFilterValues;
+  /** Text of the last search, so a form mounted again shows what the results are for. */
+  query?: string;
   organizationFilter: OrganizationFilter;
   search: (query: string | undefined, options: SongSearchOptions) => Promise<void>;
   setOrganizationFilter: (filter: OrganizationFilter) => Promise<void>;

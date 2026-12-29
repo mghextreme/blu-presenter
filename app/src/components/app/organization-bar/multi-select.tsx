@@ -49,7 +49,7 @@ export function OrganizationBarFilter({
       placeholder={t('all')}
       searchText={t('searchPlaceholder')}
       emptyText={t('searchNoneFound')}
-      className="min-w-48 max-w-96"
+      className="w-auto min-w-32 max-w-96 shrink"
       summaryRenderFunction={(selectedOptions, placeholder) => {
         if (selectedOptions.length === 0) {
           return <span className="truncate">{placeholder}</span>;

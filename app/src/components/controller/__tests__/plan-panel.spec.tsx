@@ -13,10 +13,10 @@ vi.mock('../plan-schedules', () => ({
   ),
 }));
 vi.mock('../plan-search', () => ({
-  PlanSearch: ({ onAdded }: { onAdded: () => void }) => <button onClick={onAdded}>Add song</button>,
+  PlanSearch: () => <button>Add song</button>,
 }));
 vi.mock('../plan-text', () => ({
-  PlanText: ({ onAdded }: { onAdded: () => void }) => <button onClick={onAdded}>Add text</button>,
+  PlanText: () => <button>Add text</button>,
 }));
 vi.mock('../plan-comment', () => ({
   PlanComment: () => <p>Comment form</p>,
@@ -75,16 +75,26 @@ describe('PlanPanel', () => {
   it.each([
     ['plan.pages.song', 'Add song'],
     ['plan.pages.text', 'Add text'],
-    ['plan.pages.schedule', 'Load schedule'],
-  ])('returns to the menu after %s adds an item', async (page, action) => {
+  ])('stays on %s after adding, so several items can be added in a row', async (page, action) => {
     const user = userEvent.setup();
     render(<PlanPanel />);
 
     await user.click(screen.getByRole('button', { name: page }));
     await user.click(screen.getByRole('button', { name: action }));
 
-    expect(screen.queryByRole('button', { name: action })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: page })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: page })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: action })).toBeInTheDocument();
+  });
+
+  it('returns to the menu once a whole schedule is loaded', async () => {
+    const user = userEvent.setup();
+    render(<PlanPanel />);
+
+    await user.click(screen.getByRole('button', { name: 'plan.pages.schedule' }));
+    await user.click(screen.getByRole('button', { name: 'Load schedule' }));
+
+    expect(screen.queryByRole('button', { name: 'Load schedule' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'plan.pages.schedule' })).toBeInTheDocument();
   });
 
   it('hides schedules and configuration when disabled', () => {

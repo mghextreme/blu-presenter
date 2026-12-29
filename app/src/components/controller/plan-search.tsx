@@ -11,10 +11,9 @@ import PlayIcon from '@heroicons/react/24/solid/PlayIcon';
 
 type PlanSearchProps = {
   showOpen?: boolean;
-  onAdded?: () => void;
 };
 
-export function PlanSearch({ showOpen = true, onAdded }: Readonly<PlanSearchProps>) {
+export function PlanSearch({ showOpen = true }: Readonly<PlanSearchProps>) {
   const { t } = useTranslation('controller');
 
   const { songsService } = useServices();
@@ -33,7 +32,6 @@ export function PlanSearch({ showOpen = true, onAdded }: Readonly<PlanSearchProp
           onClick={() => {
             addToSchedule(songsService.toScheduleSong(item));
             toast.success(t('plan.search.addedToSchedule', { title: item.title }));
-            onAdded?.();
           }}
         >
           <PlusIcon className="size-3"></PlusIcon>

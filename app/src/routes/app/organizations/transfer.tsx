@@ -100,7 +100,9 @@ export function TransferOrganization() {
                     {members.map((member) => (
                       <CommandItem
                         value={member.id.toString()}
-                        keywords={[member.name, member.email]}
+                        keywords={[member.name, member.email].filter(
+                          (keyword): keyword is string => !!keyword,
+                        )}
                         key={member.id}
                         onSelect={() => {
                           setSelectedMember(member);

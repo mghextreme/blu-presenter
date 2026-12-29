@@ -36,6 +36,14 @@ export const useOrganizationFilter = create<OrganizationFilterState>()(
         searchPublicArchive: state.searchPublicArchive,
       }),
       storage: createJSONStorage(() => localStorage),
+      // Before version 1 the public archive alone meant "all my organizations plus the archive";
+      // it now means only the archive, so that old selection is cleared instead of hiding the user's songs.
+      version: 1,
+      migrate: (persisted) => {
+        const filter = (persisted ?? {}) as OrganizationFilter;
+        const isArchiveOnly = filter.searchPublicArchive && !filter.organizations?.length;
+        return (isArchiveOnly ? {} : filter) as OrganizationFilterState;
+      },
     },
   ),
 );

@@ -145,7 +145,7 @@ export const ScrollingSongVisualizer = forwardRef(
       }
     };
     const onPositionSourceChange = useEffectEvent(updatePosition);
-    useEffect(() => onPositionSourceChange(), [selection, scheduleSong]);
+    useEffect(() => onPositionSourceChange(), [selection, scheduleSong, fontSize]);
 
     const update = () => {
       updateFontSize();

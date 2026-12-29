@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { In, IsNull, Or } from 'typeorm';
+import { FindOperator } from 'typeorm';
 import {
   BadRequestException,
   ForbiddenException,
@@ -16,6 +16,25 @@ const VALID_TEXT =
   '---\nschemaVersion: 1\nlanguage: en\n---\n\n# Amazing Grace\n## John Newton\n\n### [V1] Verse 1\n* F#            A#m\n- Amazing grace, how sweet the sound\n';
 
 const USER = { id: 42 } as User;
+
+/** Evaluates the TypeORM operators the search builds for orgId against one song's orgId. */
+function matchesOrgId(
+  condition: FindOperator<unknown>,
+  orgId: number | null,
+): boolean {
+  switch (condition.type) {
+    case 'in':
+      return (condition.value as (number | null)[]).includes(orgId);
+    case 'isNull':
+      return orgId === null;
+    case 'or':
+      return (condition.value as FindOperator<unknown>[]).some((operand) =>
+        matchesOrgId(operand, orgId),
+      );
+    default:
+      throw new Error(`Unexpected orgId condition: ${condition.type}`);
+  }
+}
 
 describe('SongsService.importText', () => {
   let service: SongsService;
@@ -127,6 +146,7 @@ describe('SongsService.advancedSearch', () => {
     queryBuilder.getMany = jest.fn().mockResolvedValue([]);
     mockUsersService.findUserOrganizations.mockResolvedValue([
       { organization: { id: 1 }, role: 'owner' },
+      { organization: { id: 2 }, role: 'member' },
     ]);
 
     const module: TestingModule = await Test.createTestingModule({
@@ -203,18 +223,26 @@ describe('SongsService.advancedSearch', () => {
     expect(queryBuilder.orderBy).toHaveBeenCalledWith('title', 'ASC');
   });
 
-  const searchedOrgIds = () => queryBuilder.where.mock.calls[0][0][0].orgId;
+  /**
+   * Which songs the organization condition lets through, by their orgId (null is the public
+   * archive). The user belongs to organizations 1 and 2, not 3.
+   */
+  const searchedOrganizations = () => {
+    const condition: FindOperator<unknown> =
+      queryBuilder.where.mock.calls[0][0][0].orgId;
+    return [1, 2, 3, null].filter((orgId) => matchesOrgId(condition, orgId));
+  };
 
   it("searches all of the user's organizations when none is selected", async () => {
     await service.advancedSearch({} as any, USER);
 
-    expect(searchedOrgIds()).toEqual(In([1]));
+    expect(searchedOrganizations()).toEqual([1, 2]);
   });
 
   it('searches only the public archive when it is the only selection', async () => {
     await service.advancedSearch({ searchPublicArchive: true } as any, USER);
 
-    expect(searchedOrgIds()).toEqual(IsNull());
+    expect(searchedOrganizations()).toEqual([null]);
   });
 
   it('adds the public archive to the selected organizations', async () => {
@@ -223,7 +251,7 @@ describe('SongsService.advancedSearch', () => {
       USER,
     );
 
-    expect(searchedOrgIds()).toEqual(Or(In([1]), IsNull()));
+    expect(searchedOrganizations()).toEqual([1, null]);
   });
 
   it('matches songs that have any of the selected tags', async () => {

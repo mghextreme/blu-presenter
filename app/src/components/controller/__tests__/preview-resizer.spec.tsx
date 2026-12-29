@@ -25,7 +25,9 @@ const renderResizer = () => {
 describe('PreviewResizer', () => {
   beforeAll(() => {
     // jsdom has no pointer capture.
-    Element.prototype.setPointerCapture ??= () => {};
+    if (!('setPointerCapture' in Element.prototype)) {
+      Object.assign(Element.prototype, { setPointerCapture: vi.fn() });
+    }
   });
 
   it('resizes while dragging, within the minimum and maximum height', () => {

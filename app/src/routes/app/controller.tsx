@@ -26,7 +26,7 @@ export function Controller() {
   const panelClassName = (panel: ControllerPanel) =>
     cn(
       'hidden min-w-0 overflow-hidden rounded bg-background lg:block lg:w-1/3',
-      activePanel === panel && 'block flex-1',
+      activePanel === panel && 'block max-lg:flex-1',
     );
 
   return (

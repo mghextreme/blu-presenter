@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vite-plus/test';
+import { STORAGE_KEYS } from '@/lib/storage-keys';
 
 import {
   filterToSelection,
@@ -46,5 +47,39 @@ describe('useOrganizationFilter', () => {
     expect(resolveFilter(orgs)).toEqual({});
     expect(useOrganizationFilter.getState().organizations).toBeUndefined();
     expect(filterToSelection(orgs)).toEqual([]);
+  });
+});
+
+const restore = async (state: object, version: number) => {
+  localStorage.setItem(STORAGE_KEYS.organizationFilter, JSON.stringify({ state, version }));
+  await useOrganizationFilter.persist.rehydrate();
+  const { organizations, searchPublicArchive } = useOrganizationFilter.getState();
+  return { organizations, searchPublicArchive };
+};
+
+describe('stored organization filter', () => {
+  beforeEach(() => {
+    useOrganizationFilter.getState().reset();
+  });
+
+  it('clears an old "public archive" selection, which used to include all of the user\'s organizations', async () => {
+    expect(await restore({ searchPublicArchive: true }, 0)).toEqual({
+      organizations: undefined,
+      searchPublicArchive: undefined,
+    });
+  });
+
+  it('keeps old selections that name organizations', async () => {
+    expect(await restore({ organizations: [3], searchPublicArchive: true }, 0)).toEqual({
+      organizations: [3],
+      searchPublicArchive: true,
+    });
+  });
+
+  it('keeps a "public archive only" selection saved with the current meaning', async () => {
+    expect(await restore({ searchPublicArchive: true }, 1)).toEqual({
+      organizations: undefined,
+      searchPublicArchive: true,
+    });
   });
 });

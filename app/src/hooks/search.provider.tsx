@@ -97,6 +97,7 @@ export const SearchProvider = ({
 
     return {
       formValues,
+      query: request?.query,
       organizationFilter,
       search: async (query, { languages, tags, includeBlocks, organizationFilter: nextFilter }) => {
         setAndStoreFormValues({ languages, tags });

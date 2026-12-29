@@ -37,7 +37,7 @@ export function OrganizationBarSelector({
       {subtitle && <span className="text-sm text-nowrap">{subtitle}</span>}
       <Popover open={openSelector} onOpenChange={setOpenSelector}>
         <PopoverTrigger asChild>
-          <Button variant="outline" className="justify-between max-w-48">
+          <Button variant="outline" className="min-w-0 max-w-48 shrink justify-between">
             <span className="truncate">{selected?.name || t('defaultName')}</span>
             <ChevronDownIcon className="size-3 shrink-0 opacity-50 ms-2" />
           </Button>

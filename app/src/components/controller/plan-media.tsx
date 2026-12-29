@@ -14,7 +14,6 @@ import FolderIcon from '@heroicons/react/24/solid/FolderIcon';
 
 type PlanMediaProps = {
   showOpen?: boolean;
-  onAdded?: () => void;
 };
 
 type PickedMedia = {
@@ -23,7 +22,7 @@ type PickedMedia = {
   mimeType: string;
 };
 
-export function PlanMedia({ showOpen = true, onAdded }: Readonly<PlanMediaProps>) {
+export function PlanMedia({ showOpen = true }: Readonly<PlanMediaProps>) {
   const { t } = useTranslation('controller');
 
   const { addToSchedule, setScheduleItem } = useController((s) => ({
@@ -53,7 +52,6 @@ export function PlanMedia({ showOpen = true, onAdded }: Readonly<PlanMediaProps>
     toast.success(t('plan.media.addedToSchedule', { title: item.title }));
     setPicked(undefined);
     setTitle('');
-    onAdded?.();
   };
 
   const open = () => {

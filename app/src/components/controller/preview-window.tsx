@@ -48,6 +48,8 @@ const defaultRatioOptions = [
   },
 ];
 
+const MIN_PREVIEW_HEIGHT_PX = 48;
+
 function ratioToNumber(ratio: string): number {
   const [width, height] = ratio.split('/').map(Number);
   return width > 0 && height > 0 ? width / height : 16 / 9;
@@ -173,13 +175,20 @@ export function PreviewWindow({
   const containerRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
-  const [toolbarHeight, setToolbarHeight] = useState(0);
+  const [overlaidToolbarHeight, setOverlaidToolbarHeight] = useState<number | undefined>();
   useElementResize(containerRef, () => setContainerWidth(containerRef.current?.clientWidth ?? 0));
-  useElementResize(toolbarRef, () => setToolbarHeight(toolbarRef.current?.offsetHeight ?? 0));
+  useElementResize(toolbarRef, () => {
+    const toolbar = toolbarRef.current;
+    const overlay = toolbar?.parentElement;
+    if (!toolbar || !overlay) return;
+    // On small screens the buttons sit above the preview instead of over it.
+    const isOverlaid = getComputedStyle(overlay).position === 'absolute';
+    setOverlaidToolbarHeight(isOverlaid ? toolbar.offsetHeight : undefined);
+  });
 
-  // The tallest preview shows the slide whole; the shortest still fits the buttons over it.
+  // The tallest preview shows the slide whole; the shortest still fits the buttons laid over it.
   const fullHeight = containerWidth / ratioToNumber(previewRatio);
-  const minHeight = Math.min(toolbarHeight, fullHeight);
+  const minHeight = Math.min(overlaidToolbarHeight ?? MIN_PREVIEW_HEIGHT_PX, fullHeight);
   const height = Math.min(fullHeight, Math.max(minHeight, previewScale * fullHeight));
   const isSized = resizable && fullHeight > 0;
 

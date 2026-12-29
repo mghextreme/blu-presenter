@@ -67,6 +67,12 @@ describe('SongSearchForm', () => {
     expect(screen.queryByText('searchInput.organizations')).not.toBeInTheDocument();
   });
 
+  it('shows the query of the results it opens on', () => {
+    renderForm({}, { query: 'grace' });
+
+    expect(screen.getByPlaceholderText('searchInput.basicSearchPlaceholder')).toHaveValue('grace');
+  });
+
   it('searches with the query and the restored languages', async () => {
     const user = userEvent.setup();
     renderForm({ includeBlocks: true }, { formValues: { languages: ['en'] } });

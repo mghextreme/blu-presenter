@@ -14,14 +14,9 @@ export function ControllerLayout() {
     <ProtectedRoute>
       <ControllerProvider storeState={true}>
         <BroadcastProvider>
-          {/* Ctrl+B blanks the projector here, and the controller needs the room: the
-              navigation starts hidden and keeps its own open state out of the rest of the app. */}
-          <SidebarProvider
-            defaultOpen={false}
-            keyboardShortcut={false}
-            persistOpenState={false}
-            className="h-svh"
-          >
+          {/* The controller needs the room: the navigation starts hidden, and opening it
+              here doesn't change how it starts on the other pages. */}
+          <SidebarProvider defaultOpen={false} persistOpenState={false} className="h-svh">
             <AppSidebar collapsible="offcanvas" />
             <SidebarInset className="min-w-0 overflow-hidden">
               <ControllerHeader />
