@@ -89,7 +89,7 @@ export function EditMember() {
   }
 
   return (
-    <PageContent>
+    <PageContent width="narrow">
       <title>
         {t('title.member', {
           member: data.name || data.email,
@@ -99,7 +99,7 @@ export function EditMember() {
       <Form {...form}>
         {/*
         // @ts-expect-error //TODO investigar  */}
-        <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-lg space-y-3">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
           <FormItem>
             <FormLabel>{t('input.name')}</FormLabel>
             <Input value={data.name} disabled />

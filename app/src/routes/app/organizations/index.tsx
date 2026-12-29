@@ -296,13 +296,14 @@ function OrganizationPage({ organization, edit }: Readonly<OrganizationPageProps
           ' - BluPresenter'}
       </title>
       <OrganizationBar
+        width="narrow"
         organizations={edit ? organizations : []}
         selected={edit ? [organization] : []}
         editable={edit}
         subtitle={edit ? undefined : t('add.title')}
         onOrganizationsChange={edit ? onOrganizationSelected : undefined}
       />
-      <PageContent>
+      <PageContent width="narrow">
         {isPersonalSpace && (
           <Alert className="mb-6">
             <AlertTitle>{t('warning.personalSpace.title')}</AlertTitle>
@@ -313,7 +314,7 @@ function OrganizationPage({ organization, edit }: Readonly<OrganizationPageProps
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit((values) => saveOrganization.mutate(values))}
-              className="max-w-lg space-y-3"
+              className="space-y-3"
             >
               <FormField
                 control={form.control}

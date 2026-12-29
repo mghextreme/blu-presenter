@@ -5,13 +5,15 @@ export function BluPresenterLogo({
   linkTo,
   linkClassName,
   className,
+  onClick,
 }: Readonly<{
   linkTo: string;
   linkClassName?: string;
   className?: string;
+  onClick?: () => void;
 }>) {
   return (
-    <Link to={linkTo} className={cn('text-2xl', linkClassName)}>
+    <Link to={linkTo} onClick={onClick} className={cn('text-2xl', linkClassName)}>
       <svg
         viewBox="0 0 353 48"
         version="1.1"

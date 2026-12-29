@@ -147,12 +147,12 @@ export function Profile() {
   });
 
   return (
-    <PageContent>
+    <PageContent width="narrow">
       <title>{t('title') + ' - BluPresenter'}</title>
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit((values) => updateProfile.mutate(values))}
-          className="max-w-lg space-y-3"
+          className="space-y-3"
         >
           <FormField
             control={form.control}
@@ -213,7 +213,7 @@ export function Profile() {
       </Form>
 
       <h2 className="text-2xl mt-6 mb-4">{t('connectedAccounts.title')}</h2>
-      <div className="max-w-lg space-y-3">
+      <div className="space-y-3">
         <GoogleConnection identities={identities} />
 
         <SpotifyConnection identities={identities} />
@@ -225,7 +225,7 @@ export function Profile() {
           <Form {...passwordChangeForm}>
             <form
               onSubmit={passwordChangeForm.handleSubmit((values) => changePassword.mutate(values))}
-              className="max-w-lg space-y-3"
+              className="space-y-3"
             >
               <FormField
                 control={passwordChangeForm.control}
@@ -286,7 +286,7 @@ export function Profile() {
           <Form {...setPasswordForm}>
             <form
               onSubmit={setPasswordForm.handleSubmit((values) => setPassword.mutate(values))}
-              className="max-w-lg space-y-3"
+              className="space-y-3"
             >
               <FormField
                 control={setPasswordForm.control}

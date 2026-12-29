@@ -16,7 +16,10 @@
     "schedules": "Schedules",
     "profile": "Profile",
     "themes": "Themes",
-    "sessions": "Sessions"
+    "sessions": "Sessions",
+    "toggle": "Toggle menu",
+    "navigation": "Navigation",
+    "navigationDescription": "Main app navigation"
   },
   "invitations": {
     "title": "Pending invitations"

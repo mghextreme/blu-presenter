@@ -43,7 +43,7 @@ export function SongViewer({ song, showReferences = true, children }: Readonly<S
         </Toggle>
       )}
       {viewMode === 'chords' && <SongMetaLine key={song.id} song={song} />}
-      <div className={cn('max-w-lg space-y-3', viewMode === 'chords' && 'font-source-code-pro')}>
+      <div className={cn('space-y-3', viewMode === 'chords' && 'font-source-code-pro')}>
         {song.blocks?.map((block, ix) => (
           <div
             key={`block-${ix}`}

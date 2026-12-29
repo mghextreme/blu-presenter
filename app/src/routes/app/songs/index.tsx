@@ -1,4 +1,7 @@
-import { Link, useLoaderData } from 'react-router';
+import ArrowUpTrayIcon from '@heroicons/react/24/solid/ArrowUpTrayIcon';
+import PlusIcon from '@heroicons/react/24/solid/PlusIcon';
+import { ToolbarLinkButton } from '@/components/app/toolbar-link-button';
+import { useLoaderData } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -16,7 +19,6 @@ import {
   useOrganizationFilter,
 } from '@/hooks/use-organization-filter';
 import { PageContent } from '@/components/shared/page-content';
-import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
 import { useSongListConfig } from '@/hooks/useSongListConfig';
 
@@ -87,12 +89,12 @@ function SongsContent({ userOrganizations }: Readonly<{ userOrganizations: IOrga
         multiselect
         onOrganizationsChange={handleOrganizationsChange}
       >
-        <Button asChild>
-          <Link to="/app/songs/add">{t('actions.create')}</Link>
-        </Button>
-        <Button asChild>
-          <Link to="/app/songs/import">{t('actions.import')}</Link>
-        </Button>
+        <ToolbarLinkButton to="/app/songs/add" label={t('actions.create')} Icon={PlusIcon} />
+        <ToolbarLinkButton
+          to="/app/songs/import"
+          label={t('actions.import')}
+          Icon={ArrowUpTrayIcon}
+        />
       </OrganizationBar>
       <PageContent>
         <SongSearchForm filtersActive={filtersActive} onResetFilters={handleResetFilters} />

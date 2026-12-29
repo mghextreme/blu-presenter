@@ -1,3 +1,5 @@
+import PlusIcon from '@heroicons/react/24/solid/PlusIcon';
+import { ToolbarLinkButton } from '@/components/app/toolbar-link-button';
 import { Link, useLoaderData } from 'react-router';
 import { useMutation } from '@tanstack/react-query';
 import { format, parse } from 'date-fns';
@@ -155,16 +157,13 @@ export function Schedules() {
         multiselect
         onOrganizationsChange={list.setOrganizations}
       >
-        <Button asChild>
-          <Link to="/app/schedules/add">{t('actions.create')}</Link>
-        </Button>
+        <ToolbarLinkButton to="/app/schedules/add" label={t('actions.create')} Icon={PlusIcon} />
       </OrganizationBar>
       <PageContent className="flex flex-col gap-4">
         <QuerySearchForm
           onSearch={list.setQuery}
           isLoading={list.isLoading}
           placeholder={t('search.placeholder')}
-          className="max-w-3xl"
         >
           <DateRangePicker
             value={list.dateRange}

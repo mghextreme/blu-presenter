@@ -19,10 +19,13 @@ export function OrganizationBarLabel({
   });
 
   return (
-    <span className="text-sm">
+    <span className="truncate text-sm">
       {orgNames.length > 0 && (
         <>
-          {t(organizations.length > 1 ? 'plural' : 'singular')}: <b>{orgNames.join(', ')}</b>
+          <span className="@max-3xl:hidden">
+            {t(organizations.length > 1 ? 'plural' : 'singular')}:{' '}
+          </span>
+          <b>{orgNames.join(', ')}</b>
           {subtitle && ' | '}
         </>
       )}

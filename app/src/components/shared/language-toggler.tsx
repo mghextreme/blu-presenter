@@ -1,7 +1,7 @@
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Button } from '../ui/button';
 import { useState } from 'react';
-import { FlagBr, FlagGb } from '@/components/logos/flags';
+import { languageOptions } from './languages';
 import i18next from 'i18next';
 import ChevronDownIcon from '@heroicons/react/24/solid/ChevronDownIcon';
 import { Command, CommandGroup, CommandItem } from '../ui/command';
@@ -22,18 +22,7 @@ export function LanguageToggler({ variant = 'outline' }: Readonly<LanguageToggle
     void i18next.changeLanguage(lang);
   };
 
-  const languages = [
-    {
-      label: 'English',
-      value: 'en',
-      flag: <FlagGb className="size-3 me-2" />,
-    },
-    {
-      label: 'Português',
-      value: 'pt',
-      flag: <FlagBr className="size-3 me-2" />,
-    },
-  ];
+  const CurrentFlag = languageOptions.find((lang) => lang.value === curLang)?.Flag;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -46,14 +35,14 @@ export function LanguageToggler({ variant = 'outline' }: Readonly<LanguageToggle
           className="w-auto justify-between"
           title={t('language.title')}
         >
-          {languages.find((lang) => lang.value === curLang)?.flag}
+          {CurrentFlag && <CurrentFlag className="size-3 me-2" />}
           <ChevronDownIcon className="size-3 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[200px] p-0">
         <Command>
           <CommandGroup id={languageListId}>
-            {languages.map((lang) => (
+            {languageOptions.map((lang) => (
               <CommandItem
                 key={lang.value}
                 value={lang.value}
@@ -62,7 +51,7 @@ export function LanguageToggler({ variant = 'outline' }: Readonly<LanguageToggle
                   setOpen(false);
                 }}
               >
-                {lang.flag}
+                <lang.Flag className="size-3 me-2" />
                 {lang.label}
               </CommandItem>
             ))}

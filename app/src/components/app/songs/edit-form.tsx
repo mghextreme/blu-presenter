@@ -220,11 +220,8 @@ const EditSongFormContent = forwardRef<EditSongFormHandle, EditSongFormProps>(
 
     return (
       <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className="flex flex-wrap space-x-3 space-y-3 justify-start"
-        >
-          <div className="min-w-sm max-w-lg space-y-3 flex-1">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-wrap gap-3 justify-start">
+          <div className="min-w-0 basis-sm space-y-3 flex-1">
             <FormField
               control={form.control}
               name="title"
@@ -354,7 +351,7 @@ const EditSongFormContent = forwardRef<EditSongFormHandle, EditSongFormProps>(
             />
           </div>
 
-          <div className="flex flex-col items-stretch min-w-md max-w-lg space-y-3 flex-1">
+          <div className="flex flex-col items-stretch min-w-0 basis-sm space-y-3 flex-1">
             <EditSongBpmKey form={form} />
 
             <SongEditor

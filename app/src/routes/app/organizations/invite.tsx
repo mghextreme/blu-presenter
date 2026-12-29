@@ -82,7 +82,7 @@ export function InviteOrganizationMember() {
   }
 
   return (
-    <PageContent>
+    <PageContent width="narrow">
       <title>
         {t('title.invite', { organization: data.name || t('defaultName') }) + ' - BluPresenter'}
       </title>
@@ -91,7 +91,7 @@ export function InviteOrganizationMember() {
         <form
           //@ts-expect-error // Erro nos parâmetros do handleSubmit/tipo inválido
           onSubmit={form.handleSubmit(onSubmit)}
-          className="max-w-lg space-y-3"
+          className="space-y-3"
         >
           <FormField
             //@ts-expect-error // Erro na referência de control/tipo inválido

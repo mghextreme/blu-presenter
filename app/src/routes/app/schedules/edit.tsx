@@ -133,6 +133,7 @@ function ScheduleEditor({ edit, data }: Readonly<{ edit: boolean; data: ISchedul
         {(edit ? t('title.edit', { name: data.title }) : t('title.add')) + ' - BluPresenter'}
       </title>
       <OrganizationBar
+        width="narrow"
         organizations={edit ? [data.organization ?? null] : organizationsToAddTo}
         selected={selectedOrganizations}
         editable={!edit}
@@ -147,7 +148,7 @@ function ScheduleEditor({ edit, data }: Readonly<{ edit: boolean; data: ISchedul
           </Button>
         )}
       </OrganizationBar>
-      <PageContent className="flex flex-col flex-1 overflow-hidden">
+      <PageContent width="narrow" className="flex flex-col flex-1 overflow-hidden">
         <ControllerProvider>
           <SearchProvider songsService={songsService}>
             <EditScheduleForm
@@ -297,7 +298,7 @@ function EditScheduleForm({
         })}
         className="flex flex-col flex-1 gap-4"
       >
-        <div className="flex flex-col gap-3 max-w-2xl">
+        <div className="flex flex-col gap-3">
           <FormField
             control={form.control}
             name="title"
@@ -330,7 +331,7 @@ function EditScheduleForm({
           />
         </div>
 
-        <div className="max-w-2xl">
+        <div>
           <h3 className="font-medium text-sm mb-2">{t('input.references')}</h3>
           <EditSongReferences
             form={form}
@@ -340,7 +341,7 @@ function EditScheduleForm({
           />
         </div>
 
-        <div className="flex-1 flex flex-col overflow-hidden bg-card rounded border max-w-2xl">
+        <div className="flex-1 flex flex-col overflow-hidden bg-card rounded border">
           <div className="p-3 pb-0 flex gap-2 items-center">
             <Dialog open={addItemOpen} onOpenChange={setAddItemOpen}>
               <DialogTrigger asChild>

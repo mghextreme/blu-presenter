@@ -260,16 +260,17 @@ function SessionForm({ edit, data }: Readonly<SessionFormProps>) {
           : t('title.add')) + ' - BluPresenter'}
       </title>
       <OrganizationBar
+        width="narrow"
         organizations={edit ? [data.organization ?? null] : organizationsToAddTo}
         selected={selectedOrganizations}
         editable={!edit}
         subtitle={edit ? undefined : t('add.to')}
         onOrganizationsChange={setSelectedOrganizations}
       />
-      <PageContent>
+      <PageContent width="narrow">
         <ControllerProvider>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-lg space-y-3">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
               <FormField
                 control={form.control}
                 name="name"

@@ -47,6 +47,7 @@ export function ImportSong() {
   });
 
   const [step, setStep] = useState<number>(1);
+  const pageWidth = step === 1 ? 'narrow' : 'wide';
 
   const navigate = useNavigate();
   const { songsService } = useServices();
@@ -110,6 +111,7 @@ export function ImportSong() {
     <>
       <title>{t('title.import') + ' - BluPresenter'}</title>
       <OrganizationBar
+        width={pageWidth}
         organizations={organizationsToAddTo}
         selected={selectedOrganizations}
         editable
@@ -126,11 +128,11 @@ export function ImportSong() {
           </ControllerProvider>
         )}
       </OrganizationBar>
-      <PageContent>
+      <PageContent width={pageWidth}>
         {step === 1 && (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmitStep1)} className="flex flex-col space-y-3">
-              <div className="min-w-sm max-w-2xl space-y-3 flex-1">
+              <div className="space-y-3">
                 <FormField
                   control={form.control}
                   name="fullText"

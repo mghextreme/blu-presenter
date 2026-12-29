@@ -196,7 +196,7 @@ function ThemeForm({ edit, data }: Readonly<ThemeFormProps>) {
               onSubmit={form.handleSubmit(onSubmit)}
               className="flex flex-row-reverse flex-wrap gap-3 justify-end"
             >
-              <div className="flex-1 min-w-sm max-w-lg">
+              <div className="min-w-0 basis-sm flex-1">
                 <div className="relative w-full bg-[url(/images/sample-wallpaper.svg)] bg-cover bg-center rounded">
                   <PreviewWindow
                     theme={previewTheme}
@@ -208,7 +208,7 @@ function ThemeForm({ edit, data }: Readonly<ThemeFormProps>) {
                 {/* Preview content editor: a song-editor-driven form that pushes a synthetic schedule song into the controller above. */}
                 <ThemePreviewSongForm baseTheme={baseTheme} />
               </div>
-              <div className="min-w-sm max-w-lg space-y-3 flex-1">
+              <div className="min-w-0 basis-sm space-y-3 flex-1">
                 <FormField
                   control={form.control}
                   name="name"
