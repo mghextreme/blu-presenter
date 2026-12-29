@@ -16,7 +16,7 @@ import {
   TeleprompterTheme,
 } from '@/types';
 import { useController } from '@/hooks/useController';
-import { useWindow } from '@/hooks/useWindow';
+import { useElementResize } from '@/hooks/use-element-resize';
 import { useSongLayout } from '@/hooks/use-song-layout';
 import { Clock } from './clock';
 import { formatSongMeta, renderSongPartLines } from '@/lib/songs';
@@ -62,8 +62,6 @@ export const ScrollingSongVisualizer = forwardRef(
       selectedSlide: s.selectedSlide,
     }));
 
-    const { childWindow } = useWindow();
-
     const containerDiv = useRef<HTMLDivElement>(null);
     const wrapperDiv = useRef<HTMLDivElement>(null);
 
@@ -94,16 +92,7 @@ export const ScrollingSongVisualizer = forwardRef(
     const songMeta = scheduleSong ? formatSongMeta(scheduleSong, tSongs) : null;
     const layout = useSongLayout(scheduleSong);
 
-    useEffect(() => {
-      updateFontSize();
-
-      const targetWindow = childWindow ?? window;
-      targetWindow.addEventListener('resize', updateFontSize);
-
-      return () => {
-        targetWindow.removeEventListener('resize', updateFontSize);
-      };
-    }, [childWindow]);
+    useElementResize(containerDiv, updateFontSize);
 
     const [yPxOffset, setYPxOffset] = useState<number>(0);
     const [yPartsPxOffset, setYPartsPxOffset] = useState<number>(0);

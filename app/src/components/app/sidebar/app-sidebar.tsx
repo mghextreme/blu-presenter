@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import {
@@ -36,12 +37,14 @@ function SidebarBrand() {
   );
 }
 
-export function AppSidebar() {
+export function AppSidebar({
+  collapsible = 'icon',
+}: Readonly<{ collapsible?: ComponentProps<typeof Sidebar>['collapsible'] }>) {
   const { t } = useTranslation('app');
 
   return (
     <Sidebar
-      collapsible="icon"
+      collapsible={collapsible}
       mobileTitle={t('menu.navigation')}
       mobileDescription={t('menu.navigationDescription')}
     >

@@ -27,7 +27,8 @@ type ScheduleItemParams = {
   item: IScheduleItem;
   selected?: boolean;
   index: number;
-  buttonsOverride?: ReactNode;
+  /** Placed after the item-specific actions, so the last three buttons line up across items. */
+  dragHandle?: ReactNode;
   showOpen?: boolean;
   showOrganization?: boolean;
 };
@@ -36,7 +37,7 @@ export function ScheduleItem({
   item,
   selected = false,
   index,
-  buttonsOverride,
+  dragHandle,
   showOpen = true,
   showOrganization = false,
 }: Readonly<ScheduleItemParams>) {
@@ -93,37 +94,32 @@ export function ScheduleItem({
             {item.type === 'song' && showOrganization && (
               <OrgBadge organization={song?.organization} />
             )}
-            {buttonsOverride ? (
-              buttonsOverride
-            ) : (
-              <>
-                {item.type === 'media' && <MediaItemActions item={item as IScheduleMedia} />}
-                {item.type === 'song' && (
-                  <CollapsibleTrigger asChild>
-                    <Button size="sm" title={t('schedule.items.expand')}>
-                      <ChevronUpDownIcon className="size-4"></ChevronUpDownIcon>
-                    </Button>
-                  </CollapsibleTrigger>
-                )}
-                <Button
-                  size="sm"
-                  title={t('schedule.items.removeFromSchedule')}
-                  onClick={removeItem}
-                  variant={item.type === 'comment' ? 'secondary' : 'default'}
-                >
-                  <TrashIcon className="size-3"></TrashIcon>
+            {item.type === 'media' && <MediaItemActions item={item as IScheduleMedia} />}
+            {item.type === 'song' && (
+              <CollapsibleTrigger asChild>
+                <Button size="sm" variant="secondary" title={t('schedule.items.expand')}>
+                  <ChevronUpDownIcon className="size-4"></ChevronUpDownIcon>
                 </Button>
-                {showOpen && (
-                  <Button
-                    size="sm"
-                    title={t('schedule.items.open')}
-                    onClick={loadItem}
-                    variant={item.type === 'comment' ? 'secondary' : 'default'}
-                  >
-                    <PlayIcon className="size-3"></PlayIcon>
-                  </Button>
-                )}
-              </>
+              </CollapsibleTrigger>
+            )}
+            {dragHandle}
+            <Button
+              size="sm"
+              title={t('schedule.items.removeFromSchedule')}
+              onClick={removeItem}
+              variant={item.type === 'comment' ? 'secondary' : 'default'}
+            >
+              <TrashIcon className="size-3"></TrashIcon>
+            </Button>
+            {showOpen && (
+              <Button
+                size="sm"
+                title={t('schedule.items.open')}
+                onClick={loadItem}
+                variant={item.type === 'comment' ? 'secondary' : 'default'}
+              >
+                <PlayIcon className="size-3"></PlayIcon>
+              </Button>
             )}
           </CardHeaderActions>
         </CardHeader>

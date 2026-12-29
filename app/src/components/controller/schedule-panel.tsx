@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useController } from '@/hooks/useController';
 import { Button } from '@/components/ui/button';
@@ -18,11 +18,14 @@ import { STORAGE_KEYS } from '@/lib/storage-keys';
 type SchedulePanelProps = {
   showRestore?: boolean;
   showOpen?: boolean;
+  /** Shown in place of the items while the schedule is empty. */
+  emptyState?: ReactNode;
 };
 
 export function SchedulePanel({
   showRestore = true,
   showOpen = true,
+  emptyState,
 }: Readonly<SchedulePanelProps>) {
   const { t } = useTranslation('controller');
 
@@ -71,11 +74,6 @@ export function SchedulePanel({
     addToSchedule(lastSessionScheduleParsed);
   };
 
-  const [sorting, setSorting] = useState(false);
-  const toggleSorting = () => {
-    setSorting(!sorting);
-  };
-
   const handleDrag = ({ active, over }) => {
     const activeIndex = active.data.current.sortable.index;
     const overIndex = over.data.current.sortable.index;
@@ -87,17 +85,6 @@ export function SchedulePanel({
   return (
     <div id="schedule" className="flex flex-col justify-start items-stretch h-full">
       <div className="p-3 pb-0 flex gap-2 flex-0 justify-between items-center">
-        {schedule.length > 1 && (
-          <Button
-            className="flex-1"
-            variant={sorting ? 'default' : 'outline'}
-            onClick={toggleSorting}
-            title={t('schedule.actions.sort')}
-            type="button"
-          >
-            <ArrowsUpDownIcon className="size-4" />
-          </Button>
-        )}
         {schedule.length === 0 && hasLastSession && (
           <Button
             className="flex-1"
@@ -107,17 +94,15 @@ export function SchedulePanel({
             <InboxArrowDownIcon className="size-4" />
           </Button>
         )}
-        {!sorting && (
-          <Button
-            className="flex-1"
-            variant="outline"
-            onClick={removeAllFromSchedule}
-            title={t('schedule.actions.clear')}
-            type="button"
-          >
-            <TrashIcon className="size-4" />
-          </Button>
-        )}
+        <Button
+          className="flex-1"
+          variant="outline"
+          onClick={removeAllFromSchedule}
+          title={t('schedule.actions.clear')}
+          type="button"
+        >
+          <TrashIcon className="size-4" />
+        </Button>
       </div>
       <Sortable<ISortableScheduleItem>
         value={schedule as ISortableScheduleItem[]}
@@ -125,6 +110,7 @@ export function SchedulePanel({
         getItemValue={(item) => item.uniqueId ?? item.id}
       >
         <div className="p-3 pt-0 flex flex-col justify-stretch overflow-y-auto">
+          {schedule.length === 0 && emptyState}
           <SortableContent asChild>
             <div id="schedule-items" className="flex-1">
               {(schedule as ISortableScheduleItem[]).map((item, ix) => (
@@ -140,19 +126,21 @@ export function SchedulePanel({
                       index={ix}
                       showOpen={showOpen}
                       showOrganization={showOrganizations}
-                      buttonsOverride={
-                        sorting ? (
+                      dragHandle={
+                        schedule.length > 1 && (
                           <SortableItemHandle asChild>
                             <Button
                               type="button"
                               variant="secondary"
                               size="sm"
                               title={t('schedule.actions.reorder')}
+                              aria-label={t('schedule.actions.reorder')}
+                              className="touch-none"
                             >
                               <ArrowsUpDownIcon className="size-3" />
                             </Button>
                           </SortableItemHandle>
-                        ) : null
+                        )
                       }
                     />
                   </div>

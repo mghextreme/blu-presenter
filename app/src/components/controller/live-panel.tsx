@@ -65,6 +65,7 @@ export function LivePanel() {
         )}
         {previewOpen && (
           <PreviewWindow
+            resizable
             closeWindow={closePreview}
             attachControllerMode={windows.length === 0}
           ></PreviewWindow>
