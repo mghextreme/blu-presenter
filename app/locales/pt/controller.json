@@ -3,12 +3,11 @@
   "tabs": {
     "plan": "Planejar",
     "schedule": "Programação",
-    "live": "Ao vivo"
+    "live": "Ao vivo",
+    "scheduleAndLive": "Programação e ao vivo"
   },
   "plan": {
     "search": {
-      "basic": "Básico",
-      "advanced": "Avançado",
       "addedToSchedule": "\"{{title}}\" adicionado à programação"
     },
     "text": {
@@ -45,9 +44,10 @@
         "description": "Definindo este campo abrirá a URL com o tema selecionado"
       }
     },
-    "tabs": {
-      "schedules": "Programações",
-      "searchSongs": "Buscar músicas",
+    "back": "Voltar",
+    "pages": {
+      "schedule": "Programação",
+      "song": "Música",
       "text": "Texto",
       "comment": "Comentário",
       "configuration": "Configurações",
@@ -89,7 +89,6 @@
     "actions": {
       "restoreLastSession": "Restaurar última sessão",
       "clear": "Limpar programação",
-      "sort": "Reordenar itens",
       "reorder": "Arraste para reordenar"
     },
     "items": {
@@ -108,6 +107,11 @@
         "image": "Imagem",
         "video": "Vídeo"
       }
+    },
+    "empty": {
+      "title": "A programação está vazia",
+      "loadSchedule": "Carregar programação",
+      "addSong": "Adicionar música"
     }
   },
   "mode": {
@@ -177,7 +181,8 @@
       "title": "Resolução da visualização",
       "searchPlaceholder": "Pesquisar tela ou proporção...",
       "searchNoneFound": "Nenhuma tela ou proporção encontrada"
-    }
+    },
+    "resize": "Arraste para redimensionar a visualização, clique para restaurar"
   },
   "theme": {
     "lyrics": "Letra",

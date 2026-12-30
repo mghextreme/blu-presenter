@@ -1,25 +1,32 @@
 import { Outlet } from 'react-router';
 
 import { ProtectedRoute } from '@/components/protected-route';
-import { ControllerNavbar } from '@/components/controller/navbar';
+import { AppSidebar } from '@/components/app/sidebar/app-sidebar';
+import { ControllerHeader } from '@/components/controller/controller-header';
 import { LeaveControllerGuard } from '@/components/controller/leave-controller-guard';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { Toaster } from '@/components/ui/sonner';
 import { ControllerProvider } from '@/hooks/controller.provider';
 import { BroadcastProvider } from '@/hooks/broadcast.provider';
-import { Toaster } from '@/components/ui/sonner';
 
 export function ControllerLayout() {
   return (
     <ProtectedRoute>
-      <div className="min-h-screen h-screen bg-card flex flex-col justify-stretch">
-        <ControllerProvider storeState={true}>
-          <BroadcastProvider>
-            <ControllerNavbar />
-            <Outlet />
-            <LeaveControllerGuard />
-            <Toaster />
-          </BroadcastProvider>
-        </ControllerProvider>
-      </div>
+      <ControllerProvider storeState={true}>
+        <BroadcastProvider>
+          {/* The controller needs the room: the navigation starts hidden, and opening it
+              here doesn't change how it starts on the other pages. */}
+          <SidebarProvider defaultOpen={false} persistOpenState={false} className="h-svh">
+            <AppSidebar collapsible="offcanvas" />
+            <SidebarInset className="min-w-0 overflow-hidden">
+              <ControllerHeader />
+              <Outlet />
+            </SidebarInset>
+          </SidebarProvider>
+          <LeaveControllerGuard />
+          <Toaster />
+        </BroadcastProvider>
+      </ControllerProvider>
     </ProtectedRoute>
   );
 }

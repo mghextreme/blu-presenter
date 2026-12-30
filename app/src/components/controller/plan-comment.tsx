@@ -65,7 +65,7 @@ export function PlanComment() {
             <FormItem className="flex-1">
               <FormLabel>{t('plan.comment.input.title')}</FormLabel>
               <FormControl>
-                <Input autoComplete="off" {...field} />
+                <Input autoComplete="off" autoFocus {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

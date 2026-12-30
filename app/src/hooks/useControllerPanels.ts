@@ -1,15 +1,16 @@
 import { create } from 'zustand';
+import { PlanPage } from '@/types';
 
 export type ControllerPanel = 'plan' | 'schedule' | 'live';
 
 interface ControllerPanelsState {
   /** Which controller panel is active (drives the mobile panel tabs). */
   activePanel: ControllerPanel;
-  /** Active tab inside the Plan panel. */
-  planTab: string;
+  /** Page shown inside the Plan panel. */
+  planPage: PlanPage;
   setActivePanel: (panel: ControllerPanel) => void;
-  setPlanTab: (tab: string) => void;
-  /** Opens the Plan panel on the configuration (broadcast settings) tab. */
+  setPlanPage: (page: PlanPage) => void;
+  /** Opens the Plan panel on the configuration (broadcast settings) page. */
   openBroadcastSettings: () => void;
 }
 
@@ -18,8 +19,8 @@ interface ControllerPanelsState {
 // badge) can drive the panels rendered by the controller route.
 export const useControllerPanels = create<ControllerPanelsState>()((set) => ({
   activePanel: 'plan',
-  planTab: 'schedules',
+  planPage: 'menu',
   setActivePanel: (panel) => set({ activePanel: panel }),
-  setPlanTab: (tab) => set({ planTab: tab }),
-  openBroadcastSettings: () => set({ activePanel: 'plan', planTab: 'configuration' }),
+  setPlanPage: (page) => set({ planPage: page }),
+  openBroadcastSettings: () => set({ activePanel: 'plan', planPage: 'configuration' }),
 }));

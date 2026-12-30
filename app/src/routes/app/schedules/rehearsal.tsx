@@ -14,7 +14,8 @@ import { RehearsalNav } from '@/components/app/schedules/rehearsal-nav';
 import { SongViewer } from '@/components/app/songs/song-viewer';
 import { ReferencePlayer } from '@/components/app/songs/reference-player';
 import { OrganizationBar } from '@/components/app/organization-bar';
-import { PageContent, pageContentColumn } from '@/components/shared/page-content';
+import { PageContent } from '@/components/shared/page-content';
+import { pageColumn } from '@/lib/page-column';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
@@ -167,7 +168,7 @@ export function RehearsalSchedule() {
       {currentItem && <SongViewer song={currentItem} />}
 
       {!!data.references?.length && (
-        <div className={cn(pageContentColumn, 'mt-2')}>
+        <div className={cn(pageColumn(), 'mt-2')}>
           <ReferencePlayer references={data.references} />
         </div>
       )}
@@ -183,7 +184,7 @@ export function RehearsalSchedule() {
       />
 
       {isLoggedIn && (
-        <div className={cn(pageContentColumn, 'pb-8 flex flex-row align-start space-x-2')}>
+        <div className={cn(pageColumn(), 'pb-8 flex flex-row align-start space-x-2')}>
           <Button className="flex-0" type="button" variant="secondary" asChild>
             <Link to={`/app/schedules/${data.id}/view`}>{t('button.back')}</Link>
           </Button>

@@ -61,7 +61,7 @@ export function PlanMedia({ showOpen = true }: Readonly<PlanMediaProps>) {
   return (
     <div className="flex flex-col w-full space-y-3">
       <p className="text-sm text-muted-foreground">{t('plan.media.description')}</p>
-      <Button type="button" variant="outline" onClick={() => void choose()}>
+      <Button type="button" variant="outline" autoFocus onClick={() => void choose()}>
         <FolderIcon className="size-4" />
         {t('plan.media.actions.choose')}
       </Button>

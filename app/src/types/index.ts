@@ -2,6 +2,7 @@ export * from './api-error.class';
 
 export * from './broadcast-session.interface';
 export * from './controller-mode.type';
+export * from './plan-page.type';
 export * from './controller-selection.interface';
 export * from './line-style.interface';
 export * from './media-kind.type';

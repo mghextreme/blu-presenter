@@ -39,6 +39,7 @@ import { loader as allSchedulesLoader } from './app/schedules/all.loader';
 import { loader as editOrganizationLoader } from './app/organizations/index.loader';
 import { loader as inviteOrganizationMemberLoader } from './app/organizations/invite.loader';
 import { loader as editMemberLoader } from './app/organizations/editMember.loader';
+import { loader as logoutLoader } from './logout.loader';
 
 export function AppRouter() {
   const services = useServices();
@@ -83,6 +84,11 @@ export function AppRouter() {
                 }
               />
             </Route>
+            <Route
+              path="/logout"
+              errorElement={<ErrorLayout />}
+              loader={() => logoutLoader({ authService: services.authService })}
+            />
             <Route
               element={<AuthLayout />}
               errorElement={<ErrorLayout />}

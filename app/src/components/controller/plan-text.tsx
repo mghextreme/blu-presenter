@@ -97,7 +97,7 @@ export function PlanText({ showOpen = true }: Readonly<PlanTextProps>) {
             <FormItem className="flex-1">
               <FormLabel>{t('plan.text.input.title')}</FormLabel>
               <FormControl>
-                <Input autoComplete="off" {...field} />
+                <Input autoComplete="off" autoFocus {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

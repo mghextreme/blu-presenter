@@ -4,10 +4,8 @@ import { ISongWithRole } from '@/types';
 import { useServices } from '@/hooks/useServices';
 import { useController } from '@/hooks/useController';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BasicSearchForm } from '@/components/app/search/basic-search-form';
+import { SongSearchForm } from '@/components/app/search/song-search-form';
 import { SearchResultsList } from '@/components/app/search/search-results-list';
-import { AdvancedSearchForm } from '@/components/app/search/advanced-search-form';
 import PlusIcon from '@heroicons/react/24/solid/PlusIcon';
 import PlayIcon from '@heroicons/react/24/solid/PlayIcon';
 
@@ -54,18 +52,7 @@ export function PlanSearch({ showOpen = true }: Readonly<PlanSearchProps>) {
 
   return (
     <>
-      <Tabs defaultValue="basic">
-        <TabsList className="w-full">
-          <TabsTrigger value="basic">{t('plan.search.basic')}</TabsTrigger>
-          <TabsTrigger value="advanced">{t('plan.search.advanced')}</TabsTrigger>
-        </TabsList>
-        <TabsContent value="basic">
-          <BasicSearchForm includeBlocks={true} />
-        </TabsContent>
-        <TabsContent value="advanced">
-          <AdvancedSearchForm includeBlocks={true} />
-        </TabsContent>
-      </Tabs>
+      <SongSearchForm includeBlocks={true} autoFocus showOrganizations />
       <hr className="border-t border-[1px] my-3" />
       <div className="flex-1 overflow-y-auto">
         <div className="flex flex-col gap-3">

@@ -81,9 +81,9 @@ describe('SearchProvider', () => {
 
     let slowSearch: Promise<void> = Promise.resolve();
     act(() => {
-      slowSearch = result.current.search('slow', false);
+      slowSearch = result.current.search('slow', {});
     });
-    await act(() => result.current.search('fast', false));
+    await act(() => result.current.search('fast', {}));
     await act(async () => {
       answerSlowSearch(jsonResponse(songs('Slow', 1)));
       await slowSearch;
@@ -109,7 +109,7 @@ describe('SearchProvider', () => {
     const { result } = renderSearch();
 
     await act(async () => {
-      await expect(result.current.search('query', false)).rejects.toThrow('API Error: 500');
+      await expect(result.current.search('query', {})).rejects.toThrow('API Error: 500');
     });
   });
 
@@ -117,7 +117,7 @@ describe('SearchProvider', () => {
     fetchMock.mockImplementation(() => Promise.resolve(jsonResponse(songs('Song', 1))));
     const { result } = renderSearch();
 
-    await act(() => result.current.advancedSearch('amazing', { languages: ['en'] }));
+    await act(() => result.current.search('amazing', { languages: ['en'] }));
     await act(() => result.current.setOrganizationFilter({ organizations: [7] }));
 
     expect(requestBodies()[1]).toMatchObject({
@@ -128,12 +128,25 @@ describe('SearchProvider', () => {
     });
   });
 
+  it('replaces the organization filter when a search brings its own', async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(jsonResponse(songs('Song', 1))));
+    const { result } = renderSearch();
+
+    await act(() =>
+      result.current.search('amazing', { organizationFilter: { organizations: [7] } }),
+    );
+    await act(() => result.current.search('grace', {}));
+
+    expect(requestBodies()[1]).toMatchObject({ query: 'grace', organizations: [7] });
+    expect(result.current.organizationFilter).toEqual({ organizations: [7] });
+  });
+
   it('clears the stored languages, the query and the organization filter on reset', async () => {
     fetchMock.mockImplementation(() => Promise.resolve(jsonResponse(songs('Song', 1))));
     const { result } = renderSearch();
 
     await act(() => result.current.setOrganizationFilter({ organizations: [7] }));
-    await act(() => result.current.advancedSearch('amazing', { languages: ['en'] }));
+    await act(() => result.current.search('amazing', { languages: ['en'] }));
     expect(result.current.formValues).toEqual({ languages: ['en'] });
 
     await act(() => result.current.resetFilters());
@@ -149,7 +162,7 @@ describe('SearchProvider', () => {
   it('sends the selected tags and restores them on the next visit', async () => {
     fetchMock.mockImplementation(() => Promise.resolve(jsonResponse([])));
     const first = renderSearch();
-    await act(() => first.result.current.advancedSearch(undefined, { tags: ['Christmas'] }));
+    await act(() => first.result.current.search(undefined, { tags: ['Christmas'] }));
     expect(requestBodies().at(-1)).toMatchObject({ tags: ['Christmas'] });
     first.unmount();
 
@@ -158,10 +171,10 @@ describe('SearchProvider', () => {
     await waitFor(() => expect(result.current.formValues).toEqual({ tags: ['Christmas'] }));
   });
 
-  it('restores the languages stored by a previous advanced search', async () => {
+  it('restores the languages stored by a previous search', async () => {
     fetchMock.mockImplementation(() => Promise.resolve(jsonResponse([])));
     const first = renderSearch();
-    await act(() => first.result.current.advancedSearch(undefined, { languages: ['pt'] }));
+    await act(() => first.result.current.search(undefined, { languages: ['pt'] }));
     first.unmount();
 
     const { result } = renderSearch();

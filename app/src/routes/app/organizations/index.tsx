@@ -296,13 +296,14 @@ function OrganizationPage({ organization, edit }: Readonly<OrganizationPageProps
           ' - BluPresenter'}
       </title>
       <OrganizationBar
+        width="narrow"
         organizations={edit ? organizations : []}
         selected={edit ? [organization] : []}
         editable={edit}
         subtitle={edit ? undefined : t('add.title')}
         onOrganizationsChange={edit ? onOrganizationSelected : undefined}
       />
-      <PageContent>
+      <PageContent width="narrow">
         {isPersonalSpace && (
           <Alert className="mb-6">
             <AlertTitle>{t('warning.personalSpace.title')}</AlertTitle>
@@ -313,7 +314,7 @@ function OrganizationPage({ organization, edit }: Readonly<OrganizationPageProps
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit((values) => saveOrganization.mutate(values))}
-              className="max-w-lg space-y-3"
+              className="space-y-3"
             >
               <FormField
                 control={form.control}
@@ -451,7 +452,7 @@ function OrganizationPage({ organization, edit }: Readonly<OrganizationPageProps
         {edit && !isPersonalSpace && (
           <>
             <h2 className="text-xl mt-6 mb-4">{t('edit.manage')}</h2>
-            <div className="flex flex-row align-start space-x-2">
+            <div className="flex flex-wrap gap-2">
               {organization.role === 'owner' && (
                 <>
                   <Button className="flex-0" type="button" asChild>

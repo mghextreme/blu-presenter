@@ -4,8 +4,11 @@ import MusicalNoteIcon from '@heroicons/react/24/solid/MusicalNoteIcon';
 import { ISongWithRole } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { OrgBadge } from '@/components/shared/org-badge';
+import { ListItemBadgesAndActions } from '@/components/shared/list-item-badges-and-actions';
 import { TagBadgeList } from '@/components/shared/tag-badge-list';
 import { formatSongMeta } from '@/lib/songs';
+import { cn } from '@/lib/utils';
+import { listItemActionsClassName, listItemTextClassName } from '@/lib/list-item-layout';
 
 export type SearchResultItemProps = {
   getActions?: (item: ISongWithRole) => ReactNode;
@@ -51,22 +54,27 @@ export function SearchResultItem({
 
   return (
     <li className="flex flex-col gap-1 rounded-md border bg-card px-3 py-2 text-card-foreground shadow-sm">
-      <div className="flex flex-col items-stretch gap-1 sm:flex-row sm:items-center sm:gap-2">
-        <div className="min-w-0 flex-1 truncate" title={fullTitle}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div className={cn(listItemTextClassName, 'truncate')} title={fullTitle}>
           <span className="font-semibold">{item.title}</span>
           {item.artist && <span className="text-muted-foreground"> · {item.artist}</span>}
         </div>
-        <div className="flex shrink-0 items-center justify-end gap-1.5">
-          <OrgBadge organization={item.organization} className="me-1" />
-          <Badge
-            className="me-1 p-1"
-            variant={hasChords ? 'color-4' : 'outline'}
-            title={hasChords ? t('chords.available') : t('chords.notAvailable')}
-          >
-            <MusicalNoteIcon className="size-2" />
-          </Badge>
-          {getActions?.(item)}
-        </div>
+        <ListItemBadgesAndActions
+          className={listItemActionsClassName}
+          badges={
+            <>
+              <OrgBadge organization={item.organization} />
+              <Badge
+                className="p-1"
+                variant={hasChords ? 'color-4' : 'outline'}
+                title={hasChords ? t('chords.available') : t('chords.notAvailable')}
+              >
+                <MusicalNoteIcon className="size-2" />
+              </Badge>
+            </>
+          }
+          actions={getActions?.(item)}
+        />
       </div>
       {!compact && <SongSummaryLine item={item} />}
     </li>

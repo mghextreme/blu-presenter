@@ -220,165 +220,170 @@ const EditSongFormContent = forwardRef<EditSongFormHandle, EditSongFormProps>(
 
     return (
       <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className="flex flex-wrap space-x-3 space-y-3 justify-start"
-        >
-          <div className="min-w-sm max-w-lg space-y-3 flex-1">
-            <FormField
-              control={form.control}
-              name="title"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('input.title')}</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            ></FormField>
+        <div className="@container">
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="flex flex-col gap-3 @3xl:flex-row"
+          >
+            <div className="min-w-0 space-y-3 flex-1">
+              <FormField
+                control={form.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('input.title')}</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              ></FormField>
 
-            <FormField
-              control={form.control}
-              name="artist"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('input.artist')}</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            ></FormField>
+              <FormField
+                control={form.control}
+                name="artist"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('input.artist')}</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              ></FormField>
 
-            <FormField
-              control={form.control}
-              name="language"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>{t('input.language')}</FormLabel>
-                  <Popover open={openLanguageSelector} onOpenChange={setOpenLanguageSelector}>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant="outline"
-                          role="combobox"
-                          aria-expanded={openLanguageSelector}
-                          aria-controls={languageListId}
-                          className={cn('justify-start', !field.value && 'text-muted-foreground')}
-                        >
-                          <LanguageAndIcon t={t} language={field.value!} />
-                          <ChevronDownIcon className="opacity-50 ms-auto me-0" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="p-0">
-                      <Command>
-                        <CommandInput placeholder={t('language.search')} className="h-9" />
-                        <CommandList id={languageListId}>
-                          <CommandEmpty>{t('language.notFound')}</CommandEmpty>
-                          <CommandGroup>
-                            {supportedLanguagesMap.map((language) => (
-                              <CommandItem
-                                value={language.label}
-                                key={language.value}
-                                onSelect={() => {
-                                  form.setValue('language', language.value);
-                                  setOpenLanguageSelector(false);
-                                }}
-                              >
-                                <LanguageAndIcon t={t} language={language.value} />
-                                <CheckIcon
-                                  className={cn(
-                                    'ml-auto',
-                                    language.value === field.value ? 'opacity-100' : 'opacity-0',
-                                  )}
-                                />
-                              </CommandItem>
-                            ))}
-                          </CommandGroup>
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="language"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel>{t('input.language')}</FormLabel>
+                    <Popover open={openLanguageSelector} onOpenChange={setOpenLanguageSelector}>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant="outline"
+                            role="combobox"
+                            aria-expanded={openLanguageSelector}
+                            aria-controls={languageListId}
+                            className={cn('justify-start', !field.value && 'text-muted-foreground')}
+                          >
+                            <LanguageAndIcon t={t} language={field.value!} />
+                            <ChevronDownIcon className="opacity-50 ms-auto me-0" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="p-0">
+                        <Command>
+                          <CommandInput placeholder={t('language.search')} className="h-9" />
+                          <CommandList id={languageListId}>
+                            <CommandEmpty>{t('language.notFound')}</CommandEmpty>
+                            <CommandGroup>
+                              {supportedLanguagesMap.map((language) => (
+                                <CommandItem
+                                  value={language.label}
+                                  key={language.value}
+                                  onSelect={() => {
+                                    form.setValue('language', language.value);
+                                    setOpenLanguageSelector(false);
+                                  }}
+                                >
+                                  <LanguageAndIcon t={t} language={language.value} />
+                                  <CheckIcon
+                                    className={cn(
+                                      'ml-auto',
+                                      language.value === field.value ? 'opacity-100' : 'opacity-0',
+                                    )}
+                                  />
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="references"
-              render={() => (
-                <FormItem>
-                  <FormLabel>{t('input.references')}</FormLabel>
-                  <EditSongReferences form={form} />
-                  <FormMessage />
-                </FormItem>
-              )}
-            ></FormField>
+              <FormField
+                control={form.control}
+                name="references"
+                render={() => (
+                  <FormItem>
+                    <FormLabel>{t('input.references')}</FormLabel>
+                    <EditSongReferences form={form} />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              ></FormField>
 
-            <EditSongTags form={form} organizationId={organizationId} />
+              <EditSongTags form={form} organizationId={organizationId} />
 
-            <FormField
-              control={form.control}
-              name="notes"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('input.notes')}</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      {...field}
-                      value={field.value ?? ''}
-                      maxLength={MAX_NOTES_LENGTH}
-                      placeholder={t('input.notesPlaceholder')}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            ></FormField>
+              <FormField
+                control={form.control}
+                name="notes"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('input.notes')}</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        {...field}
+                        value={field.value ?? ''}
+                        maxLength={MAX_NOTES_LENGTH}
+                        placeholder={t('input.notesPlaceholder')}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              ></FormField>
 
-            <SubmitButtons
-              t={t}
-              edit={edit}
-              isLoading={saveSong.isPending}
-              additionalSubmitButtons={additionalSubmitButtons}
-              hasUppercaseWarning={hasUppercaseWarning}
-              ignoreWarning={ignoreWarning}
-              setIgnoreWarning={setIgnoreWarning}
-              autoFixUppercase={autoFixUppercase}
-              idSuffix="left"
-            />
-          </div>
+              {/* Stacked columns would put these halfway down the form, before the parts. */}
+              <div className="hidden space-y-3 @3xl:block">
+                <SubmitButtons
+                  t={t}
+                  edit={edit}
+                  isLoading={saveSong.isPending}
+                  additionalSubmitButtons={additionalSubmitButtons}
+                  hasUppercaseWarning={hasUppercaseWarning}
+                  ignoreWarning={ignoreWarning}
+                  setIgnoreWarning={setIgnoreWarning}
+                  autoFixUppercase={autoFixUppercase}
+                  idSuffix="left"
+                />
+              </div>
+            </div>
 
-          <div className="flex flex-col items-stretch min-w-md max-w-lg space-y-3 flex-1">
-            <EditSongBpmKey form={form} />
+            <div className="flex flex-col items-stretch min-w-0 space-y-3 flex-1">
+              <EditSongBpmKey form={form} />
 
-            <SongEditor
-              ref={songEditorRef}
-              form={form}
-              onCursorFocus={(block, line) => {
-                lastFocusedBlockRef.current = block;
-                lastFocusedLineRef.current = line;
-              }}
-            />
+              <SongEditor
+                ref={songEditorRef}
+                form={form}
+                onCursorFocus={(block, line) => {
+                  lastFocusedBlockRef.current = block;
+                  lastFocusedLineRef.current = line;
+                }}
+              />
 
-            <SubmitButtons
-              t={t}
-              edit={edit}
-              isLoading={saveSong.isPending}
-              additionalSubmitButtons={additionalSubmitButtons}
-              hasUppercaseWarning={hasUppercaseWarning}
-              ignoreWarning={ignoreWarning}
-              setIgnoreWarning={setIgnoreWarning}
-              autoFixUppercase={autoFixUppercase}
-              idSuffix="right"
-            />
-          </div>
-        </form>
+              <SubmitButtons
+                t={t}
+                edit={edit}
+                isLoading={saveSong.isPending}
+                additionalSubmitButtons={additionalSubmitButtons}
+                hasUppercaseWarning={hasUppercaseWarning}
+                ignoreWarning={ignoreWarning}
+                setIgnoreWarning={setIgnoreWarning}
+                autoFixUppercase={autoFixUppercase}
+                idSuffix="right"
+              />
+            </div>
+          </form>
+        </div>
       </Form>
     );
   },

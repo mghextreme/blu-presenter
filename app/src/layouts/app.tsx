@@ -1,11 +1,14 @@
 import { Outlet } from 'react-router';
 
 import { ProtectedRoute } from '@/components/protected-route';
-import { AppSidebar } from '@/components/app/sidebar';
-import { AppNavbar } from '@/components/app/navbar';
+import { AppSidebar } from '@/components/app/sidebar/app-sidebar';
+import { AppHeader } from '@/components/app/app-header';
 import { OfflineSyncManager } from '@/components/shared/offline-sync-manager';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/sonner';
 import { useServices } from '@/hooks/useServices';
+import { AppHeaderSlotProvider } from '@/hooks/app-header-slot.provider';
+import { isSidebarOpenByDefault } from '@/lib/sidebar-state';
 import { useEffect } from 'react';
 
 export function AppLayout() {
@@ -22,16 +25,18 @@ export function AppLayout() {
   return (
     <ProtectedRoute>
       <OfflineSyncManager />
-      <div className="flex flex-col min-h-screen overflow-hidden items-stretch justify-stretch">
-        <AppNavbar />
-        <div className="h-full relative flex flex-1 flex">
-          <AppSidebar></AppSidebar>
-          <div className="flex-1 overflow-y-auto overflow-x-hidden pb-12 sm:pb-0">
-            <Outlet />
-          </div>
-        </div>
-        <Toaster />
-      </div>
+      <SidebarProvider defaultOpen={isSidebarOpenByDefault()}>
+        <AppSidebar />
+        <SidebarInset className="min-w-0">
+          <AppHeaderSlotProvider>
+            <AppHeader />
+            <div className="flex-1 overflow-x-hidden">
+              <Outlet />
+            </div>
+          </AppHeaderSlotProvider>
+        </SidebarInset>
+      </SidebarProvider>
+      <Toaster />
     </ProtectedRoute>
   );
 }

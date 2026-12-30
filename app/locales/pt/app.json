@@ -16,7 +16,10 @@
     "schedules": "Programações",
     "profile": "Perfil",
     "themes": "Temas",
-    "sessions": "Sessões"
+    "sessions": "Sessões",
+    "toggle": "Mostrar ou ocultar menu",
+    "navigation": "Navegação",
+    "navigationDescription": "Navegação principal do aplicativo"
   },
   "invitations": {
     "title": "Convites pendentes"

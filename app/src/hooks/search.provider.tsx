@@ -5,11 +5,7 @@ import { useMemo, useState } from 'react';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { STORAGE_KEYS } from '@/lib/storage-keys';
 import type { OrganizationFilter } from '@/hooks/use-organization-filter';
-import {
-  SearchContext,
-  type AdvancedSearchOptions,
-  type SearchProviderState,
-} from './search.context';
+import { SearchContext, type SearchProviderState, type SongFilterValues } from './search.context';
 
 type SearchProviderProps = {
   songsService: SongsService;
@@ -20,19 +16,12 @@ type SearchProviderProps = {
   children?: React.ReactNode;
 };
 
-type SearchRequest =
-  | {
-      type: 'basic';
-      query: string;
-      includeBlocks: boolean;
-    }
-  | {
-      type: 'advanced';
-      query: string | undefined;
-      options: AdvancedSearchOptions & { includeBlocks?: boolean };
-    };
+type SearchRequest = SongFilterValues & {
+  query: string | undefined;
+  includeBlocks?: boolean;
+};
 
-function readStoredFormValues(): AdvancedSearchOptions {
+function readStoredFormValues(): SongFilterValues {
   try {
     const storedFormValues = localStorage.getItem(STORAGE_KEYS.advancedSearchOptions);
     return storedFormValues ? (JSON.parse(storedFormValues) ?? {}) : {};
@@ -51,21 +40,17 @@ function toSearchFilters(
     searchPublicArchive: organizationFilter.searchPublicArchive,
   };
 
-  if (request?.type === 'basic') {
-    return { ...filters, query: request.query, includeBlocks: request.includeBlocks };
+  if (!request) {
+    return filters;
   }
 
-  if (request?.type === 'advanced') {
-    return {
-      ...filters,
-      query: request.query && request.query.length >= 2 ? request.query : undefined,
-      languages: request.options.languages,
-      tags: request.options.tags,
-      includeBlocks: request.options.includeBlocks,
-    };
-  }
-
-  return filters;
+  return {
+    ...filters,
+    query: request.query && request.query.length >= 2 ? request.query : undefined,
+    languages: request.languages,
+    tags: request.tags,
+    includeBlocks: request.includeBlocks,
+  };
 }
 
 export const SearchProvider = ({
@@ -80,7 +65,7 @@ export const SearchProvider = ({
   );
   const [hasSearched, setHasSearched] = useState<boolean>(false);
   const [filtersResetAt, setFiltersResetAt] = useState<number>(0);
-  const [formValues, setFormValues] = useState<AdvancedSearchOptions>(readStoredFormValues);
+  const [formValues, setFormValues] = useState<SongFilterValues>(readStoredFormValues);
 
   const searchResults = useInfiniteQuery({
     ...songsService.searchPagesQuery(toSearchFilters(request, organizationFilter)),
@@ -94,7 +79,7 @@ export const SearchProvider = ({
   const { fetchNextPage, isFetching, hasNextPage } = searchResults;
 
   const value = useMemo<SearchProviderState>(() => {
-    const setAndStoreFormValues = (values: AdvancedSearchOptions) => {
+    const setAndStoreFormValues = (values: SongFilterValues) => {
       setFormValues(values);
       localStorage.setItem(STORAGE_KEYS.advancedSearchOptions, JSON.stringify(values));
     };
@@ -112,12 +97,14 @@ export const SearchProvider = ({
 
     return {
       formValues,
-      search: async (query: string, includeBlocks: boolean) => {
-        await runSearch({ type: 'basic', query, includeBlocks }, organizationFilter);
-      },
-      advancedSearch: async (query, options) => {
-        setAndStoreFormValues({ languages: options.languages, tags: options.tags });
-        await runSearch({ type: 'advanced', query, options }, organizationFilter);
+      query: request?.query,
+      organizationFilter,
+      search: async (query, { languages, tags, includeBlocks, organizationFilter: nextFilter }) => {
+        setAndStoreFormValues({ languages, tags });
+        await runSearch(
+          { query, languages, tags, includeBlocks },
+          nextFilter ?? organizationFilter,
+        );
       },
       setOrganizationFilter: async (filter) => {
         await runSearch(request, filter);

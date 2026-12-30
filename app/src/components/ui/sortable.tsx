@@ -36,10 +36,10 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { useComposedRefs } from '@radix-ui/react-compose-refs';
 import { Slot } from '@radix-ui/react-slot';
 import * as React from 'react';
 
-import { useComposedRefs } from '@/lib/composition';
 import { cn } from '@/lib/utils';
 import * as ReactDOM from 'react-dom';
 

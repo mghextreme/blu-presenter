@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useController } from '@/hooks/useController';
+import { useControllerPanels } from '@/hooks/useControllerPanels';
 import { useSongLayout } from '@/hooks/use-song-layout';
 import { layoutBlockForSlide } from '@/lib/song-layout';
 import { IScheduleItem, IScheduleMedia, IScheduleSong, IScheduleText } from '@/types';
@@ -22,12 +23,19 @@ import { MediaItemActions, MediaItemStatus } from './media-item-actions';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { OrgBadge } from '@/components/shared/org-badge';
+import { ListItemBadgesAndActions } from '@/components/shared/list-item-badges-and-actions';
+import {
+  listItemActionsClassName,
+  listItemHeaderClassName,
+  listItemTextClassName,
+} from '@/lib/list-item-layout';
 
 type ScheduleItemParams = {
   item: IScheduleItem;
   selected?: boolean;
   index: number;
-  buttonsOverride?: ReactNode;
+  /** Placed after the item-specific actions, so the last three buttons line up across items. */
+  dragHandle?: ReactNode;
   showOpen?: boolean;
   showOrganization?: boolean;
 };
@@ -36,7 +44,7 @@ export function ScheduleItem({
   item,
   selected = false,
   index,
-  buttonsOverride,
+  dragHandle,
   showOpen = true,
   showOrganization = false,
 }: Readonly<ScheduleItemParams>) {
@@ -46,10 +54,12 @@ export function ScheduleItem({
     setScheduleItem: s.setScheduleItem,
     removeFromSchedule: s.removeFromSchedule,
   }));
+  const setActivePanel = useControllerPanels((s) => s.setActivePanel);
   const layout = useSongLayout(item);
 
   const loadItem = () => {
     setScheduleItem(index);
+    setActivePanel('live');
   };
 
   const removeItem = () => {
@@ -68,11 +78,12 @@ export function ScheduleItem({
       <Collapsible open={isExpanded} onOpenChange={setExpanded} className="w-full">
         <CardHeader
           className={cn(
+            listItemHeaderClassName,
             item.type === 'comment' && 'py-2',
             selected && (item.type === 'comment' ? 'bg-gray-300 dark:bg-gray-700' : 'bg-selected'),
           )}
         >
-          <CardHeaderText>
+          <CardHeaderText className={listItemTextClassName}>
             <CardTitle
               className={cn(item.type === 'comment' && 'font-normal text-sm text-muted-foreground')}
             >
@@ -89,42 +100,45 @@ export function ScheduleItem({
             )}
             {item.type === 'media' && <MediaItemStatus item={item as IScheduleMedia} />}
           </CardHeaderText>
-          <CardHeaderActions>
-            {item.type === 'song' && showOrganization && (
-              <OrgBadge organization={song?.organization} />
-            )}
-            {buttonsOverride ? (
-              buttonsOverride
-            ) : (
-              <>
-                {item.type === 'media' && <MediaItemActions item={item as IScheduleMedia} />}
-                {item.type === 'song' && (
-                  <CollapsibleTrigger asChild>
-                    <Button size="sm" title={t('schedule.items.expand')}>
-                      <ChevronUpDownIcon className="size-4"></ChevronUpDownIcon>
-                    </Button>
-                  </CollapsibleTrigger>
-                )}
-                <Button
-                  size="sm"
-                  title={t('schedule.items.removeFromSchedule')}
-                  onClick={removeItem}
-                  variant={item.type === 'comment' ? 'secondary' : 'default'}
-                >
-                  <TrashIcon className="size-3"></TrashIcon>
-                </Button>
-                {showOpen && (
+          <CardHeaderActions className={listItemActionsClassName}>
+            <ListItemBadgesAndActions
+              className="w-full"
+              badges={
+                item.type === 'song' &&
+                showOrganization && <OrgBadge organization={song?.organization} />
+              }
+              actions={
+                <>
+                  {item.type === 'media' && <MediaItemActions item={item as IScheduleMedia} />}
+                  {item.type === 'song' && (
+                    <CollapsibleTrigger asChild>
+                      <Button size="sm" variant="secondary" title={t('schedule.items.expand')}>
+                        <ChevronUpDownIcon className="size-4"></ChevronUpDownIcon>
+                      </Button>
+                    </CollapsibleTrigger>
+                  )}
+                  {dragHandle}
                   <Button
                     size="sm"
-                    title={t('schedule.items.open')}
-                    onClick={loadItem}
+                    title={t('schedule.items.removeFromSchedule')}
+                    onClick={removeItem}
                     variant={item.type === 'comment' ? 'secondary' : 'default'}
                   >
-                    <PlayIcon className="size-3"></PlayIcon>
+                    <TrashIcon className="size-3"></TrashIcon>
                   </Button>
-                )}
-              </>
-            )}
+                  {showOpen && (
+                    <Button
+                      size="sm"
+                      title={t('schedule.items.open')}
+                      onClick={loadItem}
+                      variant={item.type === 'comment' ? 'secondary' : 'default'}
+                    >
+                      <PlayIcon className="size-3"></PlayIcon>
+                    </Button>
+                  )}
+                </>
+              }
+            />
           </CardHeaderActions>
         </CardHeader>
         {item.type === 'song' && item?.slides && (

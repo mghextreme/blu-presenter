@@ -36,6 +36,14 @@ export const useOrganizationFilter = create<OrganizationFilterState>()(
         searchPublicArchive: state.searchPublicArchive,
       }),
       storage: createJSONStorage(() => localStorage),
+      // Before version 1 the public archive alone meant "all my organizations plus the archive";
+      // it now means only the archive, so that old selection is cleared instead of hiding the user's songs.
+      version: 1,
+      migrate: (persisted) => {
+        const filter = (persisted ?? {}) as OrganizationFilter;
+        const isArchiveOnly = filter.searchPublicArchive && !filter.organizations?.length;
+        return (isArchiveOnly ? {} : filter) as OrganizationFilterState;
+      },
     },
   ),
 );
@@ -57,7 +65,14 @@ export function resolveFilter(userOrganizations: IOrganization[]): OrganizationF
 
 /** Maps the stored organization ids back to organizations, resolving them against the user's orgs (drops unknown ids). A `null` entry represents the public archive. */
 export function filterToSelection(userOrganizations: IOrganization[]): OptionalOrganization[] {
-  const { organizations, searchPublicArchive } = resolveFilter(userOrganizations);
+  return selectionFromFilter(resolveFilter(userOrganizations), userOrganizations);
+}
+
+/** Maps a filter to the organizations it selects, dropping ids the user does not belong to. A `null` entry represents the public archive. */
+export function selectionFromFilter(
+  { organizations, searchPublicArchive }: OrganizationFilter,
+  userOrganizations: IOrganization[],
+): OptionalOrganization[] {
   const selected = (organizations ?? [])
     .map((id) => userOrganizations.find((org) => org.id === id))
     .filter((org): org is IOrganization => !!org);

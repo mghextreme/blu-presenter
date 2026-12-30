@@ -131,13 +131,9 @@ export class SongsService {
     user: User,
   ): Promise<SongWithRoleViewModel[]> {
     const userOrgs = await this.usersService.findUserOrganizations(user.id);
-    const orgIdCondition: { orgId: FindOperator<number> } = {
-      orgId: In(this.selectedOrgIds(userOrgs, searchDto.organizations)),
+    const orgIdCondition = {
+      orgId: this.searchedOrgIdCondition(userOrgs, searchDto),
     };
-
-    if (searchDto.searchPublicArchive) {
-      orgIdCondition.orgId = Or(orgIdCondition.orgId, IsNull());
-    }
 
     const languageCondition =
       searchDto.languages && searchDto.languages.length > 0
@@ -244,6 +240,19 @@ export class SongsService {
     return rows
       .map((row) => row.tag)
       .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  }
+
+  /** No organizations means all of the user's, unless the public archive is the only selection. */
+  private searchedOrgIdCondition(
+    userOrgs: OrganizationMembership[],
+    { organizations, searchPublicArchive }: SearchSongDto,
+  ): FindOperator<number> {
+    if (searchPublicArchive && !organizations?.length) {
+      return IsNull();
+    }
+
+    const orgIds = In(this.selectedOrgIds(userOrgs, organizations));
+    return searchPublicArchive ? Or(orgIds, IsNull()) : orgIds;
   }
 
   private selectedOrgIds(

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import ArrowLeftIcon from '@heroicons/react/24/outline/ArrowLeftIcon';
 import ArrowRightIcon from '@heroicons/react/24/outline/ArrowRightIcon';
-import StopSolidIcon from '@heroicons/react/24/solid/StopIcon';
+import EyeSlashSolidIcon from '@heroicons/react/24/solid/EyeSlashIcon';
 import FingerPrintSolidIcon from '@heroicons/react/24/solid/FingerPrintIcon';
 import { cn } from '@/lib/utils';
 
@@ -58,11 +58,12 @@ export function Controls({
         <Button
           onClick={toggleBlank}
           title={t('controls.blank')}
+          aria-pressed={overrideSlide?.id == 'blank'}
           className="flex-1"
           type="button"
           variant={overrideSlide?.id == 'blank' ? 'muted' : 'default'}
         >
-          <StopSolidIcon className="size-4" />
+          <EyeSlashSolidIcon className="size-4" />
         </Button>
       )}
       {showLogo && (

@@ -1,4 +1,7 @@
-import { Link, useLoaderData } from 'react-router';
+import ArrowUpTrayIcon from '@heroicons/react/24/solid/ArrowUpTrayIcon';
+import PlusIcon from '@heroicons/react/24/solid/PlusIcon';
+import { ToolbarLinkButton } from '@/components/app/toolbar-link-button';
+import { useLoaderData } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -7,7 +10,7 @@ import { useServices } from '@/hooks/useServices';
 import { useAuth } from '@/hooks/useAuth';
 import { SearchProvider } from '@/hooks/search.provider';
 import { useSearch } from '@/hooks/useSearch';
-import { AdvancedSearchForm } from '@/components/app/search/advanced-search-form';
+import { SongSearchForm } from '@/components/app/search/song-search-form';
 import { SongSearchResultsList } from '@/components/app/search/song-search-results-list';
 import { OrganizationBar, OptionalOrganization } from '@/components/app/organization-bar';
 import {
@@ -16,8 +19,6 @@ import {
   useOrganizationFilter,
 } from '@/hooks/use-organization-filter';
 import { PageContent } from '@/components/shared/page-content';
-import { FiltersActiveNotice } from '@/components/shared/filters-active-notice';
-import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
 import { useSongListConfig } from '@/hooks/useSongListConfig';
 
@@ -88,16 +89,15 @@ function SongsContent({ userOrganizations }: Readonly<{ userOrganizations: IOrga
         multiselect
         onOrganizationsChange={handleOrganizationsChange}
       >
-        <Button asChild>
-          <Link to="/app/songs/add">{t('actions.create')}</Link>
-        </Button>
-        <Button asChild>
-          <Link to="/app/songs/import">{t('actions.import')}</Link>
-        </Button>
+        <ToolbarLinkButton to="/app/songs/add" label={t('actions.create')} Icon={PlusIcon} />
+        <ToolbarLinkButton
+          to="/app/songs/import"
+          label={t('actions.import')}
+          Icon={ArrowUpTrayIcon}
+        />
       </OrganizationBar>
       <PageContent>
-        <AdvancedSearchForm />
-        {filtersActive && <FiltersActiveNotice onReset={handleResetFilters} />}
+        <SongSearchForm filtersActive={filtersActive} onResetFilters={handleResetFilters} />
         <div className="mt-4 space-y-2">
           <SongListDensityToggle />
           <SongSearchResultsList />

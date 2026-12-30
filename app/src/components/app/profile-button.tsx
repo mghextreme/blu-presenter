@@ -12,24 +12,20 @@ import ChevronDownIcon from '@heroicons/react/24/solid/ChevronDownIcon';
 import { useNavigate } from 'react-router';
 import { useServices } from '@/hooks/useServices';
 import { useQuery } from '@tanstack/react-query';
+import { useSignOut } from '@/hooks/use-sign-out';
 
 export function ProfileButton() {
   const { t } = useTranslation('navbar');
   const navigate = useNavigate();
 
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
+  const onSignOut = useSignOut();
 
-  const { usersService, authService } = useServices();
+  const { usersService } = useServices();
   const { data } = useQuery(usersService.getProfileQuery());
 
   const goToProfile = () => {
     void navigate('/app/profile', { replace: true });
-  };
-
-  const onSignOut = async () => {
-    await authService.signOut();
-    signOut();
-    void navigate('/login', { replace: true });
   };
 
   return (

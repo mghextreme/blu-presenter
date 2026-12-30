@@ -19,7 +19,7 @@ export function OrgBadge({ organization, className }: Readonly<OrgBadgeProps>) {
 
   if (!organization?.id) {
     return (
-      <Badge variant="outline" className={cn('me-3 my-auto', className)}>
+      <Badge variant="outline" className={cn('my-auto', className)}>
         {t('publicArchive')}
       </Badge>
     );
@@ -28,9 +28,15 @@ export function OrgBadge({ organization, className }: Readonly<OrgBadgeProps>) {
   const colorIndex = organizations.findIndex((org) => org.id === organization.id);
   const variant = colorIndex >= 0 ? badgeColors[colorIndex % badgeColors.length] : 'outline';
 
+  const name = organization.name || t('defaultName');
+
   return (
-    <Badge variant={variant} className={cn('me-3 my-auto', className)}>
-      {organization.name || t('defaultName')}
+    <Badge
+      variant={variant}
+      title={name}
+      className={cn('my-auto min-w-0 max-w-full shrink', className)}
+    >
+      <span className="truncate">{name}</span>
     </Badge>
   );
 }

@@ -178,7 +178,7 @@ export function PlanConfiguration() {
             <FormItem className="flex-1 flex-row justify-between py-2">
               <FormLabel>{t('plan.configuration.autoAdvanceScheduleItem')}</FormLabel>
               <FormControl>
-                <Switch checked={field.value} onCheckedChange={field.onChange} />
+                <Switch autoFocus checked={field.value} onCheckedChange={field.onChange} />
               </FormControl>
               <FormMessage />
             </FormItem>

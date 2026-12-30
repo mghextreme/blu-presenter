@@ -2,7 +2,8 @@ import { ReactNode } from 'react';
 import { IOrganization } from '@/types';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
-import { pageContentColumn } from '@/components/shared/page-content';
+import { pageColumn, type PageWidth } from '@/lib/page-column';
+import { AppHeaderPortal } from '@/components/app/app-header-portal';
 import { OrganizationBarSelector } from './single-select';
 import { OrganizationBarFilter } from './multi-select';
 import { OrganizationBarLabel } from './read-only-label';
@@ -20,6 +21,8 @@ interface OrganizationBarProps {
   /** Multi-select filter for list pages. */
   multiselect?: boolean;
   onOrganizationsChange?: (orgs: OptionalOrganization[]) => void;
+  /** Width of the page below, so the bar lines up with its content. */
+  width?: PageWidth;
   children?: ReactNode;
 }
 
@@ -30,6 +33,7 @@ export function OrganizationBar({
   editable = false,
   multiselect = false,
   onOrganizationsChange,
+  width = 'wide',
   children,
 }: Readonly<OrganizationBarProps>) {
   const handleChange = (orgs: OptionalOrganization[]) => {
@@ -42,9 +46,10 @@ export function OrganizationBar({
     onOrganizationsChange?.(orgs);
   };
 
-  return (
-    <div className="sticky top-0 z-40 py-3 bg-slate-200 dark:bg-slate-900 shadow-2">
-      <div className={cn(pageContentColumn, 'flex items-center flex-wrap gap-x-2')}>
+  const content = (
+    <>
+      {/* The 12rem basis decides when the buttons need a row of their own; until then this side shrinks. */}
+      <div className="flex min-w-0 grow basis-48 items-center gap-2">
         {editable ? (
           <OrganizationBarSelector
             organizations={organizations}
@@ -61,10 +66,28 @@ export function OrganizationBar({
         ) : (
           <OrganizationBarLabel organizations={organizations} subtitle={subtitle} />
         )}
-        {children && (
-          <div className="buttons flex-1 flex flex-wrap justify-end gap-x-2">{children}</div>
-        )}
       </div>
-    </div>
+      {children && (
+        <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2">
+          {children}
+        </div>
+      )}
+    </>
+  );
+
+  return (
+    <AppHeaderPortal
+      fallback={
+        <div className="border-b bg-card py-3">
+          <div className={cn(pageColumn(width), 'flex flex-wrap items-center gap-2')}>
+            {content}
+          </div>
+        </div>
+      }
+    >
+      <div className={cn(pageColumn(width), 'flex min-h-14 flex-wrap items-center gap-2 py-2')}>
+        {content}
+      </div>
+    </AppHeaderPortal>
   );
 }

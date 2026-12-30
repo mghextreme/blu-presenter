@@ -1,3 +1,5 @@
+import PlusIcon from '@heroicons/react/24/solid/PlusIcon';
+import { ToolbarLinkButton } from '@/components/app/toolbar-link-button';
 import { Link, useLoaderData } from 'react-router';
 import { useMutation } from '@tanstack/react-query';
 import PencilIcon from '@heroicons/react/24/solid/PencilIcon';
@@ -135,16 +137,13 @@ export function Sessions() {
         multiselect
         onOrganizationsChange={list.setOrganizations}
       >
-        <Button asChild>
-          <Link to="/app/sessions/add">{t('actions.create')}</Link>
-        </Button>
+        <ToolbarLinkButton to="/app/sessions/add" label={t('actions.create')} Icon={PlusIcon} />
       </OrganizationBar>
       <PageContent className="flex flex-col gap-4">
         <QuerySearchForm
           onSearch={list.setQuery}
           isLoading={list.isLoading}
           placeholder={t('list.search.placeholder')}
-          className="max-w-xl"
         />
         {filtersActive && <FiltersActiveNotice onReset={list.resetOrganizations} />}
         <ul className="space-y-2">

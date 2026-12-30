@@ -8,8 +8,8 @@ import {
   LyricsTheme,
 } from '@/types';
 import { useController } from '@/hooks/useController';
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { useWindow } from '@/hooks/useWindow';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import { useElementResize } from '@/hooks/use-element-resize';
 import { cn } from '@/lib/utils';
 import { buildFontStyle } from '@/lib/style';
 import { mediaThemeConfig } from '@/lib/theme-config';
@@ -37,8 +37,6 @@ const SingleSlideVisualizerContent = forwardRef(
       selection: s.selection,
     }));
 
-    const { childWindow } = useWindow();
-
     const wrapperDiv = useRef<HTMLDivElement>(null);
     const [fontSize, setFontSize] = useState<string>('8vh');
     const updateFontSize = () => {
@@ -52,16 +50,7 @@ const SingleSlideVisualizerContent = forwardRef(
       setFontSize((minRel / 1.5).toFixed(2) + 'px');
     };
 
-    useEffect(() => {
-      updateFontSize();
-
-      const targetWindow = childWindow ?? window;
-      targetWindow.addEventListener('resize', updateFontSize);
-
-      return () => {
-        targetWindow.removeEventListener('resize', updateFontSize);
-      };
-    }, [childWindow]);
+    useElementResize(wrapperDiv, updateFontSize);
 
     const getContentToShow = (): ISlideContent[] => {
       if (overrideSlide !== undefined) {

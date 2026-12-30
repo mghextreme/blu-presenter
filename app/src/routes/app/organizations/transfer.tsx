@@ -65,11 +65,11 @@ export function TransferOrganization() {
   }
 
   return (
-    <PageContent>
+    <PageContent width="narrow">
       <title>
         {t('title.transfer', { organization: data.name || t('defaultName') }) + ' - BluPresenter'}
       </title>
-      <div className="max-w-lg space-y-3">
+      <div className="space-y-3">
         <Label data-slot="form-label">{t('input.transferMember')}</Label>
         <div>
           <Popover open={openRoleSelector} onOpenChange={setOpenRoleSelector}>
@@ -100,6 +100,9 @@ export function TransferOrganization() {
                     {members.map((member) => (
                       <CommandItem
                         value={member.id.toString()}
+                        keywords={[member.name, member.email].filter(
+                          (keyword): keyword is string => !!keyword,
+                        )}
                         key={member.id}
                         onSelect={() => {
                           setSelectedMember(member);

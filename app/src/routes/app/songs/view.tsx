@@ -15,7 +15,7 @@ import { SendSongToOrganization } from '@/components/app/songs/send-song-to-orga
 import { ExportSongDialog } from '@/components/app/songs/export-song-dialog';
 import { SongViewer } from '@/components/app/songs/song-viewer';
 import { OrganizationBar } from '@/components/app/organization-bar';
-import { pageContentColumn } from '@/components/shared/page-content';
+import { pageColumn } from '@/lib/page-column';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { absoluteUrl, sharedSongPath, sharedSongPrintPath } from '@/lib/share-links';
@@ -113,7 +113,7 @@ export function ViewSong() {
       </OrganizationBar>
       <SongViewer song={data} />
       {isLoggedIn && (
-        <div className={cn(pageContentColumn, 'pb-8 flex flex-row align-start space-x-2')}>
+        <div className={cn(pageColumn(), 'pb-8 flex flex-row align-start space-x-2')}>
           <Button className="flex-0" type="button" variant="secondary" asChild>
             <Link to={'/app/songs'}>{t('button.back')}</Link>
           </Button>

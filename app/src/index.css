@@ -233,3 +233,40 @@
   font-display: swap;
   src: url('./fonts/SourceCodePro-Italic.woff2') format('woff2');
 }
+
+@theme inline {
+  --color-sidebar: hsl(var(--card));
+  --color-sidebar-foreground: hsl(var(--card-foreground));
+  --color-sidebar-primary: hsl(var(--primary));
+  --color-sidebar-primary-foreground: hsl(var(--primary-foreground));
+  --color-sidebar-accent: hsl(var(--selected));
+  --color-sidebar-accent-foreground: hsl(var(--selected-foreground));
+  --color-sidebar-border: hsl(var(--border));
+  --color-sidebar-ring: hsl(var(--ring));
+}
+
+/*
+ * Centered page column. --page-leading is the space a header control takes at the
+ * container's left edge (the sidebar trigger in the app header): the column keeps
+ * clear of it, and lines up with the page below whenever the margins leave room.
+ */
+@utility page-column {
+  --page-padding: 0.5rem;
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--page-width);
+  padding-inline: var(--page-padding);
+  padding-inline-start: max(
+    var(--page-padding),
+    calc(var(--page-leading, 0px) - max(0px, (100cqw - var(--page-width)) / 2))
+  );
+
+  @variant sm {
+    --page-padding: 1rem;
+  }
+
+  /* The widest padding starts with the sidebar, whose arrival narrows the content anyway. */
+  @variant md {
+    --page-padding: 2rem;
+  }
+}
