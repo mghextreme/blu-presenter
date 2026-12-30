@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vite-plus/test';
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useControllerPanels } from '@/hooks/useControllerPanels';
 import { render } from '@/test/test-utils';
 import { IScheduleItem } from '@/types';
 import { SchedulePanel } from '../schedule-panel';
@@ -61,6 +63,17 @@ describe('SchedulePanel', () => {
 
     expect(lastThreeTitles('Amazing Grace')).toEqual(expected);
     expect(lastThreeTitles('Welcome')).toEqual(expected);
+  });
+
+  it('goes to the live panel when an item is opened', async () => {
+    const user = userEvent.setup();
+    useControllerPanels.setState({ activePanel: 'schedule' });
+    render(<SchedulePanel />);
+
+    await user.click(screen.getAllByTitle('schedule.items.open')[1]);
+
+    expect(controller.setScheduleItem).toHaveBeenCalledWith(1);
+    expect(useControllerPanels.getState().activePanel).toBe('live');
   });
 
   it('has nothing to drag with a single item', () => {

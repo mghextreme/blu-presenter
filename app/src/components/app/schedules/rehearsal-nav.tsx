@@ -10,6 +10,8 @@ import { IScheduleItem, IScheduleSong } from '@/types';
 import ChevronLeftIcon from '@heroicons/react/24/solid/ChevronLeftIcon';
 import ChevronRightIcon from '@heroicons/react/24/solid/ChevronRightIcon';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
+import { pageColumn } from '@/lib/page-column';
 
 interface RehearsalNavProps {
   items: IScheduleItem[];
@@ -33,7 +35,7 @@ export function RehearsalNav({
   const { t } = useTranslation('schedules');
 
   return (
-    <div className="flex items-center gap-x-2 px-2 sm:px-8 py-3 max-w-3xl">
+    <div className={cn(pageColumn(), 'flex items-center gap-x-2 py-3')}>
       <Button
         type="button"
         variant="outline"
@@ -45,7 +47,7 @@ export function RehearsalNav({
         <ChevronLeftIcon className="size-4" />
       </Button>
       <Select value={String(currentIndex)} onValueChange={(value) => onSelect(Number(value))}>
-        <SelectTrigger className="flex-1">
+        <SelectTrigger className="min-w-0 flex-1">
           <SelectValue placeholder={t('rehearsal.selectSong')} />
         </SelectTrigger>
         <SelectContent>

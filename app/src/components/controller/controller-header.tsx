@@ -20,7 +20,10 @@ export function ControllerHeader() {
         <Button variant="outline" disabled className="hidden lg:flex">
           <Clock />
         </Button>
-        <ShortcutsDialogButton />
+        {/* Keyboard shortcuts are no use on a phone. */}
+        <div className="hidden md:contents">
+          <ShortcutsDialogButton />
+        </div>
         <ControllerModeToggler />
         <BroadcastBadge />
         <OpenWindowButton />

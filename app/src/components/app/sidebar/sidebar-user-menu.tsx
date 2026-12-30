@@ -1,3 +1,4 @@
+import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -11,6 +12,7 @@ import ArrowRightStartOnRectangleIcon from '@heroicons/react/24/outline/ArrowRig
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -60,63 +62,78 @@ function UserIdentity({ name, email }: Readonly<{ name: string; email?: string }
   );
 }
 
-function LanguageSubmenu() {
-  const { t, i18n } = useTranslation('navbar');
+type PreferenceMenuProps = {
+  label: string;
+  Icon: ComponentType<SVGProps<SVGSVGElement>>;
+  /** Lists the choices in the menu itself, for screens with no room for a submenu beside it. */
+  inline: boolean;
+  children: ReactNode;
+};
+
+function PreferenceMenu({ label, Icon, inline, children }: Readonly<PreferenceMenuProps>) {
+  if (inline) {
+    return (
+      <DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel className="flex items-center gap-2 text-xs font-normal text-muted-foreground">
+          <Icon className="size-4" />
+          {label}
+        </DropdownMenuLabel>
+        {children}
+      </DropdownMenuGroup>
+    );
+  }
 
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger className="cursor-pointer gap-2">
-        <LanguageIcon className="size-4" />
-        {t('language.title')}
+        <Icon className="size-4" />
+        {label}
       </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent>
-        <DropdownMenuRadioGroup
-          value={i18n.resolvedLanguage}
-          onValueChange={(lang) => void i18n.changeLanguage(lang)}
-        >
-          {languageOptions.map(({ value, label, Flag }) => (
-            <DropdownMenuRadioItem key={value} value={value} className="cursor-pointer gap-2">
-              <Flag className="size-3" />
-              {label}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuSubContent>
+      <DropdownMenuSubContent>{children}</DropdownMenuSubContent>
     </DropdownMenuSub>
   );
 }
 
-function ThemeSubmenu() {
-  const { t } = useTranslation('navbar');
-  const { theme, setTheme } = useTheme();
-  const CurrentIcon = themeOptions.find((option) => option.value === theme)?.Icon ?? SunIcon;
+function LanguageOptions() {
+  const { i18n } = useTranslation('navbar');
 
   return (
-    <DropdownMenuSub>
-      <DropdownMenuSubTrigger className="cursor-pointer gap-2">
-        <CurrentIcon className="size-4" />
-        {t('theme.title')}
-      </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent>
-        <DropdownMenuRadioGroup
-          value={theme}
-          onValueChange={(value) => setTheme(value as ThemeOption)}
-        >
-          {themeOptions.map(({ value, Icon }) => (
-            <DropdownMenuRadioItem key={value} value={value} className="cursor-pointer gap-2">
-              <Icon className="size-4" />
-              {t(`theme.${value}`)}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuSubContent>
-    </DropdownMenuSub>
+    <DropdownMenuRadioGroup
+      value={i18n.resolvedLanguage}
+      onValueChange={(lang) => void i18n.changeLanguage(lang)}
+    >
+      {languageOptions.map(({ value, label, Flag }) => (
+        <DropdownMenuRadioItem key={value} value={value} className="cursor-pointer gap-2">
+          <Flag className="size-3" />
+          {label}
+        </DropdownMenuRadioItem>
+      ))}
+    </DropdownMenuRadioGroup>
+  );
+}
+
+function ThemeOptions() {
+  const { t } = useTranslation('navbar');
+  const { theme, setTheme } = useTheme();
+
+  return (
+    <DropdownMenuRadioGroup value={theme} onValueChange={(value) => setTheme(value as ThemeOption)}>
+      {themeOptions.map(({ value, Icon }) => (
+        <DropdownMenuRadioItem key={value} value={value} className="cursor-pointer gap-2">
+          <Icon className="size-4" />
+          {t(`theme.${value}`)}
+        </DropdownMenuRadioItem>
+      ))}
+    </DropdownMenuRadioGroup>
   );
 }
 
 export function SidebarUserMenu() {
   const { t } = useTranslation('navbar');
   const { isMobile, setOpenMobile } = useSidebar();
+  const { theme } = useTheme();
+  const CurrentThemeIcon = themeOptions.find((option) => option.value === theme)?.Icon ?? SunIcon;
   const { user } = useAuth();
   const { usersService } = useServices();
   const { data: profile } = useQuery(usersService.getProfileQuery());
@@ -139,7 +156,7 @@ export function SidebarUserMenu() {
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="min-w-56"
+            className="max-h-(--radix-dropdown-menu-content-available-height) min-w-56 overflow-y-auto"
             side={isMobile ? 'top' : 'right'}
             align="end"
             sideOffset={4}
@@ -154,8 +171,12 @@ export function SidebarUserMenu() {
                 {t('profile.profilePage')}
               </Link>
             </DropdownMenuItem>
-            <LanguageSubmenu />
-            <ThemeSubmenu />
+            <PreferenceMenu label={t('language.title')} Icon={LanguageIcon} inline={isMobile}>
+              <LanguageOptions />
+            </PreferenceMenu>
+            <PreferenceMenu label={t('theme.title')} Icon={CurrentThemeIcon} inline={isMobile}>
+              <ThemeOptions />
+            </PreferenceMenu>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="cursor-pointer gap-2" onSelect={() => void signOut()}>
               <ArrowRightStartOnRectangleIcon className="size-4" />

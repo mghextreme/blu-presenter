@@ -171,7 +171,7 @@ export function Schedules() {
             placeholder={t('search.dateRange.placeholder')}
             clearLabel={t('search.dateRange.clear')}
             numberOfMonths={2}
-            className="w-44 sm:w-72"
+            className="w-full sm:w-72"
           />
         </QuerySearchForm>
         {filtersActive && <FiltersActiveNotice onReset={list.resetOrganizations} />}
@@ -182,8 +182,12 @@ export function Schedules() {
                 title={schedule.title}
                 description={formatDate(schedule.date)}
                 organization={schedule.organization}
-                additionalBadges={<ScheduleOfflineButton schedule={schedule} />}
-                actions={getCardActions(schedule)}
+                actions={
+                  <>
+                    <ScheduleOfflineButton schedule={schedule} />
+                    {getCardActions(schedule)}
+                  </>
+                }
               />
             </li>
           ))}

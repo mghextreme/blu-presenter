@@ -77,6 +77,8 @@ interface PreviewWindowProps {
   showThemeSelector?: boolean;
   /** Adds a handle below the preview to make it shorter. */
   resizable?: boolean;
+  /** Height the whole preview (buttons, slide and resize handle) may take; the slide shrinks to fit it. */
+  availableHeight?: number;
 }
 
 export function PreviewWindow({
@@ -85,6 +87,7 @@ export function PreviewWindow({
   theme = LyricsTheme,
   showThemeSelector = true,
   resizable = false,
+  availableHeight,
 }: Readonly<PreviewWindowProps>) {
   const { t } = useTranslation('controller');
 
@@ -174,23 +177,34 @@ export function PreviewWindow({
   );
   const containerRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
+  const resizerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
-  const [overlaidToolbarHeight, setOverlaidToolbarHeight] = useState<number | undefined>();
+  const [toolbar, setToolbar] = useState({ height: 0, isOverlaid: false });
+  const [resizerHeight, setResizerHeight] = useState(0);
   useElementResize(containerRef, () => setContainerWidth(containerRef.current?.clientWidth ?? 0));
   useElementResize(toolbarRef, () => {
-    const toolbar = toolbarRef.current;
-    const overlay = toolbar?.parentElement;
-    if (!toolbar || !overlay) return;
-    // On small screens the buttons sit above the preview instead of over it.
+    const element = toolbarRef.current;
+    const overlay = element?.parentElement;
+    if (!element || !overlay) return;
+    // Touch screens and small screens get the buttons above the preview instead of over it.
     const isOverlaid = getComputedStyle(overlay).position === 'absolute';
-    setOverlaidToolbarHeight(isOverlaid ? toolbar.offsetHeight : undefined);
+    setToolbar({ height: element.offsetHeight, isOverlaid });
   });
+  useElementResize(resizerRef, () => setResizerHeight(resizerRef.current?.offsetHeight ?? 0));
 
-  // The tallest preview shows the slide whole; the shortest still fits the buttons laid over it.
-  const fullHeight = containerWidth / ratioToNumber(previewRatio);
-  const minHeight = Math.min(overlaidToolbarHeight ?? MIN_PREVIEW_HEIGHT_PX, fullHeight);
-  const height = Math.min(fullHeight, Math.max(minHeight, previewScale * fullHeight));
-  const isSized = resizable && fullHeight > 0;
+  // At most the slide's natural height or the space left for it; at least room for the buttons laid over it.
+  const naturalHeight = containerWidth / ratioToNumber(previewRatio);
+  const spaceForSlide =
+    availableHeight === undefined
+      ? Infinity
+      : availableHeight - (toolbar.isOverlaid ? 0 : toolbar.height) - resizerHeight;
+  const minHeight = Math.min(
+    toolbar.isOverlaid ? toolbar.height : MIN_PREVIEW_HEIGHT_PX,
+    naturalHeight,
+  );
+  const maxHeight = Math.max(minHeight, Math.min(naturalHeight, spaceForSlide));
+  const height = Math.min(maxHeight, Math.max(minHeight, previewScale * naturalHeight));
+  const isSized = resizable && naturalHeight > 0;
 
   const previewThemeListId = 'preview-theme-selector-list';
   const previewRatioListId = 'preview-ratio-selector-list';
@@ -198,8 +212,12 @@ export function PreviewWindow({
   return (
     <div className="flex-1">
       <div ref={containerRef} className="relative">
-        <div className="sm:absolute sm:left-0 sm:top-0 sm:right-0 sm:bottom-0 sm:opacity-0 sm:hover:opacity-100 transition-opacity z-20">
-          <div ref={toolbarRef} className="pb-3 sm:p-3 flex justify-stretch max-w-full space-x-2">
+        {/* Laid over the preview and shown on hover only with a mouse; touch screens keep them visible above it. */}
+        <div className="sm:pointer-fine:absolute sm:pointer-fine:inset-0 sm:pointer-fine:opacity-0 sm:pointer-fine:hover:opacity-100 transition-opacity z-20">
+          <div
+            ref={toolbarRef}
+            className="pb-3 sm:pointer-fine:p-3 flex justify-stretch max-w-full space-x-2"
+          >
             {showThemeSelector && (
               <Popover open={openPreviewThemeSelector} onOpenChange={setOpenPreviewThemeSelector}>
                 <PopoverTrigger asChild>
@@ -341,14 +359,18 @@ export function PreviewWindow({
           <SlideVisualizer theme={previewTheme}></SlideVisualizer>
         </div>
       </div>
-      {isSized && (
-        <PreviewResizer
-          height={height}
-          minHeight={minHeight}
-          maxHeight={fullHeight}
-          onResize={(nextHeight) => setPreviewScale(nextHeight / fullHeight)}
-          onReset={() => setPreviewScale(1)}
-        />
+      {resizable && (
+        <div ref={resizerRef}>
+          {isSized && (
+            <PreviewResizer
+              height={height}
+              minHeight={minHeight}
+              maxHeight={maxHeight}
+              onResize={(nextHeight) => setPreviewScale(nextHeight / naturalHeight)}
+              onReset={() => setPreviewScale(1)}
+            />
+          )}
+        </div>
       )}
     </div>
   );

@@ -262,6 +262,11 @@
   );
 
   @variant sm {
+    --page-padding: 1rem;
+  }
+
+  /* The widest padding starts with the sidebar, whose arrival narrows the content anyway. */
+  @variant md {
     --page-padding: 2rem;
   }
 }

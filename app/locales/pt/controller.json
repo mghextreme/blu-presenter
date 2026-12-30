@@ -3,7 +3,8 @@
   "tabs": {
     "plan": "Planejar",
     "schedule": "Programação",
-    "live": "Ao vivo"
+    "live": "Ao vivo",
+    "scheduleAndLive": "Programação e ao vivo"
   },
   "plan": {
     "search": {

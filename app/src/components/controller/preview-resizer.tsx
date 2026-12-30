@@ -73,7 +73,7 @@ export function PreviewResizer({
       onPointerUp={onPointerUp}
       onPointerCancel={() => (drag.current = null)}
       onKeyDown={onKeyDown}
-      className="group flex h-4 cursor-row-resize touch-none items-center justify-center rounded outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="group flex h-4 pointer-coarse:h-8 cursor-row-resize touch-none items-center justify-center rounded outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       <div className="h-1 w-12 rounded-full bg-border transition-colors group-hover:bg-primary group-focus-visible:bg-primary" />
     </div>

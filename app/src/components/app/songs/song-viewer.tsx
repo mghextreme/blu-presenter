@@ -47,7 +47,11 @@ export function SongViewer({ song, showReferences = true, children }: Readonly<S
         {song.blocks?.map((block, ix) => (
           <div
             key={`block-${ix}`}
-            className="border-s-1 ps-[.75em] py-[.2em] min-h-[.75em] whitespace-pre"
+            className={cn(
+              'border-s-1 ps-[.75em] py-[.2em] min-h-[.75em]',
+              // Chords line up with the lyrics character by character, so they scroll sideways instead of wrapping.
+              viewMode === 'chords' ? 'whitespace-pre overflow-x-auto' : 'whitespace-pre-wrap',
+            )}
           >
             {renderSongPartLines(block.lines, {
               includeTypes:

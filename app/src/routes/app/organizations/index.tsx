@@ -452,7 +452,7 @@ function OrganizationPage({ organization, edit }: Readonly<OrganizationPageProps
         {edit && !isPersonalSpace && (
           <>
             <h2 className="text-xl mt-6 mb-4">{t('edit.manage')}</h2>
-            <div className="flex flex-row align-start space-x-2">
+            <div className="flex flex-wrap gap-2">
               {organization.role === 'owner' && (
                 <>
                   <Button className="flex-0" type="button" asChild>

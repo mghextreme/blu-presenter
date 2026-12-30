@@ -3,7 +3,8 @@
   "tabs": {
     "plan": "Plan",
     "schedule": "Schedule",
-    "live": "Live"
+    "live": "Live",
+    "scheduleAndLive": "Schedule & Live"
   },
   "plan": {
     "search": {

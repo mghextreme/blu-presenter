@@ -97,6 +97,29 @@ describe('AppSidebar', () => {
     expect(screen.getByText('ana@example.com')).toBeInTheDocument();
   });
 
+  it('lists the language and theme choices in the user menu on phones, where a submenu has no room', async () => {
+    const user = userEvent.setup();
+    setViewportWidth(340);
+    renderAt('/app');
+
+    await user.click(screen.getByRole('button', { name: 'menu.toggle' }));
+    await user.click(await screen.findByText('Ana'));
+
+    expect(screen.getByRole('menuitemradio', { name: 'theme.dark' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitemradio', { name: /English/ })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'theme.title' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the language and theme submenus on wider screens', async () => {
+    const user = userEvent.setup();
+    renderAt('/app');
+
+    await user.click(await screen.findByText('Ana'));
+
+    expect(screen.getByRole('menuitem', { name: 'theme.title' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitemradio', { name: 'theme.dark' })).not.toBeInTheDocument();
+  });
+
   it('opens as a drawer on phones and closes after choosing a page', async () => {
     const user = userEvent.setup();
     setViewportWidth(390);

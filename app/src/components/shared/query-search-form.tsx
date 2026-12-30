@@ -13,7 +13,7 @@ interface QuerySearchFormProps {
   /** When set, the current input is submitted automatically after the given milliseconds of inactivity. */
   debounceMs?: number;
   autoFocus?: boolean;
-  /** Optional fields rendered between the input and the search button. */
+  /** Optional fields rendered between the input and the search button (below them on phones). */
   children?: React.ReactNode;
 }
 
@@ -46,15 +46,18 @@ export function QuerySearchForm({
         flush(value);
       }}
     >
-      <div className="flex w-full gap-2">
+      <div className="flex w-full flex-wrap gap-2">
         <Input
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder={placeholder}
           autoFocus={autoFocus}
-          className="flex-1"
+          className="min-w-0 flex-1"
         />
-        {children}
+        {/* On phones the extra fields get their own line below, so they don't squeeze the input. */}
+        {children && (
+          <div className="order-last basis-full sm:order-none sm:basis-auto">{children}</div>
+        )}
         <Button type="submit" size="icon" disabled={isLoading} title={t('actions.search')}>
           <MagnifyingGlassIcon className="size-4" />
         </Button>
