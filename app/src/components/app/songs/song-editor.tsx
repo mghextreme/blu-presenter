@@ -85,7 +85,6 @@ export const SongEditor = forwardRef<SongEditorHandle, SongEditorProps>(function
     blocksToEditorParts(form.getValues('blocks') ?? []),
   );
   const partsRef = useRef(parts);
-  partsRef.current = parts;
 
   const editorRef = useRef<HTMLDivElement>(null);
   const isRendering = useRef(false);
@@ -138,6 +137,7 @@ export const SongEditor = forwardRef<SongEditorHandle, SongEditorProps>(function
     () => ({
       loadBlocks: (blocks) => {
         const newParts = blocksToEditorParts(blocks);
+        partsRef.current = newParts;
         setParts(newParts);
         renderEditorDOM(newParts);
       },
@@ -319,7 +319,7 @@ export const SongEditor = forwardRef<SongEditorHandle, SongEditorProps>(function
 
   // ─── Transpose / swap accidentals ─────────────────────────────
 
-  const [showFlats, setShowFlats] = useState(() => prefersFlats(partsRef.current));
+  const [showFlats, setShowFlats] = useState(() => prefersFlats(parts));
 
   /** Transforms the selected chord lines, or all of them when nothing is selected or `wholeSong`. */
   const applyToChordLines = (transform: (line: string) => string, wholeSong: boolean) => {

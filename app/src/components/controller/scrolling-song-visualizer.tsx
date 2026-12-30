@@ -33,6 +33,12 @@ interface DisplayedSong {
   nextUpTitle?: string;
 }
 
+/** Wrapper child of the selected slide: 0 is the title, then one per block, then "next up". */
+function selectedBlockIndex(slide: number | undefined, blocksLength: number | undefined): number {
+  if (blocksLength === undefined || !slide || slide < 0) return 0;
+  return Math.min(slide, blocksLength + 2);
+}
+
 function getNextUpTitle(
   schedule: IScheduleItem[] | undefined,
   scheduleItem: IScheduleItem | undefined,
@@ -96,32 +102,21 @@ export const ScrollingSongVisualizer = forwardRef(
 
     const [yPxOffset, setYPxOffset] = useState<number>(0);
     const [yPartsPxOffset, setYPartsPxOffset] = useState<number>(0);
-    const [selectedBlock, setSelectedBlock] = useState<number>(0);
+    const selectedBlock = selectedBlockIndex(selection.slide, scheduleSong?.blocks?.length);
     const updatePosition = () => {
       const wrapper: HTMLElement | undefined = wrapperDiv.current ?? undefined;
+      if (!scheduleSong?.blocks) return;
 
-      const blocksLength = scheduleSong?.blocks?.length ?? -1;
-      if (blocksLength < 0) return;
-
-      let blockNumber = 0;
-      if (selection.slide) {
-        blockNumber = selection.slide;
-        if (blockNumber < 0) {
-          blockNumber = 0;
-        } else if (blockNumber > blocksLength + 2) {
-          blockNumber = blocksLength + 2;
-        }
-      }
-
-      setSelectedBlock(blockNumber);
-      const blockDiv = wrapperDiv.current?.children.item(blockNumber) as HTMLDivElement | undefined;
+      const blockDiv = wrapperDiv.current?.children.item(selectedBlock) as
+        | HTMLDivElement
+        | undefined;
 
       if (!wrapper || !blockDiv) return;
 
       const deltaFromWrapper = blockDiv.offsetTop - wrapper.offsetTop;
       setYPxOffset(deltaFromWrapper);
 
-      const layoutBlock = layoutBlockForSlide(layout, blockNumber);
+      const layoutBlock = layoutBlockForSlide(layout, selectedBlock);
       const lyricsLinesBefore =
         mode === 'part' && layoutBlock
           ? lyricsLinesBeforePart(layoutBlock, selection.part ?? 0)

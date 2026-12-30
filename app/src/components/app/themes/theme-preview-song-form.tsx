@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -77,16 +77,19 @@ export function ThemePreviewSongForm({ baseTheme }: Readonly<ThemePreviewSongFor
   // Push the current form state into the controller as a synthetic schedule song.
   // Debounced so rapid edits don't thrash the preview.
   const syncTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const watched = form.watch();
+  const [title, artist, blocks] = useWatch({
+    control: form.control,
+    name: ['title', 'artist', 'blocks'],
+  });
 
   useEffect(() => {
     if (syncTimeout.current) clearTimeout(syncTimeout.current);
     syncTimeout.current = setTimeout(() => {
       const song: ISong = {
         id: 0,
-        title: watched.title || '',
-        artist: watched.artist || undefined,
-        blocks: watched.blocks ?? [],
+        title: title || '',
+        artist: artist || undefined,
+        blocks: blocks ?? [],
       };
       const scheduleItem = songsService.toScheduleSong(song);
       setScheduleItem(scheduleItem, {
@@ -101,7 +104,7 @@ export function ThemePreviewSongForm({ baseTheme }: Readonly<ThemePreviewSongFor
     // We deliberately depend on the watched values + baseTheme, not on the
     // controller setters or selection (which change frequently and would loop).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [watched.title, watched.artist, watched.blocks, baseTheme]);
+  }, [title, artist, blocks, baseTheme]);
 
   return (
     <Form {...form}>
